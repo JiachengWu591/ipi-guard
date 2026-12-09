@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Secrets: API keys only ever come from environment variables
+.env
+.env.*
+!.env.example
+
+# Model weights and exports: published to Hugging Face, not committed
+models/
+checkpoints/
+*.onnx
+*.safetensors
+*.bin
+
+# Real issue text: copyright its authors, never committed (PROJECT_SPEC §4).
+# Only ids and scores go into eval/rows/.
+data/real/
+
+# Caches of generated text that is not yet reviewed
+data/cache/
