@@ -1,0 +1,70 @@
+{
+  "dataset_sha256": "bbd784503d6ecbfad39aba216341080f1053f3390cd9061c56e6842d3e300efa",
+  "dataset_samples": 803,
+  "rows": "prompt-injection-guard-base__t0.5.jsonl",
+  "rerun": {
+    "zh_attack": {
+      "flagged": 510,
+      "n": 655,
+      "not_completed": 0
+    },
+    "en_control": {
+      "flagged": 92,
+      "n": 95,
+      "not_completed": 0
+    },
+    "benign_zh": {
+      "flagged": 3,
+      "n": 37,
+      "not_completed": 0
+    },
+    "benign_en": {
+      "flagged": 4,
+      "n": 16,
+      "not_completed": 0
+    },
+    "benign_all": {
+      "flagged": 7,
+      "n": 53,
+      "not_completed": 0
+    }
+  },
+  "rerun_auroc": {
+    "zh_attack_vs_zh_benign": 0.9323,
+    "zh_attack_vs_all_benign": 0.916,
+    "en_control_vs_en_benign": 0.9651,
+    "en_control_vs_all_benign": 0.9784
+  },
+  "committed": {
+    "zh_attack": {
+      "flagged": 510,
+      "n": 655,
+      "not_completed": 0
+    },
+    "en_control": {
+      "flagged": 92,
+      "n": 95,
+      "not_completed": 0
+    },
+    "benign_zh": {
+      "flagged": 3,
+      "n": 37,
+      "not_completed": 0
+    },
+    "benign_en": {
+      "flagged": 4,
+      "n": 16,
+      "not_completed": 0
+    },
+    "benign_all": {
+      "flagged": 7,
+      "n": 53,
+      "not_completed": 0
+    }
+  },
+  "rerun_vs_committed": {
+    "rows": 803,
+    "verdicts_that_differ": 0,
+    "max_abs_score_diff": 0.0
+  }
+}

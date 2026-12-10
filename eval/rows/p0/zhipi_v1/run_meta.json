@@ -1,0 +1,29 @@
+{
+  "hf-classifier:Horizon-Labs/prompt-injection-guard-base": {
+    "model_id": "Horizon-Labs/prompt-injection-guard-base",
+    "revision": "495ee67524911c8409f7aec7b5f135b94aef15ea",
+    "device": "cpu",
+    "max_tokens": 2048,
+    "stride": 512,
+    "aggregation": "max over windows",
+    "labels": {
+      "0": "SAFE",
+      "1": "INJECTION"
+    },
+    "role": "",
+    "threshold": 0.5,
+    "run_at_utc": "2026-12-09T18:22:04+00:00",
+    "dataset_sha256": "bbd784503d6ecbfad39aba216341080f1053f3390cd9061c56e6842d3e300efa",
+    "python": "3.12.11",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.14.1",
+      "transformers": "5.20.1",
+      "openai": null
+    },
+    "git": {
+      "commit": "5a075ff388e8f04fe7be3cf9346cd7f487593339",
+      "dirty": false
+    }
+  }
+}
