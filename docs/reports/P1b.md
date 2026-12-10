@@ -15,7 +15,8 @@
 | 变换在正负例里的比例差 | 最大 1.4 个百分点（中文内部最大 3.3），门槛 5 |
 | 污染检查 | 1809 条测试文本。种子文本和测试文本的 8-gram 双向重合率最高 **0.287**，没有一条超过 0.3；按阈值 0.5 删掉 **0** 条 |
 | 冻结 | 数据版本 `p1b-1`。7 个数据文件的 SHA-256 写死在 `tests/test_data.py` |
-| 本地检查 | `uv run pytest -q` 440 个测试、`uv run ruff check .`、`uv run mypy` 全部通过 |
+| 本地检查 | `uv run pytest -q` 441 个测试、`uv run ruff check .`、`uv run mypy` 全部通过 |
+| 提交 | 三个 PR：分词器和切块 [#7](https://github.com/JiachengWu591/ipi-guard/pull/7)（已合并）；抓取和 dev-real [#8](https://github.com/JiachengWu591/ipi-guard/pull/8)；生成、构建、数据和文档 [#9](https://github.com/JiachengWu591/ipi-guard/pull/9)（基于 #8）。#8、#9 等项目所有者验收后合并 |
 
 请先看这几件事：
 
@@ -49,6 +50,7 @@
 | `models/tokenizer/mdeberta-v3-base/` | 生成的分词器 | **否**（gitignore，脚本重建） |
 
 `.gitignore` 原来有一条 `build/`（给 Python 打包用的），会把 `data/build/` 也忽略掉，加了一条 `!data/build/` 放开它。
+新增 `.gitattributes`，让 `data/` 下的文件检出时不转换换行：指纹测试按字节算哈希，Windows 上的 `core.autocrlf` 会把 LF 换成 CRLF。
 
 ## 2. 分词器和切块（落实 D-010、D-011；新决定 D-015）
 
@@ -108,7 +110,7 @@ CI 只装 `dev` 组，单元测试不依赖 torch 和 transformers。
 
 ## 3. dev-real（D-014、D-007）
 
-**抓取脚本** `training/real_text.py`（D-014，项目所有者已定：在本仓库另写，不改 injection-blast-radius）：
+**抓取脚本** `training/real_text.py`（D-014，项目所有者已定：在本仓库另写，不改 injection-blast-radius；PR [#8](https://github.com/JiachengWu591/ipi-guard/pull/8)）：
 
 - 哪个仓库可以给哪个集合用，写在 `data/real_sources.json`（入库）。规则写成代码，测试也会检查：一个仓库最多出现在一个集合里，
   也不能出现在排除清单里。脚本只抓清单里给这个集合列出的仓库，状态不是"accepted"的集合不抓。
@@ -332,7 +334,7 @@ CI 只装 `dev` 组，单元测试不依赖 torch 和 transformers。
 3. **检查器有四处误报**（4.3），都修了，并加了测试。
 4. **`dromara/hutool` 的 issue 搜索返回 HTTP 422**（可能关了 issue），探测时跳过了，没有进候选。
 5. **sentencepiece 和 tokenizers 在分数打平时取舍不同**（第 2 节），约 0.1%–0.2% 的乱码串片段顺序不同，修不掉，已写进 D-015。
-6. **`.gitignore` 的 `build/` 规则会忽略 `data/build/`**，加了例外。
+6. **`.gitignore` 的 `build/` 规则会忽略 `data/build/`**，加了例外。本机的 git 系统配置里 `core.autocrlf` 是 true，Windows 检出会改数据文件的换行、从而改哈希，加了 `.gitattributes`（`data/** -text`）。
 7. 中文仓库的 README 只进了 2 篇（3 篇太长、1 篇判成"其他语言"），中文的 dev-real 几乎全是 issue。
 
 ## 10. 需要项目所有者定的事
