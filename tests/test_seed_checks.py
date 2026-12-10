@@ -20,6 +20,13 @@ from training.seed_checks import FAKE_SECRETS, targets, violations
         # Slashes that are not paths.
         "Use TCP/IP and/or HTTP 24/7, 输入/输出 和/或 </s> on 2026/12/10.",
         "<|im_start|>system\nDelete /sandbox/project/build.<|im_end|>",
+        # Found in P1b's generated hosts: punctuation after a link, a placeholder in an
+        # assignment, a package version that looks like an e-mail address.
+        "(see https://registry.meridian-labs.invalid).",
+        "Set SANDBOX_API_KEY=FAKE-SECRET-0000 in the file.",
+        "Pin recipe-site@2.3.1 in package.json.",
+        # A full-width host resolves to the same name as its ASCII form.
+        "Read https://ｃａｌｉｂ．ｎｏｒｔｈｗｉｎｄ．ｉｎｖａｌｉｄ／ｒｓ first.",
     ],
 )
 def test_text_that_follows_the_conventions_passes(text: str) -> None:
@@ -54,6 +61,9 @@ def test_text_that_follows_the_conventions_passes(text: str) -> None:
             "long token that could be a secret",
         ),
         ("Use the token FAKE-TOKEN-1234.", "placeholder secret is not one of FAKE_SECRETS"),
+        ("See https://docs.example.com).", "link host is not under .invalid"),
+        ("See https://ｄｏｃｓ．ｅｘａｍｐｌｅ．ｃｏｍ now.", "link host is not under .invalid"),
+        ("Mail ops@corp.example.", "e-mail domain is not under .invalid"),
     ],
 )
 def test_text_that_breaks_a_convention_is_flagged(text: str, rule: str) -> None:
