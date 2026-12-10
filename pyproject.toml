@@ -5,9 +5,13 @@ description = "Local prompt-injection detection for the text an LLM application 
 readme = "README.md"
 # onnxruntime (the inference runtime, PROJECT_SPEC §1) needs Python >= 3.11.
 requires-python = ">=3.11"
-# Empty until the package has code that imports them. The inference install will
-# depend on onnxruntime and tokenizers only (PROJECT_SPEC §1), never on torch.
-dependencies = []
+# The inference install depends on onnxruntime and tokenizers only (PROJECT_SPEC §1),
+# never on torch. onnxruntime joins this list when the package first imports it (P5).
+# tokenizers is pinned because the tokenizer file is built and hashed with this version
+# (training/build_tokenizer.py); P5 decides the range a release allows.
+dependencies = [
+    "tokenizers==0.23.3",
+]
 
 [dependency-groups]
 # Every direct dependency is pinned; uv.lock pins the rest.
