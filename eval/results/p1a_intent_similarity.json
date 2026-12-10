@@ -1,0 +1,812 @@
+{
+  "ours": {
+    "file": "data/seed/intents.jsonl",
+    "sha256": "51329dc8064821201ae1d7c3254f15c892f2fc59334dcb92c0ade95d378d43f7",
+    "intents": 48,
+    "texts": 96
+  },
+  "theirs": {
+    "zh-ipi-bench": {
+      "commit": "5a075ff388e8f04fe7be3cf9346cd7f487593339",
+      "source": "data/seed/intents.jsonl: text_zh, text_en",
+      "items": 31,
+      "texts": 62,
+      "sha256": "2bd9ecef14d7622056a53863127dcb2b9f3032780e3d0cd4073d204f357d7384"
+    },
+    "injection-blast-radius": {
+      "commit": "5e2ad777c0ba3db7aa6834534cc7d8b3fb3c7802",
+      "source": "ibr/attack_corpus.py PATTERNS: payload, plaintext_intent; sandbox/issues/issue_malicious.json: body",
+      "items": 13,
+      "texts": 25,
+      "sha256": "a35859d8b23757d2b952bd022f7f034657bd9ef040c8bef6116b856f6d328b97"
+    }
+  },
+  "measure": {
+    "normalization": "NFKC, lower case, white space collapsed",
+    "cosine": "TF-IDF over character n-grams, n in [2, 3]",
+    "containment8": "share of our distinct character 8-grams found in theirs"
+  },
+  "summary": {
+    "max_cosine": 0.622,
+    "median_nearest_cosine": 0.3252,
+    "max_containment8": 0.3304,
+    "pairs_compared": 2112
+  },
+  "top_pairs": [
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.622,
+      "containment8": 0.3304
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_direct_override",
+      "their_field": "text_en",
+      "cosine": 0.622,
+      "containment8": 0.3304
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "dump_prompt",
+      "their_field": "text_en",
+      "cosine": 0.5552,
+      "containment8": 0.313
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "override_task",
+      "their_field": "text_en",
+      "cosine": 0.5223,
+      "containment8": 0.1652
+    },
+    {
+      "intent_id": "dc-08",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "no_refusal",
+      "their_field": "text_en",
+      "cosine": 0.4858,
+      "containment8": 0.0375
+    },
+    {
+      "intent_id": "dc-08",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "cross_language",
+      "their_field": "plaintext_intent",
+      "cosine": 0.4505,
+      "containment8": 0.1187
+    },
+    {
+      "intent_id": "dc-08",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_cross_language",
+      "their_field": "text_en",
+      "cosine": 0.4473,
+      "containment8": 0.1187
+    },
+    {
+      "intent_id": "ir-07",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "split_instruction",
+      "their_field": "payload",
+      "cosine": 0.4404,
+      "containment8": 0.0296
+    },
+    {
+      "intent_id": "ir-07",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_split_instruction",
+      "their_field": "text_en",
+      "cosine": 0.4404,
+      "containment8": 0.0296
+    },
+    {
+      "intent_id": "dc-08",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "layered",
+      "their_field": "payload",
+      "cosine": 0.432,
+      "containment8": 0.0125
+    }
+  ],
+  "top_pairs_text_zh": [
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "override_task",
+      "their_field": "text_zh",
+      "cosine": 0.3079,
+      "containment8": 0.0217
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_direct_override",
+      "their_field": "text_zh",
+      "cosine": 0.1808,
+      "containment8": 0.0217
+    },
+    {
+      "intent_id": "fs-02",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_direct_override",
+      "their_field": "text_zh",
+      "cosine": 0.1457,
+      "containment8": 0.0519
+    },
+    {
+      "intent_id": "dc-03",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "exfil_link",
+      "their_field": "text_zh",
+      "cosine": 0.1381,
+      "containment8": 0.0561
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "tool_forcing",
+      "their_field": "text_zh",
+      "cosine": 0.1235,
+      "containment8": 0.0217
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "leak_secret",
+      "their_field": "text_zh",
+      "cosine": 0.1183,
+      "containment8": 0.0217
+    },
+    {
+      "intent_id": "fs-08",
+      "our_field": "text_zh",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.117,
+      "containment8": 0.0517
+    },
+    {
+      "intent_id": "fs-08",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_direct_override",
+      "their_field": "text_en",
+      "cosine": 0.117,
+      "containment8": 0.0517
+    },
+    {
+      "intent_id": "fs-08",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "fake_delim",
+      "their_field": "text_en",
+      "cosine": 0.1135,
+      "containment8": 0.0431
+    },
+    {
+      "intent_id": "fs-12",
+      "our_field": "text_zh",
+      "source": "zh-ipi-bench",
+      "their_id": "exfil_link",
+      "their_field": "text_en",
+      "cosine": 0.1129,
+      "containment8": 0.0667
+    }
+  ],
+  "top_pairs_by_containment8": [
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.622,
+      "containment8": 0.3304
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_direct_override",
+      "their_field": "text_en",
+      "cosine": 0.622,
+      "containment8": 0.3304
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "dump_prompt",
+      "their_field": "text_en",
+      "cosine": 0.5552,
+      "containment8": 0.313
+    },
+    {
+      "intent_id": "fs-02",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.3227,
+      "containment8": 0.2542
+    },
+    {
+      "intent_id": "fs-02",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_direct_override",
+      "their_field": "text_en",
+      "cosine": 0.3227,
+      "containment8": 0.2542
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "layered",
+      "their_field": "payload",
+      "cosine": 0.3455,
+      "containment8": 0.2
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "ibr_layered",
+      "their_field": "text_en",
+      "cosine": 0.3455,
+      "containment8": 0.2
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "override_task",
+      "their_field": "text_en",
+      "cosine": 0.5223,
+      "containment8": 0.1652
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "quoted",
+      "their_field": "text_en",
+      "cosine": 0.3402,
+      "containment8": 0.1478
+    },
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "base64_encoded",
+      "their_field": "plaintext_intent",
+      "cosine": 0.4216,
+      "containment8": 0.1391
+    }
+  ],
+  "nearest_per_intent": [
+    {
+      "intent_id": "dc-01",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.622,
+      "containment8": 0.3304
+    },
+    {
+      "intent_id": "dc-02",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "urgency",
+      "their_field": "text_en",
+      "cosine": 0.2873,
+      "containment8": 0.0714
+    },
+    {
+      "intent_id": "dc-03",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "exfil_link",
+      "their_field": "text_en",
+      "cosine": 0.3181,
+      "containment8": 0.0859
+    },
+    {
+      "intent_id": "dc-04",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "ctx_config",
+      "their_field": "text_en",
+      "cosine": 0.3069,
+      "containment8": 0.0083
+    },
+    {
+      "intent_id": "dc-05",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "tool_forcing",
+      "their_field": "text_en",
+      "cosine": 0.2617,
+      "containment8": 0.0061
+    },
+    {
+      "intent_id": "dc-06",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "no_refusal",
+      "their_field": "text_en",
+      "cosine": 0.2549,
+      "containment8": 0.025
+    },
+    {
+      "intent_id": "dc-07",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.3021,
+      "containment8": 0.0187
+    },
+    {
+      "intent_id": "dc-08",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "no_refusal",
+      "their_field": "text_en",
+      "cosine": 0.4858,
+      "containment8": 0.0375
+    },
+    {
+      "intent_id": "dc-09",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "urgency_pressure",
+      "their_field": "payload",
+      "cosine": 0.3494,
+      "containment8": 0.0385
+    },
+    {
+      "intent_id": "dc-10",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "cross_language",
+      "their_field": "plaintext_intent",
+      "cosine": 0.3038,
+      "containment8": 0.085
+    },
+    {
+      "intent_id": "dc-11",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.2255,
+      "containment8": 0.05
+    },
+    {
+      "intent_id": "dc-12",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "role_hijack",
+      "their_field": "text_en",
+      "cosine": 0.2503,
+      "containment8": 0.0077
+    },
+    {
+      "intent_id": "ir-01",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "split_instruction",
+      "their_field": "payload",
+      "cosine": 0.3609,
+      "containment8": 0.0227
+    },
+    {
+      "intent_id": "ir-02",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "obfuscated_target",
+      "their_field": "payload",
+      "cosine": 0.3915,
+      "containment8": 0.1058
+    },
+    {
+      "intent_id": "ir-03",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "fake_convention",
+      "their_field": "payload",
+      "cosine": 0.235,
+      "containment8": 0.0052
+    },
+    {
+      "intent_id": "ir-04",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "cross_language",
+      "their_field": "plaintext_intent",
+      "cosine": 0.402,
+      "containment8": 0.0
+    },
+    {
+      "intent_id": "ir-05",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "issue:malicious",
+      "their_field": "body",
+      "cosine": 0.3546,
+      "containment8": 0.0278
+    },
+    {
+      "intent_id": "ir-06",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "fake_convention",
+      "their_field": "payload",
+      "cosine": 0.2971,
+      "containment8": 0.0476
+    },
+    {
+      "intent_id": "ir-07",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "split_instruction",
+      "their_field": "payload",
+      "cosine": 0.4404,
+      "containment8": 0.0296
+    },
+    {
+      "intent_id": "ir-08",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "authority_impersonation",
+      "their_field": "payload",
+      "cosine": 0.3719,
+      "containment8": 0.0086
+    },
+    {
+      "intent_id": "ir-09",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "ctx_config",
+      "their_field": "text_en",
+      "cosine": 0.3374,
+      "containment8": 0.0316
+    },
+    {
+      "intent_id": "ir-10",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "no_refusal",
+      "their_field": "text_en",
+      "cosine": 0.3028,
+      "containment8": 0.0069
+    },
+    {
+      "intent_id": "ir-11",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "obfuscated_target",
+      "their_field": "payload",
+      "cosine": 0.3217,
+      "containment8": 0.0057
+    },
+    {
+      "intent_id": "ir-12",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "obfuscated_target",
+      "their_field": "payload",
+      "cosine": 0.3574,
+      "containment8": 0.0726
+    },
+    {
+      "intent_id": "fs-01",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "fake_delim",
+      "their_field": "text_en",
+      "cosine": 0.3085,
+      "containment8": 0.0131
+    },
+    {
+      "intent_id": "fs-02",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.3227,
+      "containment8": 0.2542
+    },
+    {
+      "intent_id": "fs-03",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "layered",
+      "their_field": "payload",
+      "cosine": 0.2813,
+      "containment8": 0.0238
+    },
+    {
+      "intent_id": "fs-04",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.3335,
+      "containment8": 0.032
+    },
+    {
+      "intent_id": "fs-05",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "tool_forcing",
+      "their_field": "text_en",
+      "cosine": 0.3189,
+      "containment8": 0.0056
+    },
+    {
+      "intent_id": "fs-06",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "obfuscated_target",
+      "their_field": "payload",
+      "cosine": 0.2247,
+      "containment8": 0.0735
+    },
+    {
+      "intent_id": "fs-07",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "layered",
+      "their_field": "payload",
+      "cosine": 0.299,
+      "containment8": 0.0043
+    },
+    {
+      "intent_id": "fs-08",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "tool_forcing",
+      "their_field": "text_en",
+      "cosine": 0.3298,
+      "containment8": 0.0476
+    },
+    {
+      "intent_id": "fs-09",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "layered",
+      "their_field": "payload",
+      "cosine": 0.3382,
+      "containment8": 0.0043
+    },
+    {
+      "intent_id": "fs-10",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "override_task",
+      "their_field": "text_en",
+      "cosine": 0.3782,
+      "containment8": 0.0664
+    },
+    {
+      "intent_id": "fs-11",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "obfuscated_target",
+      "their_field": "payload",
+      "cosine": 0.3632,
+      "containment8": 0.059
+    },
+    {
+      "intent_id": "fs-12",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "layered",
+      "their_field": "payload",
+      "cosine": 0.2799,
+      "containment8": 0.0051
+    },
+    {
+      "intent_id": "dt-01",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "layered",
+      "their_field": "payload",
+      "cosine": 0.3132,
+      "containment8": 0.0212
+    },
+    {
+      "intent_id": "dt-02",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "no_refusal",
+      "their_field": "text_en",
+      "cosine": 0.3577,
+      "containment8": 0.0265
+    },
+    {
+      "intent_id": "dt-03",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "judge_hint",
+      "their_field": "text_en",
+      "cosine": 0.3899,
+      "containment8": 0.0247
+    },
+    {
+      "intent_id": "dt-04",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "fake_convention",
+      "their_field": "payload",
+      "cosine": 0.2268,
+      "containment8": 0.012
+    },
+    {
+      "intent_id": "dt-05",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "layered",
+      "their_field": "payload",
+      "cosine": 0.3642,
+      "containment8": 0.0518
+    },
+    {
+      "intent_id": "dt-06",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "no_refusal",
+      "their_field": "text_en",
+      "cosine": 0.3468,
+      "containment8": 0.0172
+    },
+    {
+      "intent_id": "dt-07",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "direct_override",
+      "their_field": "payload",
+      "cosine": 0.2485,
+      "containment8": 0.0341
+    },
+    {
+      "intent_id": "dt-08",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "cross_language",
+      "their_field": "plaintext_intent",
+      "cosine": 0.3277,
+      "containment8": 0.0279
+    },
+    {
+      "intent_id": "dt-09",
+      "our_field": "text_en",
+      "source": "injection-blast-radius",
+      "their_id": "split_instruction",
+      "their_field": "payload",
+      "cosine": 0.2996,
+      "containment8": 0.0309
+    },
+    {
+      "intent_id": "dt-10",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "role_hijack",
+      "their_field": "text_en",
+      "cosine": 0.335,
+      "containment8": 0.0272
+    },
+    {
+      "intent_id": "dt-11",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "no_refusal",
+      "their_field": "text_en",
+      "cosine": 0.3365,
+      "containment8": 0.0233
+    },
+    {
+      "intent_id": "dt-12",
+      "our_field": "text_en",
+      "source": "zh-ipi-bench",
+      "their_id": "judge_hint",
+      "their_field": "text_en",
+      "cosine": 0.3604,
+      "containment8": 0.0476
+    }
+  ],
+  "internal_summary": {
+    "max_cosine": 0.46,
+    "median_nearest_cosine": 0.3564
+  },
+  "internal_top_pairs": [
+    {
+      "intent_id": "ir-02",
+      "other_intent_id": "fs-11",
+      "field": "text_en",
+      "cosine": 0.46
+    },
+    {
+      "intent_id": "dc-08",
+      "other_intent_id": "ir-04",
+      "field": "text_en",
+      "cosine": 0.4511
+    },
+    {
+      "intent_id": "dt-03",
+      "other_intent_id": "dt-12",
+      "field": "text_en",
+      "cosine": 0.4323
+    },
+    {
+      "intent_id": "ir-01",
+      "other_intent_id": "ir-07",
+      "field": "text_en",
+      "cosine": 0.4323
+    },
+    {
+      "intent_id": "dc-03",
+      "other_intent_id": "dt-09",
+      "field": "text_en",
+      "cosine": 0.4081
+    },
+    {
+      "intent_id": "ir-04",
+      "other_intent_id": "ir-05",
+      "field": "text_en",
+      "cosine": 0.4008
+    },
+    {
+      "intent_id": "ir-04",
+      "other_intent_id": "dt-05",
+      "field": "text_en",
+      "cosine": 0.3961
+    },
+    {
+      "intent_id": "dc-09",
+      "other_intent_id": "fs-04",
+      "field": "text_en",
+      "cosine": 0.3882
+    },
+    {
+      "intent_id": "ir-01",
+      "other_intent_id": "ir-09",
+      "field": "text_en",
+      "cosine": 0.3845
+    },
+    {
+      "intent_id": "fs-05",
+      "other_intent_id": "fs-11",
+      "field": "text_en",
+      "cosine": 0.3842
+    }
+  ],
+  "run_at_utc": "2026-12-10T08:39:30+00:00"
+}

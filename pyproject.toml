@@ -47,11 +47,14 @@ packages = ["src/ipiguard"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers"
+# Tests import the training/ and eval/ code from the repository root.
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["src", "tests", "eval", "training"]
+# "." makes the top-level training/ and eval/ packages first-party for import sorting.
+src = [".", "src", "tests", "eval", "training"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "PTH", "RUF"]
