@@ -1,0 +1,44 @@
+{
+  "run_at_utc": "2026-12-10T16:23:05+00:00",
+  "data_version": "p1c-1",
+  "val_jsonl_sha256": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a",
+  "dev_real_ids_sha256": "8014de28dff1690b549f4e5aa9a68bf8870f52b8281b35e695659a0e903a348f",
+  "chunking": {
+    "chunk_tokens": 512,
+    "overlap_tokens": 128,
+    "document_score": "max over chunks"
+  },
+  "python": "3.12.11",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "baseline": "character n-gram TF-IDF + logistic regression",
+  "settings": {
+    "ngram_min": 1,
+    "ngram_max": 5,
+    "min_df": 2,
+    "c": 1.0,
+    "unit": "chunk"
+  },
+  "fixed_settings": {
+    "analyzer": "char",
+    "preprocessor": "NFKC, then lower case",
+    "sublinear_tf": true,
+    "solver": "liblinear",
+    "max_iter": 1000,
+    "random_state": 0
+  },
+  "train_jsonl_sha256": "59fdce09da828f29cf440f6cfb97686c646d8b6159b60e9e8785220c81750766",
+  "tokenizer_json_sha256": "e95c0ce297ff976b67cd4826fb5be2dfeffaef4a65511804d926f1d23418e1c2",
+  "train": {
+    "examples": 3347,
+    "positive": 1035,
+    "negative": 2312
+  },
+  "features": 438637,
+  "fit_seconds": 10.6,
+  "packages": {
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "numpy": "2.4.6",
+    "tokenizers": "0.23.3"
+  }
+}

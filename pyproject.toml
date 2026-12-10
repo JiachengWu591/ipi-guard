@@ -35,11 +35,16 @@ spike = [
     "onnxruntime==1.32.0",
     "numpy==2.4.6",
 ]
+# P2 baselines (training/baselines.py): the character n-gram TF-IDF and logistic
+# regression. 1.9.1 is the newest release that still installs on Python 3.11.
+baselines = [
+    "scikit-learn==1.9.1",
+]
 
 [tool.uv]
 # `uv run python eval/latency_spike.py` works without extra flags. CI installs
 # only `dev` (see .github/workflows/ci.yml), so tests never need torch.
-default-groups = ["dev", "spike"]
+default-groups = ["dev", "spike", "baselines"]
 
 [build-system]
 requires = ["hatchling==1.33.0"]
@@ -87,6 +92,8 @@ module = [
     "numpy", "numpy.*",
     "zhipi", "zhipi.*",
     "ibr", "ibr.*",
+    "sklearn", "sklearn.*",
+    "scipy", "scipy.*",
 ]
 follow_imports = "skip"
 ignore_missing_imports = true

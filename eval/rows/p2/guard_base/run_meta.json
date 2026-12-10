@@ -1,0 +1,45 @@
+{
+  "run_at_utc": "2026-12-10T16:33:31+00:00",
+  "data_version": "p1c-1",
+  "val_jsonl_sha256": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a",
+  "dev_real_ids_sha256": "8014de28dff1690b549f4e5aa9a68bf8870f52b8281b35e695659a0e903a348f",
+  "chunking": {
+    "chunk_tokens": 512,
+    "overlap_tokens": 128,
+    "document_score": "max over chunks"
+  },
+  "python": "3.12.11",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "baseline": "guard-base, zero-shot (no training on this project's data)",
+  "model_id": "Horizon-Labs/prompt-injection-guard-base",
+  "revision": "495ee67524911c8409f7aec7b5f135b94aef15ea",
+  "labels": {
+    "0": "SAFE",
+    "1": "INJECTION"
+  },
+  "positive_label": "INJECTION",
+  "chunk_specials": [
+    "<bos>",
+    "<eos>"
+  ],
+  "score": "softmax probability of the positive label, in float64",
+  "device": "cpu",
+  "torch_threads": 14,
+  "batch_size": 16,
+  "counts": {
+    "val": {
+      "documents": 849,
+      "chunks": 1550
+    },
+    "dev_real": {
+      "documents": 632,
+      "chunks": 1176
+    }
+  },
+  "seconds": 602.1,
+  "packages": {
+    "torch": "2.14.1",
+    "transformers": "5.20.1",
+    "tokenizers": "0.23.3"
+  }
+}
