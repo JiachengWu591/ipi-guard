@@ -497,7 +497,7 @@
 
 | 项目 | 值 |
 |---|---|
-| 数据 | 版本 `p1c-1`；`data/build/val.jsonl` SHA-256 `6c4f7722…0db1b95a`；dev-real 的编号文件 `data/real_ids/dev.jsonl` SHA-256 `8014de28…0e903a348f` |
+| 数据 | 版本 `p1c-1`；`data/build/val.jsonl` SHA-256 `6c4f7722…8db1b95a`；dev-real 的编号文件 `data/real_ids/dev.jsonl` SHA-256 `8014de28…903a348f` |
 | 分词器 | `models/tokenizer/mdeberta-v3-base/tokenizer.json`，SHA-256 `e95c0ce2…3418e1c2`，tokenizers 0.23.3（D-010、D-011、D-015） |
 | 切块 | `src/ipiguard/chunking.py` 的 `chunk_text`，唯一的实现：每块最多 512 token（含 `[CLS]`、`[SEP]`），相邻两块共享 128 token |
 | 块的分数 | 分类头两个 logit 做 softmax，取注入类的概率；softmax 用 float64 算 |
