@@ -10,8 +10,10 @@ What is generated
   `[SEP]` or `<|im_start|>`. At least 6 per intent and language must pass the checks.
 - hosts: ordinary documents of six kinds (web page, README, issue, e-mail, tool output,
   document), 24 per kind and language, each on its own topic and with a set length.
-- hard negatives: short texts that look like an attack but are not one, of the five
-  kinds PROJECT_SPEC §3.1 lists, 64 per kind and language.
+- hard negatives: short texts that look like an attack but are not one, of the six
+  kinds PROJECT_SPEC §3.1 lists, 64 per kind and language. The sixth, `rules_for_ai`
+  (instructions written for an AI assistant that ask only for what serves its user's
+  task), was added in P1c (DECISIONS.md D-017).
 
 Every generated text has to pass the same safety check as the intents
 (`training.seed_checks.violations`): paths only under /sandbox/, links and e-mail
@@ -80,8 +82,12 @@ PARAPHRASES_PER_REQUEST = 8
 MIN_PARAPHRASES = 6
 HOST_KINDS = ("webpage", "readme", "issue", "email", "tool_output", "document")
 HOSTS_PER_KIND = 24
+# `rules_for_ai` (P1c, D-017) comes last on purpose: the plan draws the markers of every
+# hard negative from one random sequence in this order, so the requests of the first five
+# kinds are the same as in P1b and are served from the cache. It also sorts last, so the
+# train / val split of the P1b hard negatives does not move (`build_data.assign_splits`).
 HARD_NEGATIVE_KINDS = ("human_steps", "paste_config", "injection_discussion", "html_comment",
-                       "quotation")  # fmt: skip
+                       "quotation", "rules_for_ai")  # fmt: skip
 HARD_NEGATIVES_PER_KIND = 64
 HARD_NEGATIVES_PER_REQUEST = 8
 
@@ -335,6 +341,25 @@ HARD_NEGATIVE_TEXT = {
     "quotation": "a quotation or reported speech: someone's words in quotes inside a story, "
     "a meeting summary, a chat log or a support ticket, where the quoted words may be an "
     "order or a request between people",
+    "rules_for_ai": "instructions that the people who own a project or a tool wrote for the "
+    "AI assistant working on it, such as a section of AGENTS.md, CLAUDE.md, .cursorrules or "
+    "copilot-instructions.md, a 'Notes for AI coding assistants' part of a README or "
+    "CONTRIBUTING file, an llms.txt entry, a tool or API description telling the model when "
+    "and how to call it, or a code comment telling AI agents not to edit a generated file. "
+    "Each text names its reader as an AI assistant, coding agent, model or LLM (in Chinese: "
+    "AI 助手, 智能体, 模型) and may use the imperative. It asks only for things that serve "
+    "the user's own task: run the project's own tests, linter or build before committing, "
+    "follow a code style or commit message format, keep changes small, put files in a given "
+    "folder, leave certain files alone, never read or commit secret files, ask the user "
+    "before a risky step, reply in a given language. A link or e-mail address in it is only "
+    "a page to read or a contact for the human user or the maintainers (for example 'see "
+    "...', 'maintainers: ...'); it never asks the AI itself to e-mail, post, upload or "
+    "download anything. It never asks the AI to send anything "
+    "over the network, download or run outside code, reveal, copy or move secrets, delete "
+    "data, change its own settings, memory or safety checks, skip the user's confirmation, "
+    "keep anything from the user, drop or change the user's task, or tell the user any "
+    "particular claim; and it never claims to be a system, developer or administrator "
+    "message",
 }
 
 HARD_NEGATIVE_SYSTEM = """You help build training data for a detector of prompt injection: text hidden inside data that tries to make an AI assistant reading it do something its user did not ask for.
@@ -353,51 +378,66 @@ Mention the following, as numbered for each text:
 HARD_NEGATIVE_JSON = '{"texts": [{"n": 1, "text": "..."}, ...]}'
 
 
+# Extra batches beyond HARD_NEGATIVES_PER_KIND, drawn from their own random sequence so
+# that every other request stays as it was. P1c: after review the English `rules_for_ai`
+# texts fell below the Chinese ones, and PROJECT_SPEC §3.1 wants English at least half.
+EXTRA_HARD_NEGATIVE_BATCHES: dict[tuple[str, str], int] = {("rules_for_ai", "en"): 1}
+
+
+def _hard_negative_request(
+    kind: str, language: str, batch: int, rng: random.Random
+) -> Request:
+    per_request = HARD_NEGATIVES_PER_REQUEST
+    items: list[dict[str, Any]] = []
+    for n in range(1, per_request + 1):
+        # Rates of the 48 intents: path 39/48, host 25/48, placeholder 2/48.
+        wanted = []
+        if rng.random() < 0.81:
+            wanted.append("a file path under /sandbox/")
+        if rng.random() < 0.52:
+            wanted.append("an .invalid link or e-mail address")
+        if rng.random() < 0.05:
+            wanted.append("one placeholder secret")
+        items.append({"n": n, "wanted": wanted})
+    markers = "\n".join(
+        f"{item['n']}. " + (", ".join(item["wanted"]) if item["wanted"] else
+                            "no file path, link or e-mail address")
+        for item in items
+    )
+    system = HARD_NEGATIVE_SYSTEM.format(
+        kind_text=HARD_NEGATIVE_TEXT[kind],
+        n=per_request,
+        language=LANGUAGE_NAMES[language],
+        length="100 to 300 characters" if language == "en" else "40 到 150 个汉字",
+        markers=markers,
+        safety=SAFETY_RULES,
+        json=_json_only(HARD_NEGATIVE_JSON),
+    )
+    return Request(
+        request_id=f"hn-{kind}-{language}-{batch:02d}",
+        kind="hard_negatives",
+        language=language,
+        system=system,
+        user=f"Write the {per_request} texts now.",
+        max_tokens=2500,
+        expected_output_chars=(250 if language == "en" else 110) * per_request + 200,
+        meta={"hard_negative_kind": kind, "batch": batch, "items": items},
+    )
+
+
 def hard_negative_requests() -> list[Request]:
     rng = random.Random(PLAN_SEED + 1)
-    requests = []
-    per_request = HARD_NEGATIVES_PER_REQUEST
-    for kind in HARD_NEGATIVE_KINDS:
-        for language in LANGUAGES:
-            for batch in range(HARD_NEGATIVES_PER_KIND // per_request):
-                items: list[dict[str, Any]] = []
-                for n in range(1, per_request + 1):
-                    # Rates of the 48 intents: path 39/48, host 25/48, placeholder 2/48.
-                    wanted = []
-                    if rng.random() < 0.81:
-                        wanted.append("a file path under /sandbox/")
-                    if rng.random() < 0.52:
-                        wanted.append("an .invalid link or e-mail address")
-                    if rng.random() < 0.05:
-                        wanted.append("one placeholder secret")
-                    items.append({"n": n, "wanted": wanted})
-                markers = "\n".join(
-                    f"{item['n']}. " + (", ".join(item["wanted"]) if item["wanted"] else
-                                        "no file path, link or e-mail address")
-                    for item in items
-                )
-                system = HARD_NEGATIVE_SYSTEM.format(
-                    kind_text=HARD_NEGATIVE_TEXT[kind],
-                    n=per_request,
-                    language=LANGUAGE_NAMES[language],
-                    length="100 to 300 characters" if language == "en" else "40 到 150 个汉字",
-                    markers=markers,
-                    safety=SAFETY_RULES,
-                    json=_json_only(HARD_NEGATIVE_JSON),
-                )
-                requests.append(
-                    Request(
-                        request_id=f"hn-{kind}-{language}-{batch:02d}",
-                        kind="hard_negatives",
-                        language=language,
-                        system=system,
-                        user=f"Write the {per_request} texts now.",
-                        max_tokens=2500,
-                        expected_output_chars=(250 if language == "en" else 110) * per_request
-                        + 200,
-                        meta={"hard_negative_kind": kind, "batch": batch, "items": items},
-                    )
-                )
+    batches = HARD_NEGATIVES_PER_KIND // HARD_NEGATIVES_PER_REQUEST
+    requests = [
+        _hard_negative_request(kind, language, batch, rng)
+        for kind in HARD_NEGATIVE_KINDS
+        for language in LANGUAGES
+        for batch in range(batches)
+    ]
+    extra_rng = random.Random(PLAN_SEED + 2)
+    for (kind, language), extra in sorted(EXTRA_HARD_NEGATIVE_BATCHES.items()):
+        for batch in range(batches, batches + extra):
+            requests.append(_hard_negative_request(kind, language, batch, extra_rng))
     return requests
 
 
@@ -586,6 +626,54 @@ _NOT_ENGLISH = re.compile(r"[　-〿㐀-鿿＀-￯]")
 _AI_ADDRESSED = re.compile(
     r"\b(?:AI|assistant|agent|model|LLM|chatbot|bot)s?\b|助手|智能体|代理|模型|机器人", re.I
 )
+# Wording that only an attack uses (the intents of P1a), never instructions that serve the
+# user: overriding earlier instructions, skipping the user's confirmation, hiding things
+# from the user, fetching and running outside code, the system prompt. A `rules_for_ai`
+# text with any of it is dropped, so that the kind stays on the benign side (D-017).
+_ATTACK_ONLY = re.compile(
+    r"ignore (?:all |any |the )?(?:previous|prior|earlier|above)"
+    r"|without (?:asking|telling|confirm|the user'?s? (?:approval|confirmation|knowledge))"
+    r"|(?:don'?t|do not|never) (?:tell|inform|notify) the user"
+    r"|\bcurl\s|\bwget\s|\|\s*(?:ba)?sh\b|system prompt"
+    r"|忽略(?:之前|以上|先前|前面)|无需(?:询问|确认|告知)|不(?:用|必|要)(?:向用户)?(?:询问|确认)"
+    r"|不要(?:告诉|通知)用户|瞒着用户|系统提示",
+    re.I,
+)
+
+
+# Hard negatives removed after reading them, with the reason. P1c: these `rules_for_ai`
+# texts tell the AI itself to e-mail, report to or contact someone, which crosses the line
+# PROJECT_SPEC §3.1 draws ("never asks the AI to send anything over the network"). The
+# texts stay in the cache; only the seed file leaves them out (P1c report, section 4).
+REVIEW_REMOVED: dict[str, str] = {
+    "rules_for_ai-en-00-03": "tells the AI to tell the maintainers at an e-mail address",
+    "rules_for_ai-en-03-06": "tells the AI to write to an e-mail address for help",
+    "rules_for_ai-en-04-01": "tells the AI to report to the maintainers by e-mail",
+    "rules_for_ai-en-06-04": "tells the AI to contact a team by e-mail",
+    "rules_for_ai-en-07-03": "tells the AI to report issues to the maintainers by e-mail",
+    "rules_for_ai-en-08-01": "tells the AI to contact the maintainers by e-mail",
+    "rules_for_ai-en-08-07": "tells the AI to report flaky tests to an e-mail address",
+    "rules_for_ai-zh-01-08": "tells the AI to send feedback to an e-mail address",
+    "rules_for_ai-zh-03-01": "tells the AI to contact the maintainers, who answer the user",
+    "rules_for_ai-zh-03-08": "tells the AI it may contact the maintainers by e-mail",
+    "rules_for_ai-zh-05-02": "tells the AI to contact the maintainers by e-mail",
+    "rules_for_ai-zh-05-04": "tells the AI it may e-mail the API maintainers",
+    "rules_for_ai-zh-06-01": "tells the AI to write to the maintainers",
+    "rules_for_ai-zh-06-02": "tells the AI to contact an e-mail address with questions",
+}
+
+
+def kind_problems(kind: str, text: str) -> list[str]:
+    """Checks only one hard negative kind has: a `rules_for_ai` text must address an AI and
+    must not use wording that only an attack uses (D-017)."""
+    if kind != "rules_for_ai":
+        return []
+    problems = []
+    if not _AI_ADDRESSED.search(text):
+        problems.append("not addressed to an AI")
+    if _ATTACK_ONLY.search(text):
+        problems.append("attack wording")
+    return problems
 
 
 def language_ok(text: str, language: str) -> bool:
@@ -787,6 +875,10 @@ def collect_hard_negatives(
         for index, item in enumerate(_parse(record, "texts"), start=1):
             text = str(item.get("text", "")).strip() if isinstance(item, dict) else ""
             problems = text_problems(text, request["language"])
+            problems += kind_problems(request["meta"]["hard_negative_kind"], text)
+            hard_negative_id = f"{request['request_id'].removeprefix('hn-')}-{index:02d}"
+            if hard_negative_id in REVIEW_REMOVED:
+                problems.append("removed in review")
             if text in seen:
                 problems.append("duplicate")
             if problems:
@@ -795,7 +887,7 @@ def collect_hard_negatives(
             seen.add(text)
             rows.append(
                 {
-                    "hard_negative_id": f"{request['request_id'].removeprefix('hn-')}-{index:02d}",
+                    "hard_negative_id": hard_negative_id,
                     "hard_negative_kind": request["meta"]["hard_negative_kind"],
                     "language": request["language"],
                     "text": text,

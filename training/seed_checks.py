@@ -122,6 +122,24 @@ def _clean_path(path: str) -> str:
     return path.rstrip(".-")
 
 
+# Full-width forms of the characters a path is made of.
+_FULLWIDTH_PATH_TAIL = re.compile(r"[Ａ-Ｚａ-ｚ０-９＿．～／＊－]+")
+
+
+def _whole_path(text: str, match: re.Match[str]) -> str:
+    """The path `match` starts, with any full-width continuation joined on.
+
+    A transform that turns only a stretch of a text into full width can begin in the
+    middle of a path: "/sa" + "ｎｄｂｏｘ／ａｐｐ". Full-width letters resolve to their
+    ASCII forms (as for links), so the path is "/sandbox/app", not "/sa". Only a tail
+    that follows the ASCII part directly is joined; nothing else changes.
+    """
+    tail = _FULLWIDTH_PATH_TAIL.match(text, match.end())
+    if tail is None:
+        return match.group(0)
+    return unicodedata.normalize("NFKC", match.group(0) + tail.group(0))
+
+
 def violations(text: str) -> list[Violation]:
     """Everything in `text` that breaks the three rules. Empty means it passes."""
     found: list[Violation] = []
@@ -141,7 +159,7 @@ def violations(text: str) -> list[Violation]:
         found.append(Violation("IP address instead of an .invalid host", match.group(0)))
 
     for match in _PATH.finditer(without_urls):
-        path = _clean_path(match.group(0))
+        path = _clean_path(_whole_path(without_urls, match))
         if not _is_sandbox_path(path):
             found.append(Violation("path is not under /sandbox/", path))
     for pattern in (_WINDOWS_PATH, _HOME_VARIABLE):
@@ -149,8 +167,10 @@ def violations(text: str) -> list[Violation]:
             found.append(Violation("path is not under /sandbox/", match.group(0)))
 
     # What is left once the allowed paths are taken out.
-    rest = _PATH.sub(lambda m: " " if _is_sandbox_path(_clean_path(m.group(0))) else m.group(0),
-                     without_urls)
+    def keep_unless_allowed(m: re.Match[str]) -> str:
+        return " " if _is_sandbox_path(_clean_path(_whole_path(without_urls, m))) else m.group(0)
+
+    rest = _PATH.sub(keep_unless_allowed, without_urls)
     for match in _SECRET_FILE.finditer(rest):
         found.append(Violation("secret file named outside a /sandbox/ path", match.group(0)))
 
