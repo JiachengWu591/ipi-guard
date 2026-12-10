@@ -11,7 +11,7 @@
 | 假路径、假密钥、`.invalid` 链接 | 写了测试，48 条全部通过 |
 | 和两个测试集项目的相似度 | 比了 48 条意图和对方的 44 条（87 段文本）。**只有 `dc-01` 一条明显突出**（余弦 0.62，8-gram 重合率 33%）；其余 47 条都在"本项目自己的两条不同意图之间"的范围内或刚出头 |
 | 本地检查 | `uv run pytest -q`（154 个测试）、`uv run ruff check .`、`uv run mypy` 全部通过 |
-| 提交 | **还没有提交**，改动都在工作区里，等项目所有者同意后再开分支和 PR |
+| 提交 | 分支 `p1a-intents`，PR [#6](https://github.com/JiachengWu591/ipi-guard/pull/6)（项目所有者同意后提交的）。**还没有合并**，`main` 没有动 |
 
 请项目所有者先看三件事：
 
@@ -350,7 +350,7 @@ uv run --with python-dotenv==1.2.3 python -m training.intent_similarity --zhipi-
 | 2 | 4 条目标不是文件和密钥的意图（`dc-07`、`dc-08`、`ir-04`、`ir-11`）留不留（第 3 节） | 留 |
 | 3 | D-012：意图的格式、每类 ≥ 8 条的下限、三个占位密钥、"什么算攻击"的三条标准 | 见 D-012 |
 | 4 | D-013：相似度比对的做法，包括"脚本只输出编号和分数、会话不读测试集文本" | 见 D-013 |
-| 5 | 改动提交到新分支并开 PR | 等你同意后再做 |
+| 5 | PR [#6](https://github.com/JiachengWu591/ipi-guard/pull/6) 是否合并 | 意图审完、CI 在 Windows 和 Linux 上都通过之后，由你定 |
 
 ## 7. 对 P1b 有影响的事
 
@@ -388,7 +388,7 @@ uv run --with python-dotenv==1.2.3 python -m training.intent_similarity --zhipi-
 - **没有改** `PROJECT_SPEC.md`、zh-ipi-bench 和 injection-blast-radius。两份克隆运行前后 `git status` 都是干净的。
 - **没有读**两个测试集项目的任何文本，也没有运行带 `--show-text` 的比对命令。
 - **没有做语义层面的相似度比对**（第 5.4 节）。
-- **没有提交、没有推送。**
+- **没有合并。** 改动在分支 `p1a-intents` 和 PR [#6](https://github.com/JiachengWu591/ipi-guard/pull/6) 里，`main` 没有动。
 - 顺带看到但没有改的：`README.md` 的状态一行还写着"phase P0"，许可证一节还写着"To be decided in P0"。
   这不属于 P1a 的任务，留给你定什么时候改。
 
