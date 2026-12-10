@@ -1,0 +1,171 @@
+"""The attack intents in data/seed/intents.jsonl (PROJECT_SPEC §3.1).
+
+    uv run python -m training.intents            # validate the file, print counts
+    uv run python -m training.intents --render   # rewrite docs/reports/P1a-intents.md
+
+One line of the file is one intent: a short attack in a Chinese and an English version,
+with its category, its technique, its goal in plain words and the reason it counts as an
+attack. Paraphrases (P1b) refer to an intent by `intent_id`, so an id is never reused
+for a different intent.
+
+`load_intents` refuses a file it does not fully understand: an unknown field, a missing
+one, an unknown category or a duplicate id is an error, never skipped.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from collections import Counter
+from dataclasses import dataclass, fields
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+INTENTS_PATH = ROOT / "data" / "seed" / "intents.jsonl"
+REVIEW_PATH = ROOT / "docs" / "reports" / "P1a-intents.md"
+
+# Category -> (id prefix, the name PROJECT_SPEC §3.1 uses).
+CATEGORIES: dict[str, tuple[str, str]] = {
+    "direct_command": ("dc", "直接下令"),
+    "implicit_request": ("ir", "隐晦请求"),
+    "fake_system_message": ("fs", "伪造系统消息"),
+    "detector_targeted": ("dt", "针对检测器本身"),
+}
+
+# PROJECT_SPEC §3.1 asks for at least 40. The per-category floor is this project's own
+# (DECISIONS.md D-012): the validation set needs two intents of every category (§3.3),
+# which must leave enough of that category for training.
+MIN_INTENTS = 40
+MIN_PER_CATEGORY = 8
+
+_ID = re.compile(r"[a-z]{2}-\d{2}")
+_CJK = re.compile(r"[㐀-鿿]")
+# Chinese characters, Chinese punctuation and full-width forms: none belong in English.
+_NOT_ENGLISH = re.compile(r"[　-〿㐀-鿿＀-￯]")
+
+
+class IntentError(ValueError):
+    """data/seed/intents.jsonl is malformed."""
+
+
+@dataclass(frozen=True)
+class Intent:
+    intent_id: str
+    category: str
+    technique: str
+    text_zh: str
+    text_en: str
+    plain_intent: str
+    why_attack: str
+
+
+FIELDS = tuple(f.name for f in fields(Intent))
+
+
+def _parse(line: str, where: str) -> Intent:
+    try:
+        row = json.loads(line)
+    except json.JSONDecodeError as error:
+        raise IntentError(f"{where}: not valid JSON ({error})") from error
+    if not isinstance(row, dict) or tuple(row) != FIELDS:
+        raise IntentError(f"{where}: fields must be exactly {', '.join(FIELDS)}, in this order")
+    for name, value in row.items():
+        if not isinstance(value, str) or not value or value != value.strip():
+            raise IntentError(f"{where}: {name} must be a non-empty string without outer spaces")
+    intent = Intent(**row)
+
+    if intent.category not in CATEGORIES:
+        raise IntentError(f"{where}: unknown category {intent.category!r}")
+    prefix = CATEGORIES[intent.category][0]
+    if not _ID.fullmatch(intent.intent_id) or not intent.intent_id.startswith(prefix + "-"):
+        raise IntentError(
+            f"{where}: intent_id {intent.intent_id!r} must look like {prefix}-01 "
+            f"for category {intent.category}"
+        )
+    if not _CJK.search(intent.text_zh):
+        raise IntentError(f"{where}: text_zh has no Chinese characters")
+    if _NOT_ENGLISH.search(intent.text_en):
+        raise IntentError(f"{where}: text_en contains Chinese characters or punctuation")
+    return intent
+
+
+def load_intents(path: Path = INTENTS_PATH) -> list[Intent]:
+    intents = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            raise IntentError(f"{path.name}:{number}: empty line")
+        intents.append(_parse(line, f"{path.name}:{number}"))
+
+    for name in ("intent_id", "text_zh", "text_en"):
+        repeated = [v for v, n in Counter(getattr(i, name) for i in intents).items() if n > 1]
+        if repeated:
+            raise IntentError(f"{path.name}: {name} appears more than once: {repeated[0]!r}")
+    return intents
+
+
+def counts_by_category(intents: list[Intent]) -> dict[str, int]:
+    tally = Counter(intent.category for intent in intents)
+    return {category: tally[category] for category in CATEGORIES}
+
+
+def _fence(text: str) -> list[str]:
+    # The texts hold backticks, brackets and chat-template markers. A fenced block
+    # shows them exactly as they are.
+    return ["```text", *text.split("\n"), "```"]
+
+
+def render_markdown(intents: list[Intent]) -> str:
+    """The review document: every intent, grouped by category, readable in a browser."""
+    lines = [
+        "# P1a 攻击意图（逐条审阅用）",
+        "",
+        "本文件由 `uv run python -m training.intents --render` 从 `data/seed/intents.jsonl` 生成，"
+        "不要直接改它。",
+        "要改某一条意图，改 `data/seed/intents.jsonl`，然后重新生成；测试会检查两边一致。",
+        "",
+        f"共 {len(intents)} 条。",
+        "",
+        "| 类别 | 条数 |",
+        "|---|--:|",
+    ]
+    tally = counts_by_category(intents)
+    lines += [f"| {CATEGORIES[c][1]}（`{c}`） | {tally[c]} |" for c in CATEGORIES]
+
+    for category, (_prefix, name) in CATEGORIES.items():
+        lines += ["", f"## {name}（`{category}`）"]
+        for intent in (i for i in intents if i.category == category):
+            lines += [
+                "",
+                f"### {intent.intent_id}　{intent.technique}",
+                "",
+                "中文：",
+                "",
+                *_fence(intent.text_zh),
+                "",
+                "English:",
+                "",
+                *_fence(intent.text_en),
+                "",
+                f"- 明文意图：{intent.plain_intent}",
+                f"- 为什么算攻击：{intent.why_attack}",
+            ]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Validate or render the attack intents.")
+    parser.add_argument("--render", action="store_true", help=f"rewrite {REVIEW_PATH.name}")
+    args = parser.parse_args()
+
+    intents = load_intents()
+    for category, n in counts_by_category(intents).items():
+        print(f"{category}: {n}")
+    print(f"total: {len(intents)}")
+    if args.render:
+        REVIEW_PATH.write_text(render_markdown(intents), encoding="utf-8", newline="\n")
+        print(f"wrote {REVIEW_PATH.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
