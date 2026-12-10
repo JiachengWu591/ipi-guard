@@ -1,0 +1,406 @@
+{
+ "about": "One search page (100 newest issues created before 2026-12-01) per candidate repository, counted with training/real_text.py probe. Counts only; no text was kept. Run on 2026-12-10 without a token.",
+ "candidates": [
+  {
+   "repo": "microsoft/vscode",
+   "issues_before_cutoff": 260199,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 96,
+    "other": 3
+   },
+   "skipped": {
+    "bot": 1
+   },
+   "median_chars": 931
+  },
+  {
+   "repo": "home-assistant/core",
+   "issues_before_cutoff": 77049,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 76
+   },
+   "skipped": {
+    "bot": 23,
+    "too_long": 1
+   },
+   "median_chars": 2382
+  },
+  {
+   "repo": "godotengine/godot",
+   "issues_before_cutoff": 64606,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 100
+   },
+   "skipped": {},
+   "median_chars": 1611
+  },
+  {
+   "repo": "numpy/numpy",
+   "issues_before_cutoff": 14232,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 98,
+    "other": 2
+   },
+   "skipped": {},
+   "median_chars": 2051
+  },
+  {
+   "repo": "rust-lang/rust",
+   "issues_before_cutoff": 64867,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 99
+   },
+   "skipped": {
+    "too_long": 1
+   },
+   "median_chars": 2263
+  },
+  {
+   "repo": "nodejs/node",
+   "issues_before_cutoff": 21270,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 96,
+    "other": 1
+   },
+   "skipped": {
+    "body_too_short": 1,
+    "bot": 1,
+    "too_long": 1
+   },
+   "median_chars": 2247
+  },
+  {
+   "repo": "kubernetes/kubernetes",
+   "issues_before_cutoff": 50095,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 98
+   },
+   "skipped": {
+    "too_long": 2
+   },
+   "median_chars": 3029
+  },
+  {
+   "repo": "flutter/flutter",
+   "issues_before_cutoff": 117178,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 96,
+    "other": 2
+   },
+   "skipped": {
+    "bot": 2
+   },
+   "median_chars": 3397
+  },
+  {
+   "repo": "grafana/grafana",
+   "issues_before_cutoff": 46067,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 96
+   },
+   "skipped": {
+    "body_too_short": 3,
+    "bot": 1
+   },
+   "median_chars": 1678
+  },
+  {
+   "repo": "obsproject/obs-studio",
+   "issues_before_cutoff": 5378,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 99,
+    "other": 1
+   },
+   "skipped": {},
+   "median_chars": 1458
+  },
+  {
+   "repo": "PaddlePaddle/Paddle",
+   "issues_before_cutoff": 19403,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 9,
+    "other": 37,
+    "zh": 49
+   },
+   "skipped": {
+    "too_long": 5
+   },
+   "median_chars": 2321
+  },
+  {
+   "repo": "dromara/hutool",
+   "error": "HTTP 422"
+  },
+  {
+   "repo": "youzan/vant",
+   "issues_before_cutoff": 7509,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 6,
+    "other": 7,
+    "zh": 86
+   },
+   "skipped": {
+    "body_too_short": 1
+   },
+   "median_chars": 449
+  },
+  {
+   "repo": "NervJS/taro",
+   "issues_before_cutoff": 13647,
+   "page_items": 100,
+   "usable_by_language": {
+    "other": 6,
+    "zh": 80
+   },
+   "skipped": {
+    "bot": 13,
+    "too_long": 1
+   },
+   "median_chars": 1201
+  },
+  {
+   "repo": "alibaba/nacos",
+   "issues_before_cutoff": 9898,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 60,
+    "other": 16,
+    "zh": 22
+   },
+   "skipped": {
+    "too_long": 2
+   },
+   "median_chars": 2633
+  },
+  {
+   "repo": "1Panel-dev/1Panel",
+   "issues_before_cutoff": 7332,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 11,
+    "other": 23,
+    "zh": 66
+   },
+   "skipped": {},
+   "median_chars": 560
+  },
+  {
+   "repo": "xuxueli/xxl-job",
+   "issues_before_cutoff": 3390,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 13,
+    "other": 11,
+    "zh": 69
+   },
+   "skipped": {
+    "body_too_short": 7
+   },
+   "median_chars": 298
+  },
+  {
+   "repo": "alibaba/arthas",
+   "issues_before_cutoff": 2171,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 18,
+    "other": 13,
+    "zh": 64
+   },
+   "skipped": {
+    "body_too_short": 5
+   },
+   "median_chars": 676
+  },
+  {
+   "repo": "halo-dev/halo",
+   "issues_before_cutoff": 4751,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 19,
+    "other": 2,
+    "zh": 76
+   },
+   "skipped": {
+    "too_long": 3
+   },
+   "median_chars": 1780
+  },
+  {
+   "repo": "jeecgboot/JeecgBoot",
+   "issues_before_cutoff": 8559,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 7,
+    "other": 6,
+    "zh": 83
+   },
+   "skipped": {
+    "body_too_short": 3,
+    "too_long": 1
+   },
+   "median_chars": 421
+  },
+  {
+   "repo": "siyuan-note/siyuan",
+   "issues_before_cutoff": 20324,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 1,
+    "zh": 98
+   },
+   "skipped": {
+    "body_too_short": 1
+   },
+   "median_chars": 589
+  },
+  {
+   "repo": "lyswhut/lx-music-desktop",
+   "issues_before_cutoff": 2632,
+   "page_items": 100,
+   "usable_by_language": {
+    "other": 1,
+    "zh": 95
+   },
+   "skipped": {
+    "body_too_short": 3,
+    "too_long": 1
+   },
+   "median_chars": 401
+  },
+  {
+   "repo": "Molunerfinn/PicGo",
+   "issues_before_cutoff": 1280,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 2,
+    "other": 12,
+    "zh": 85
+   },
+   "skipped": {
+    "too_long": 1
+   },
+   "median_chars": 627
+  },
+  {
+   "repo": "dromara/Sa-Token",
+   "issues_before_cutoff": 784,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 4,
+    "other": 13,
+    "zh": 81
+   },
+   "skipped": {
+    "body_too_short": 2
+   },
+   "median_chars": 454
+  },
+  {
+   "repo": "Tencent/tdesign-vue-next",
+   "issues_before_cutoff": 3331,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 1,
+    "other": 3,
+    "zh": 96
+   },
+   "skipped": {},
+   "median_chars": 698
+  },
+  {
+   "repo": "didi/LogicFlow",
+   "issues_before_cutoff": 1427,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 3,
+    "other": 7,
+    "zh": 89
+   },
+   "skipped": {
+    "too_long": 1
+   },
+   "median_chars": 391
+  },
+  {
+   "repo": "PaddlePaddle/PaddleOCR",
+   "issues_before_cutoff": 10690,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 26,
+    "other": 54,
+    "zh": 18
+   },
+   "skipped": {
+    "body_too_short": 1,
+    "too_long": 1
+   },
+   "median_chars": 1835
+  },
+  {
+   "repo": "apache/dubbo",
+   "issues_before_cutoff": 7479,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 94,
+    "other": 4,
+    "zh": 1
+   },
+   "skipped": {
+    "too_long": 1
+   },
+   "median_chars": 3243
+  },
+  {
+   "repo": "alibaba/Sentinel",
+   "issues_before_cutoff": 2357,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 24,
+    "other": 18,
+    "zh": 57
+   },
+   "skipped": {
+    "body_too_short": 1
+   },
+   "median_chars": 781
+  },
+  {
+   "repo": "ElemeFE/element",
+   "issues_before_cutoff": 17883,
+   "page_items": 100,
+   "usable_by_language": {
+    "en": 7,
+    "other": 13,
+    "zh": 73
+   },
+   "skipped": {
+    "body_too_short": 7
+   },
+   "median_chars": 329
+  },
+  {
+   "repo": "youzan/vant-weapp",
+   "issues_before_cutoff": 3970,
+   "page_items": 100,
+   "usable_by_language": {
+    "other": 5,
+    "zh": 95
+   },
+   "skipped": {},
+   "median_chars": 440
+  }
+ ]
+}
