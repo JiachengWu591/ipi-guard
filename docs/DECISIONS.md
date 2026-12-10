@@ -38,7 +38,6 @@
 
 - D-003 质量门、阈值规则和选种子的规则：P2 定，定下后冻结（PROJECT_SPEC §4 的全部内容）
 - D-004 最终模型（选哪个种子）和阈值的数值：P3 定
-- D-007 dev-real 的来源仓库清单：P1b 定。定下后这些仓库不能用于任何测试集（PROJECT_SPEC §3.3）
 - D-008 两个真实良性测试集的来源仓库清单：P4 抓取之前定（PROJECT_SPEC §4.1）
 
 ## D-005  规格 v3：修订质量门、验证集与阈值、训练数据构造（2026-12-09）
@@ -297,3 +296,44 @@
   - 依赖固定 tokenizers 0.23.3：版本变了，文件的哈希可能变，脚本会报错，需要重新核对后再改哈希。
 - 依据：docs/reports/P1b.md 第 2 节
 - 状态：提议
+
+## D-014  真实文本用本仓库自己的抓取脚本（2026-12-10）
+
+- 决定：dev-real 和 P4 的两个真实良性测试集，用本仓库的 `training/real_text.py` 抓，不给 injection-blast-radius 的
+  `tools/fetch_real_corpus.py` 加参数，也不改那个仓库。360 条真实 issue 仍用 `fetch_real_corpus.py` 抓（PROJECT_SPEC §4.1）。
+  - **仓库清单**写在 `data/real_sources.json`（入库）。每个集合列出自己的仓库；一个仓库最多出现在一个集合里，
+    也不能出现在排除清单里（360 条用的 4 个仓库记作集合 `test_issues_360`；排除清单是作者自己的 4 个仓库）。
+    脚本只抓清单里给这个集合列出的仓库，状态不是"accepted"的集合不抓。这样 dev-real 的仓库以后不可能被用进测试集，反过来也一样。
+  - **抓什么**：issue 用 GitHub 的搜索接口（`is:issue`，不含 pull request），取截止日期之前创建的、最新的若干条；
+    跳过机器人账号、正文少于 20 个字符的、超过 2 万字符的、语言不符的。README 一个仓库一次请求。文档目录（`docs`）
+    给 P4 的扩充英文集预留，没有实现，要它时报错而不是悄悄跳过。
+  - **原文不入库**：原文写到 gitignore 掉的 `data/real/<集合>/texts.jsonl`；入库的是 `data/real_ids/<集合>.jsonl`
+    （编号、仓库、类型、创建时间、语言、字符数、SHA-256，没有原文）和汇总。
+  - **token**：默认不带。要带时用 `--token-env 变量名` 从环境变量读，不打印、不写进任何文件；用之前先问项目所有者。
+- 理由：见 docs/reports/P0.md 第 7 节。`fetch_real_corpus.py` 只接受写死的 4 个仓库、只抓 issue、输出写死在它自己的目录里，
+  要支持 dev-real 和 P4 的集合得加 8 个参数并改它的规格。
+- 依据：docs/reports/P0.md 第 7 节；docs/reports/P1b.md 第 3 节
+- 状态：已验收（项目所有者，2026-12-10）
+
+## D-007  dev-real 的来源仓库（2026-12-10）
+
+- 决定：dev-real 来自下面 12 个仓库。每个仓库取 2026-12-01 之前创建的、最新的 52 条可用 issue（语言要和仓库对得上），
+  再加上它的 README（README 按检测出的语言计入中文或英文）。清单在 `data/real_sources.json` 的 `dev` 集合。
+
+  | 语言 | 仓库 |
+  |---|---|
+  | 英文 | `microsoft/vscode`、`home-assistant/core`、`godotengine/godot`、`numpy/numpy`、`rust-lang/rust`、`obsproject/obs-studio` |
+  | 中文 | `siyuan-note/siyuan`、`NervJS/taro`、`jeecgboot/JeecgBoot`、`lyswhut/lx-music-desktop`、`1Panel-dev/1Panel`、`alibaba/arthas` |
+
+  **这 12 个仓库以后不能用于任何测试集**（PROJECT_SPEC §3.3）。
+- 理由：
+  - 和所有测试集都不重合：不含 360 条真实 issue 用的 4 个仓库（`pandas-dev/pandas`、`ollama/ollama`、`ant-design/ant-design`、
+    `langchain-ai/langchain`），也不含作者自己的仓库。P4 的两个测试集还没有定，由 `data/real_sources.json` 的规则保证不会选到这 12 个。
+  - 领域分散，都不是做大模型的仓库（编辑器、智能家居、游戏引擎、科学计算、编译器、录屏软件；笔记、前端框架、低代码平台、
+    音乐播放器、服务器面板、Java 诊断工具），减少良性文本里本身就在讨论提示注入的情况。
+  - 中文仓库选的是 issue 里中文占比高的。选的时候每个候选仓库只用搜索接口读了一页（100 条），程序只数语言和长度，
+    没有留下原文（`eval/results/p1b_dev_real_probe.json`，31 个候选）。中文仓库特意没有把合适的都占完，
+    `Tencent/tdesign-vue-next`、`youzan/vant-weapp`、`didi/LogicFlow`、`Molunerfinn/PicGo`、`dromara/Sa-Token`、
+    `ElemeFE/element` 等留给 P4 的中文测试集。
+- 依据：docs/reports/P1b.md 第 3 节
+- 状态：已验收（项目所有者，2026-12-10）

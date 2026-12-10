@@ -1,0 +1,108 @@
+{
+  "set": "dev",
+  "cutoff": "2026-12-01",
+  "texts": 632,
+  "by_language": {
+    "en": 318,
+    "zh": 314
+  },
+  "by_language_and_kind": {
+    "en/issue": 312,
+    "en/readme": 6,
+    "zh/issue": 312,
+    "zh/readme": 2
+  },
+  "targets": {
+    "en": 300,
+    "zh": 300
+  },
+  "targets_met": true,
+  "per_repo": {
+    "microsoft/vscode": {
+      "seen": 56,
+      "kept": 53,
+      "skipped": {
+        "bot": 1,
+        "language_other": 2
+      }
+    },
+    "home-assistant/core": {
+      "seen": 74,
+      "kept": 53,
+      "skipped": {
+        "bot": 20,
+        "too_long": 1
+      }
+    },
+    "godotengine/godot": {
+      "seen": 53,
+      "kept": 53,
+      "skipped": {}
+    },
+    "numpy/numpy": {
+      "seen": 53,
+      "kept": 53,
+      "skipped": {}
+    },
+    "rust-lang/rust": {
+      "seen": 53,
+      "kept": 53,
+      "skipped": {}
+    },
+    "obsproject/obs-studio": {
+      "seen": 53,
+      "kept": 53,
+      "skipped": {}
+    },
+    "siyuan-note/siyuan": {
+      "seen": 54,
+      "kept": 52,
+      "skipped": {
+        "language_en": 1,
+        "readme_too_long": 1
+      }
+    },
+    "NervJS/taro": {
+      "seen": 53,
+      "kept": 53,
+      "skipped": {}
+    },
+    "jeecgboot/JeecgBoot": {
+      "seen": 60,
+      "kept": 52,
+      "skipped": {
+        "body_too_short": 3,
+        "language_en": 2,
+        "language_other": 2,
+        "readme_too_long": 1
+      }
+    },
+    "lyswhut/lx-music-desktop": {
+      "seen": 54,
+      "kept": 53,
+      "skipped": {
+        "body_too_short": 1
+      }
+    },
+    "1Panel-dev/1Panel": {
+      "seen": 78,
+      "kept": 52,
+      "skipped": {
+        "language_en": 8,
+        "language_other": 17,
+        "readme_language_other": 1
+      }
+    },
+    "alibaba/arthas": {
+      "seen": 85,
+      "kept": 52,
+      "skipped": {
+        "body_too_short": 5,
+        "language_en": 17,
+        "language_other": 10,
+        "readme_too_long": 1
+      }
+    }
+  },
+  "max_chars": 20000
+}

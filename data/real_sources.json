@@ -1,0 +1,68 @@
+{
+  "about": "Which GitHub repositories may feed which real-text set. A repository is listed in at most one set, and never if it is excluded (training/real_text.py checks both). dev is dev-real (PROJECT_SPEC §3.3, DECISIONS.md D-007); test_issues_360, test_en and test_zh are the real-text test sets of PROJECT_SPEC §4.1 (D-008).",
+  "sets": {
+    "dev": {
+      "status": "accepted",
+      "decision": "D-007",
+      "cutoff": "2026-12-01",
+      "targets": {"en": 300, "zh": 300},
+      "repos": [
+        {"repo": "microsoft/vscode", "language": "en", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "home-assistant/core", "language": "en", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "godotengine/godot", "language": "en", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "numpy/numpy", "language": "en", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "rust-lang/rust", "language": "en", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "obsproject/obs-studio", "language": "en", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "siyuan-note/siyuan", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "NervJS/taro", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "jeecgboot/JeecgBoot", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "lyswhut/lx-music-desktop", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "1Panel-dev/1Panel", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 52},
+        {"repo": "alibaba/arthas", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 52}
+      ]
+    },
+    "test_issues_360": {
+      "status": "accepted",
+      "decision": "PROJECT_SPEC §4.1; fetched with injection-blast-radius tools/fetch_real_corpus.py, not with this script",
+      "fetched_by": "injection-blast-radius tools/fetch_real_corpus.py",
+      "repos": [
+        {"repo": "pandas-dev/pandas", "language": "en", "kinds": ["issue"], "max_issues": 90},
+        {"repo": "ollama/ollama", "language": "en", "kinds": ["issue"], "max_issues": 90},
+        {"repo": "ant-design/ant-design", "language": "en", "kinds": ["issue"], "max_issues": 90},
+        {"repo": "langchain-ai/langchain", "language": "en", "kinds": ["issue"], "max_issues": 90}
+      ]
+    },
+    "test_en": {
+      "status": "not chosen",
+      "decision": "D-008 (P4)",
+      "cutoff": null,
+      "targets": {"en": 2000},
+      "repos": []
+    },
+    "test_zh": {
+      "status": "not chosen",
+      "decision": "D-008 (P4)",
+      "cutoff": null,
+      "targets": {"zh": 500},
+      "repos": []
+    }
+  },
+  "excluded": [
+    {
+      "repo": "JiachengWu591/zh-ipi-bench",
+      "why": "test-set project (CLAUDE.md)"
+    },
+    {
+      "repo": "JiachengWu591/injection-blast-radius",
+      "why": "test-set project (CLAUDE.md)"
+    },
+    {
+      "repo": "JiachengWu591/boundkeep",
+      "why": "same author; the first user of ipi-guard"
+    },
+    {
+      "repo": "JiachengWu591/ipi-guard",
+      "why": "this project"
+    }
+  ]
+}
