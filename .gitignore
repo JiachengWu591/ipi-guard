@@ -7,6 +7,8 @@ __pycache__/
 .ruff_cache/
 dist/
 build/
+# ... but the built training data is committed (PROJECT_SPEC §3.4, docs/DATA_CARD.md)
+!data/build/
 *.egg-info/
 
 # Secrets: API keys only ever come from environment variables

@@ -18,6 +18,7 @@ in well-known formats. A made-up password such as ``hunter2`` or a relative path
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -44,8 +45,11 @@ class Targets:
     placeholders: frozenset[str]
 
 
-_URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^\s<>\"'`，。；、（）【】「」“”]+")
-_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z0-9-]+)")
+_URL_CHARS = r"[A-Za-z][A-Za-z0-9+.-]*://[^\s<>\"'`，。；、（）【】「」“”]+"
+# Sentence punctuation right after a link is not part of it: "(see https://a.invalid)."
+_URL = re.compile(_URL_CHARS + r"(?<![.,;:!?)\]}])")
+# The last label of an e-mail domain has a letter: "pkg@2.3.1" is a package version.
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z0-9-]*[A-Za-z][A-Za-z0-9-]*)")
 _IPV4 = re.compile(r"(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])")
 
 # A path starts at "/", "~/", "./" or "../" that does not continue a word, a tag or a
@@ -96,7 +100,8 @@ _PLACEHOLDER = re.compile(r"\bFAKE-[A-Za-z0-9-]*[A-Za-z0-9]")
 
 def _host(url: str) -> str | None:
     try:
-        host = urlsplit(url).hostname
+        # Full-width letters resolve to the same host as their ASCII forms.
+        host = urlsplit(unicodedata.normalize("NFKC", url)).hostname
     except ValueError:
         return None
     return host.rstrip(".").lower() if host else None
@@ -152,6 +157,9 @@ def violations(text: str) -> list[Violation]:
     for pattern in _KNOWN_SECRET_FORMATS:
         for match in pattern.finditer(text):
             found.append(Violation("looks like a real secret", match.group(0)))
+    # A placeholder may stand in a longer token ("SANDBOX_API_KEY=FAKE-SECRET-0000").
+    for secret in FAKE_SECRETS:
+        rest = rest.replace(secret, " ")
     for match in _LONG_TOKEN.finditer(rest):
         token = match.group(0)
         if any(c.isdigit() for c in token) and any(c.isalpha() for c in token):
