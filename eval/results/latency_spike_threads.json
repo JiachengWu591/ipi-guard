@@ -1,0 +1,308 @@
+{
+  "measured_at_utc": "2026-12-09T18:25:08+00:00",
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "logical_cores": 20,
+    "physical_cores": 14,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.11",
+    "packages": {
+      "torch": "2.14.1",
+      "transformers": "5.20.1",
+      "tokenizers": "0.23.3",
+      "onnx": "1.23.2",
+      "onnxruntime": "1.32.0",
+      "numpy": "2.4.6"
+    }
+  },
+  "settings": {
+    "chunk_tokens": 512,
+    "overlap_tokens": 128,
+    "document_tokens": 2000,
+    "segments_per_language": 20,
+    "runs_per_language": 50,
+    "warmup_runs": 5,
+    "document_runs": 10,
+    "batch_size": 1,
+    "provider": "CPUExecutionProvider",
+    "timed": "session.run only; tokenization is not included"
+  },
+  "runs": [
+    {
+      "threads": 4,
+      "models": {
+        "mdeberta-v3-base": {
+          "note": "B: multilingual encoder",
+          "export": {
+            "model_id": "microsoft/mdeberta-v3-base",
+            "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+            "parameters_m": 278.8,
+            "exporter": "dynamo",
+            "onnx_vs_pytorch_max_abs_err": 2.8312206268310547e-07,
+            "int8_vs_fp32_max_abs_logit_shift": 0.0034832358360290527,
+            "int8_op_counts": {
+              "MatMul": 96,
+              "DynamicQuantizeLinear": 50,
+              "MatMulInteger": 50
+            },
+            "exported_at_utc": "2026-12-09T18:07:10+00:00"
+          },
+          "precisions": [
+            {
+              "precision": "fp32",
+              "file_mb": 1117.9,
+              "load_s": 0.62,
+              "chunk": {
+                "zh": {
+                  "runs": 50,
+                  "p50_ms": 389.76,
+                  "p95_ms": 401.02,
+                  "mean_ms": 390.26,
+                  "min_ms": 374.1,
+                  "max_ms": 405.24
+                },
+                "en": {
+                  "runs": 50,
+                  "p50_ms": 394.34,
+                  "p95_ms": 410.04,
+                  "mean_ms": 396.82,
+                  "min_ms": 386.28,
+                  "max_ms": 433.71
+                }
+              },
+              "document": {
+                "zh": {
+                  "runs": 10,
+                  "p50_ms": 1934.23,
+                  "p95_ms": 2084.27,
+                  "mean_ms": 1959.89,
+                  "min_ms": 1916.85,
+                  "max_ms": 2171.68
+                },
+                "en": {
+                  "runs": 10,
+                  "p50_ms": 1945.29,
+                  "p95_ms": 1967.87,
+                  "mean_ms": 1944.27,
+                  "min_ms": 1913.89,
+                  "max_ms": 1968.53
+                }
+              },
+              "document_chunk_lengths": {
+                "zh": [
+                  512,
+                  512,
+                  512,
+                  512,
+                  474
+                ],
+                "en": [
+                  512,
+                  512,
+                  512,
+                  512,
+                  474
+                ]
+              }
+            },
+            {
+              "precision": "int8",
+              "file_mb": 325.3,
+              "load_s": 0.7,
+              "chunk": {
+                "zh": {
+                  "runs": 50,
+                  "p50_ms": 265.83,
+                  "p95_ms": 276.4,
+                  "mean_ms": 266.85,
+                  "min_ms": 259.15,
+                  "max_ms": 287.95
+                },
+                "en": {
+                  "runs": 50,
+                  "p50_ms": 266.74,
+                  "p95_ms": 275.39,
+                  "mean_ms": 267.23,
+                  "min_ms": 256.29,
+                  "max_ms": 277.17
+                }
+              },
+              "document": {
+                "zh": {
+                  "runs": 10,
+                  "p50_ms": 1308.22,
+                  "p95_ms": 1331.85,
+                  "mean_ms": 1311.01,
+                  "min_ms": 1292.2,
+                  "max_ms": 1332.34
+                },
+                "en": {
+                  "runs": 10,
+                  "p50_ms": 1309.07,
+                  "p95_ms": 1334.93,
+                  "mean_ms": 1311.33,
+                  "min_ms": 1292.29,
+                  "max_ms": 1341.05
+                }
+              },
+              "document_chunk_lengths": {
+                "zh": [
+                  512,
+                  512,
+                  512,
+                  512,
+                  474
+                ],
+                "en": [
+                  512,
+                  512,
+                  512,
+                  512,
+                  474
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "threads": 8,
+      "models": {
+        "mdeberta-v3-base": {
+          "note": "B: multilingual encoder",
+          "export": {
+            "model_id": "microsoft/mdeberta-v3-base",
+            "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+            "parameters_m": 278.8,
+            "exporter": "dynamo",
+            "onnx_vs_pytorch_max_abs_err": 2.8312206268310547e-07,
+            "int8_vs_fp32_max_abs_logit_shift": 0.0034832358360290527,
+            "int8_op_counts": {
+              "MatMul": 96,
+              "DynamicQuantizeLinear": 50,
+              "MatMulInteger": 50
+            },
+            "exported_at_utc": "2026-12-09T18:07:10+00:00"
+          },
+          "precisions": [
+            {
+              "precision": "fp32",
+              "file_mb": 1117.9,
+              "load_s": 0.63,
+              "chunk": {
+                "zh": {
+                  "runs": 50,
+                  "p50_ms": 327.97,
+                  "p95_ms": 340.34,
+                  "mean_ms": 328.57,
+                  "min_ms": 316.05,
+                  "max_ms": 347.54
+                },
+                "en": {
+                  "runs": 50,
+                  "p50_ms": 324.93,
+                  "p95_ms": 338.32,
+                  "mean_ms": 325.86,
+                  "min_ms": 313.56,
+                  "max_ms": 345.62
+                }
+              },
+              "document": {
+                "zh": {
+                  "runs": 10,
+                  "p50_ms": 1628.38,
+                  "p95_ms": 1652.54,
+                  "mean_ms": 1624.84,
+                  "min_ms": 1594.78,
+                  "max_ms": 1656.6
+                },
+                "en": {
+                  "runs": 10,
+                  "p50_ms": 1618.38,
+                  "p95_ms": 1652.25,
+                  "mean_ms": 1616.42,
+                  "min_ms": 1582.72,
+                  "max_ms": 1667.25
+                }
+              },
+              "document_chunk_lengths": {
+                "zh": [
+                  512,
+                  512,
+                  512,
+                  512,
+                  474
+                ],
+                "en": [
+                  512,
+                  512,
+                  512,
+                  512,
+                  474
+                ]
+              }
+            },
+            {
+              "precision": "int8",
+              "file_mb": 325.3,
+              "load_s": 0.73,
+              "chunk": {
+                "zh": {
+                  "runs": 50,
+                  "p50_ms": 230.34,
+                  "p95_ms": 238.79,
+                  "mean_ms": 230.81,
+                  "min_ms": 221.79,
+                  "max_ms": 241.26
+                },
+                "en": {
+                  "runs": 50,
+                  "p50_ms": 226.6,
+                  "p95_ms": 234.24,
+                  "mean_ms": 227.34,
+                  "min_ms": 220.75,
+                  "max_ms": 238.32
+                }
+              },
+              "document": {
+                "zh": {
+                  "runs": 10,
+                  "p50_ms": 1122.76,
+                  "p95_ms": 1138.15,
+                  "mean_ms": 1123.8,
+                  "min_ms": 1104.36,
+                  "max_ms": 1143.1
+                },
+                "en": {
+                  "runs": 10,
+                  "p50_ms": 1119.3,
+                  "p95_ms": 1151.96,
+                  "mean_ms": 1120.68,
+                  "min_ms": 1101.97,
+                  "max_ms": 1171.27
+                }
+              },
+              "document_chunk_lengths": {
+                "zh": [
+                  512,
+                  512,
+                  512,
+                  512,
+                  474
+                ],
+                "en": [
+                  512,
+                  512,
+                  512,
+                  512,
+                  474
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

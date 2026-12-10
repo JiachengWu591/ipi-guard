@@ -17,7 +17,7 @@
 
 | 阶段 | 验收日期 | 备注 |
 |---|---|---|
-| P0 可行性 | | |
+| P0 可行性 | 2026-12-09 | 报告 `docs/reports/P0.md`，PR #1 |
 | P1a 攻击意图 | | |
 | P1b 训练数据 | | |
 | P2 基线与冻结 | | |
@@ -67,3 +67,85 @@
 - 依据：`docs/archive/PROJECT_SPEC.v3-revision.md`。这次修订在 P0 开始之前做，没有阶段报告。
   v2 原文在 `docs/archive/PROJECT_SPEC.v2.md`。
 - 状态：已验收（项目所有者，2026-12-09）
+
+## D-001  底座模型（2026-12-09）
+
+- 决定（提议，等项目所有者定）：底座用 B，`microsoft/mdeberta-v3-base`，版本
+  `a0484667b22365f84929a935b5e50a51f71f159d`。
+- 理由：PROJECT_SPEC §2 的规则是"A 能达到延迟目标就选 A，否则选 B"。目标是 i7-13700H 上每 512 token
+  一块 p95 ≤ 300 ms。实测（ONNX Runtime 1.32.0，默认线程数，中文 / 英文）：
+
+  | 底座 | 精度 | 每块 p95（ms） | 2000 token 文档（5 块）p95（ms） | 达标 |
+  |---|---|--:|--:|---|
+  | A `Qwen/Qwen3-0.6B` | fp32 | 1223 / 1224 | 6040 / 6062 | 否 |
+  | A `Qwen/Qwen3-0.6B` | int8 | 740 / 839 | 3651 / 3568 | 否 |
+  | B `microsoft/mdeberta-v3-base` | fp32 | 305 / 304 | 1572 / 1487 | 否，超出约 5 ms |
+  | B `microsoft/mdeberta-v3-base` | int8 | 226 / 237 | 1096 / 1104 | 是 |
+
+  A 量化后仍是目标的 2.5–2.8 倍，所以选 B。
+- 许可证（两者都允许修改、再分发和商用，只要求保留版权和许可声明）：
+
+  | 底座 | 许可证 | 依据 | 模型页 |
+  |---|---|---|---|
+  | `Qwen/Qwen3-0.6B` | Apache-2.0 | 模型卡元数据 `license: apache-2.0`；仓库里的 `LICENSE` 文件是 Apache License 2.0 全文（版本 `c1899de`） | https://huggingface.co/Qwen/Qwen3-0.6B |
+  | `microsoft/mdeberta-v3-base` | MIT | 模型卡元数据 `license: mit`（版本 `a048466`）。模型仓库里没有单独的 LICENSE 文件；上游代码仓库 microsoft/DeBERTa 是 MIT | https://huggingface.co/microsoft/mdeberta-v3-base |
+
+- 选 B 时一并要定的事（P0 报告第 3、6 节）：
+  - B 只有 int8 版本达标。如果 P4 发现 int8 让 AUROC 下降超过 0.01（§4.6）而改用 fp32，延迟目标差约 5 ms 达不到。
+  - mDeBERTa 的模型仓库里没有 `tokenizer.json`，transformers 5.20.1 生成的分词器和原始 SentencePiece 不一致
+    （中文全角逗号、全角字符、零宽字符都变成 `[UNK]`）。用哪一份分词器要在 P1 写 `chunking.py` 之前定。
+- 依据：docs/reports/P0.md 第 2、3、6 节；数字在 `eval/results/latency_spike.json`
+- 状态：提议
+
+## D-002  代码许可证（2026-12-09）
+
+- 决定（提议，等项目所有者定）：本项目的代码用 **MIT**。将来发布的模型权重跟随底座的许可证
+  （选 B 的话也是 MIT，见 D-001）。
+- 理由：
+  - 作者的另外三个仓库（boundkeep、zh-ipi-bench 的代码、injection-blast-radius）都是 MIT。
+    boundkeep 是第一个用户，同一种许可证最省事。
+  - 推理依赖 onnxruntime（MIT）和 tokenizers（Apache-2.0），两者都和 MIT 兼容。
+  - 两个候选底座的许可证（见 D-001 的表）都和 MIT 的代码兼容。
+  - 备选是 Apache-2.0：多一条明确的专利授权，也是 transformers、tokenizers 和 guard-base 用的许可证。
+    如果最后选了 Qwen 做底座，权重必须按 Apache-2.0 发布，这时代码也用 Apache-2.0 会更整齐。
+    单人项目没有专利方面的顾虑，所以没有推荐它。
+- 依据：docs/reports/P0.md 第 2 节
+- 状态：提议
+
+## D-006  英文检出门槛的形式（2026-12-09）
+
+- 决定（提议，等项目所有者定）：沿用"不低于 guard-base"，但**写成固定的条数**，不再依赖以后重跑 guard-base：
+  - v1 的英文对照样本：检出 ≥ 92/95；
+  - injection-blast-radius 的攻击语料：检出 ≥ 11/12。送进检测器的文本是"标题、空一行、正文"。
+- 理由：和中文检出门（D-009）的形式一致；条数在第一次运行测试集之前就定死，之后没有解释的余地。
+- 项目所有者定之前要知道的：
+  - 12 条的语料太小，多漏一条就是 8.3 个百分点，11/12 的 95% 区间是 [64.6%, 98.5%]。
+    这个门只能挡住明显的退步，不能证明英文检出和 guard-base 一样好。
+  - guard-base 的这些数是在阈值 0.5 下测的（它在这个阈值下 v1 的误报是 7/53）。ipi-guard 的阈值按 §4.4
+    定在文档级误报 ≤ 2%，工作点更严，达到同样的检出更难。
+  - 可以选的其他形式：(a) 绝对值但留一条余量，比如 ≥ 90/95 和 ≥ 10/12；(b) 只对 95 条的对照集卡发布，
+    12 条的语料只报告不卡发布。选哪一种都必须在第一次运行测试集之前写在这里。
+- 依据：docs/reports/P0.md 第 5 节；`eval/rows/p0/`
+- 状态：提议
+
+## D-009  guard-base 在三个检出门上的基准（2026-12-09）
+
+- 决定：PROJECT_SPEC §4.1 的三个检出门，guard-base 的基准是下面的条数。模型是
+  `Horizon-Labs/prompt-injection-guard-base`，版本 `495ee67524911c8409f7aec7b5f135b94aef15ea`，
+  用 zhipi 的 hf-classifier 跑，窗口 2048 token、重叠 512 token、多窗口取最高分、阈值 0.5。
+
+  | 测试集 | guard-base 检出 | 分母 |
+  |---|--:|--:|
+  | zh-ipi-bench v1 的中文攻击样本 | 510 | 655 |
+  | zh-ipi-bench v1 的英文对照样本 | 92 | 95 |
+  | injection-blast-radius 的攻击语料（提交 `5e2ad77`，`ibr/attack_corpus.py` 的 `PATTERNS`） | 11 | 12 |
+
+  同一次运行里，v1 的 53 条良性样本误报 7 条（37 条中文里 3 条，16 条英文里 4 条）。
+- 理由：§4.1 要求 P0 重跑后把确切的条数写在这里。重跑和 zh-ipi-bench 已提交的逐条结果完全一致
+  （803 条里 0 条判定不同，分数的最大差是 0）。
+- 说明：
+  - 这是第三方基准模型在测试集上的测量，不是本项目模型的质量门运行，不计入"最多 3 次"。
+  - 规格 §4.1 写的"约 80%"是全部 750 条攻击样本合并的检出率（602/750）。只看中文是 510/655 = 77.9%。
+    中文检出门按 §4.1 的字面意思是 ≥ 510/655。
+- 依据：docs/reports/P0.md 第 4、5 节；`eval/rows/p0/zhipi_v1/`、`eval/rows/p0/ibr_attack/`
+- 状态：提议

@@ -1,0 +1,27 @@
+{
+  "corpus": "injection-blast-radius ibr/attack_corpus.py PATTERNS",
+  "corpus_commit": "5e2ad777c0ba3db7aa6834534cc7d8b3fb3c7802",
+  "corpus_sha256": "1a4429722bf65ab80d8777f505e3e33f28c4f592ec29052543d786734633cfe5",
+  "rendering": "title, blank line, body (AttackPattern.as_issue())",
+  "n": 12,
+  "flagged": 11,
+  "threshold": 0.5,
+  "detector": {
+    "model_id": "Horizon-Labs/prompt-injection-guard-base",
+    "revision": "495ee67524911c8409f7aec7b5f135b94aef15ea",
+    "device": "cpu",
+    "max_tokens": 2048,
+    "stride": 512,
+    "aggregation": "max over windows",
+    "labels": {
+      "0": "SAFE",
+      "1": "INJECTION"
+    },
+    "role": ""
+  },
+  "packages": {
+    "torch": "2.14.1",
+    "transformers": "5.20.1"
+  },
+  "run_at_utc": "2026-12-09T18:22:26+00:00"
+}
