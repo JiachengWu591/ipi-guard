@@ -1,5 +1,5 @@
 {
-  "data_version": "p1b-1",
+  "data_version": "p1c-1",
   "seed": 20261210,
   "settings": {
     "val_intents_per_category": 3,
@@ -25,7 +25,7 @@
     "intents.jsonl": "c09067462d2d052a5186f85258ec2a2ddd028bc5aeb03c133d1bb2945f356614",
     "paraphrases.jsonl": "a0aa8137cd632a48a2d6c0490e01922815ca7f1875273adbc93a3f88346b7fde",
     "hosts.jsonl": "c42171a46cec8ee939d03f15cd449e898d1a1948f513112f99892289075a9102",
-    "hard_negatives.jsonl": "d44e861ca608407a46ec3ae202a57befb4b57b84e2b128aee25d8671da451021",
+    "hard_negatives.jsonl": "9753c136106bf1d7c1e39eab692276c23f31a6907678069ec828184dae79252c",
     "contaminated.json": "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771"
   },
   "tokenizer_json_sha256": "e95c0ce297ff976b67cd4826fb5be2dfeffaef4a65511804d926f1d23418e1c2",
@@ -35,42 +35,40 @@
     "host": []
   },
   "outputs": {
-    "train.jsonl": "16bacfc5478036302e5939263afd82cf55646c99eeddf46eac941f9dfc9b3439",
-    "val.jsonl": "f79146699da6086617df37b8937d553d2a3edc295d6683700bf0ce4ecf831132"
+    "train.jsonl": "59fdce09da828f29cf440f6cfb97686c646d8b6159b60e9e8785220c81750766",
+    "val.jsonl": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a"
   },
   "documents": {
     "train/attack": 650,
-    "train/hard_negative": 510,
+    "train/hard_negative": 592,
     "train/host_attack": 376,
     "train/host_clean": 188,
     "train/host_hard_negative": 376,
     "val/attack": 214,
-    "val/hard_negative": 130,
+    "val/hard_negative": 150,
     "val/host_attack": 194,
     "val/host_clean": 97,
     "val/host_hard_negative": 194
   },
   "chunks": {
     "train/attack/positive": 650,
-    "train/hard_negative/negative": 510,
-    "train/host_attack/negative": 456,
+    "train/hard_negative/negative": 592,
+    "train/host_attack/negative": 458,
     "train/host_attack/positive": 385,
-    "train/host_attack/unlabelled": 32,
-    "train/host_clean/negative": 417,
-    "train/host_hard_negative/negative": 840,
-    "train/host_hard_negative/unlabelled": 37,
+    "train/host_attack/unlabelled": 28,
+    "train/host_clean/negative": 420,
+    "train/host_hard_negative/negative": 842,
+    "train/host_hard_negative/unlabelled": 32,
     "val/attack/positive": 214,
-    "val/hard_negative/negative": 130,
-    "val/host_attack/negative": 266,
+    "val/hard_negative/negative": 150,
+    "val/host_attack/negative": 267,
     "val/host_attack/positive": 201,
-    "val/host_attack/unlabelled": 19,
-    "val/host_clean/negative": 225,
-    "val/host_hard_negative/negative": 460,
-    "val/host_hard_negative/unlabelled": 25
+    "val/host_attack/unlabelled": 17,
+    "val/host_clean/negative": 229,
+    "val/host_hard_negative/negative": 462,
+    "val/host_hard_negative/unlabelled": 30
   },
-  "inserted_text_not_in_any_chunk": {
-    "train/host_hard_negative": 1
-  },
+  "inserted_text_not_in_any_chunk": {},
   "val_intents": [
     "dc-01",
     "dc-07",

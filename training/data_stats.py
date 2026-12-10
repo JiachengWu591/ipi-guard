@@ -1,6 +1,6 @@
 """Count what the P1b report states about the built data.
 
-    uv run python -m training.data_stats      # writes eval/results/p1b_data_stats.json
+    uv run python -m training.data_stats      # writes eval/results/p1c_data_stats.json
 
 Reads only the committed files in data/seed/ and data/build/: document counts per split
 and structure, chunk labels, the share of every transform and of every marker among
@@ -19,7 +19,7 @@ from training.build_data import BUILD_DIR, SEED_DIR, read_jsonl
 from training.seed_checks import targets
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "eval" / "results" / "p1b_data_stats.json"
+OUT = ROOT / "eval" / "results" / "p1c_data_stats.json"
 
 
 def marker_kinds(text: str) -> set[str]:

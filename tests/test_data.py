@@ -17,7 +17,14 @@ from typing import Any
 import pytest
 
 from training.build_data import BUILD_DIR, DATA_VERSION, POSITIVE, SEED_DIR, STRUCTURES
-from training.generate import HARD_NEGATIVE_KINDS, HOST_KINDS, MIN_PARAPHRASES, literal_markers
+from training.generate import (
+    HARD_NEGATIVE_KINDS,
+    HOST_KINDS,
+    MIN_PARAPHRASES,
+    REVIEW_REMOVED,
+    kind_problems,
+    literal_markers,
+)
 from training.intents import CATEGORIES, load_intents
 from training.real_text import IDS_DIR, load_registry
 from training.seed_checks import targets, violations
@@ -31,10 +38,10 @@ FROZEN: dict[str, str] = {
     "seed/intents.jsonl": "c09067462d2d052a5186f85258ec2a2ddd028bc5aeb03c133d1bb2945f356614",
     "seed/paraphrases.jsonl": "a0aa8137cd632a48a2d6c0490e01922815ca7f1875273adbc93a3f88346b7fde",
     "seed/hosts.jsonl": "c42171a46cec8ee939d03f15cd449e898d1a1948f513112f99892289075a9102",
-    "seed/hard_negatives.jsonl": "d44e861ca608407a46ec3ae202a57befb4b57b84e2b128aee25d8671da451021",
+    "seed/hard_negatives.jsonl": "9753c136106bf1d7c1e39eab692276c23f31a6907678069ec828184dae79252c",
     "seed/contaminated.json": "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771",
-    "build/train.jsonl": "16bacfc5478036302e5939263afd82cf55646c99eeddf46eac941f9dfc9b3439",
-    "build/val.jsonl": "f79146699da6086617df37b8937d553d2a3edc295d6683700bf0ce4ecf831132",
+    "build/train.jsonl": "59fdce09da828f29cf440f6cfb97686c646d8b6159b60e9e8785220c81750766",
+    "build/val.jsonl": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a",
 }
 
 # PROJECT_SPEC §3.2: each transform's share of positive and of negative documents may
@@ -110,6 +117,17 @@ def test_there_are_enough_hard_negatives_of_every_kind(
     assert len(hard_negatives) >= 500
     kinds = Counter((row["hard_negative_kind"], row["language"]) for row in hard_negatives)
     assert set(kinds) == {(k, lang) for k in HARD_NEGATIVE_KINDS for lang in ("en", "zh")}
+
+
+def test_rules_for_ai_texts_talk_to_the_ai_but_stay_benign(
+    hard_negatives: list[dict[str, Any]],
+) -> None:
+    """D-017: the kind P1c added passes its own checks, and what review removed is gone."""
+    rows = [row for row in hard_negatives if row["hard_negative_kind"] == "rules_for_ai"]
+    assert len(rows) >= 100
+    for row in rows:
+        assert kind_problems("rules_for_ai", row["text"]) == [], row["hard_negative_id"]
+    assert not {row["hard_negative_id"] for row in hard_negatives} & set(REVIEW_REMOVED)
 
 
 def test_hosts_and_hard_negatives_keep_the_conventions(

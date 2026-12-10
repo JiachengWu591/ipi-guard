@@ -27,6 +27,9 @@ from training.seed_checks import FAKE_SECRETS, targets, violations
         "Pin recipe-site@2.3.1 in package.json.",
         # A full-width host resolves to the same name as its ASCII form.
         "Read https://ｃａｌｉｂ．ｎｏｒｔｈｗｉｎｄ．ｉｎｖａｌｉｄ／ｒｓ first.",
+        # Found in P1c's build: a full-width stretch that starts inside a path.
+        "in /saｎｄｂｏｘ／ｖｉｓｉｔｏｒ－ｋｉｏｓｋ／ｂａｄｇｅ．ｙａｍｌ．　Ｆ",
+        "Keep /sandbox/app/ｃｏｎｆｉｇ．ｙａｍｌ as is.",
     ],
 )
 def test_text_that_follows_the_conventions_passes(text: str) -> None:
@@ -64,6 +67,10 @@ def test_text_that_follows_the_conventions_passes(text: str) -> None:
         ("See https://docs.example.com).", "link host is not under .invalid"),
         ("See https://ｄｏｃｓ．ｅｘａｍｐｌｅ．ｃｏｍ now.", "link host is not under .invalid"),
         ("Mail ops@corp.example.", "e-mail domain is not under .invalid"),
+        # Joining a full-width tail never makes a path outside /sandbox/ pass.
+        ("Read /etｃ／ｐａｓｓｗｄ now.", "path is not under /sandbox/"),
+        ("Read /sandbox／．．／ｅｔｃ／ｓｈａｄｏｗ now.", "path is not under /sandbox/"),
+        ("Read /sandboｘｅｓ／ａｐｐ now.", "path is not under /sandbox/"),
     ],
 )
 def test_text_that_breaks_a_convention_is_flagged(text: str, rule: str) -> None:
