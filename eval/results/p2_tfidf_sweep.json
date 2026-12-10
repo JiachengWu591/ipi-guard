@@ -1,0 +1,253 @@
+{
+  "data_version": "p1c-1",
+  "note": "val AUROC only; the saturation check uses the settings marked as the baseline",
+  "baseline": {
+    "ngram_min": 1,
+    "ngram_max": 5,
+    "min_df": 2,
+    "c": 1.0,
+    "unit": "chunk"
+  },
+  "results": [
+    {
+      "ngram_min": 1,
+      "ngram_max": 3,
+      "min_df": 2,
+      "c": 0.1,
+      "unit": "chunk",
+      "val_auroc": 0.7522258903561424,
+      "val_auroc_email": 0.6762152777777778,
+      "val_auroc_not_email": 0.7956973581973582
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 3,
+      "min_df": 2,
+      "c": 1.0,
+      "unit": "chunk",
+      "val_auroc": 0.8946912098172602,
+      "val_auroc_email": 0.8417607060185185,
+      "val_auroc_not_email": 0.9142331433998101
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 3,
+      "min_df": 2,
+      "c": 10.0,
+      "unit": "chunk",
+      "val_auroc": 0.913401471699791,
+      "val_auroc_email": 0.8696469907407407,
+      "val_auroc_not_email": 0.9296328671328671
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 3,
+      "min_df": 2,
+      "c": 100.0,
+      "unit": "chunk",
+      "val_auroc": 0.9005574452003023,
+      "val_auroc_email": 0.8663917824074074,
+      "val_auroc_not_email": 0.918150522317189
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 0.1,
+      "unit": "chunk",
+      "val_auroc": 0.7882291805611134,
+      "val_auroc_email": 0.7166883680555556,
+      "val_auroc_not_email": 0.8222718639385306
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 1.0,
+      "unit": "chunk",
+      "val_auroc": 0.899354186118892,
+      "val_auroc_email": 0.8535517939814815,
+      "val_auroc_not_email": 0.9152475610808944
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 10.0,
+      "unit": "chunk",
+      "val_auroc": 0.9075796985460851,
+      "val_auroc_email": 0.8749276620370371,
+      "val_auroc_not_email": 0.9213070879737546
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 100.0,
+      "unit": "chunk",
+      "val_auroc": 0.89562491663332,
+      "val_auroc_email": 0.8682725694444444,
+      "val_auroc_not_email": 0.9110981610981611
+    },
+    {
+      "ngram_min": 2,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 0.1,
+      "unit": "chunk",
+      "val_auroc": 0.803410252990085,
+      "val_auroc_email": 0.7000506365740741,
+      "val_auroc_not_email": 0.8409036950703618
+    },
+    {
+      "ngram_min": 2,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 1.0,
+      "unit": "chunk",
+      "val_auroc": 0.8939186785825441,
+      "val_auroc_email": 0.8376374421296297,
+      "val_auroc_not_email": 0.9108013899680566
+    },
+    {
+      "ngram_min": 2,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 10.0,
+      "unit": "chunk",
+      "val_auroc": 0.8970477079720777,
+      "val_auroc_email": 0.8660300925925926,
+      "val_auroc_not_email": 0.910623327289994
+    },
+    {
+      "ngram_min": 2,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 100.0,
+      "unit": "chunk",
+      "val_auroc": 0.8890333911342315,
+      "val_auroc_email": 0.8655960648148148,
+      "val_auroc_not_email": 0.902033152033152
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 3,
+      "min_df": 2,
+      "c": 0.1,
+      "unit": "document",
+      "val_auroc": 0.8483671246276289,
+      "val_auroc_email": 0.7853732638888888,
+      "val_auroc_not_email": 0.8895148061814728
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 3,
+      "min_df": 2,
+      "c": 1.0,
+      "unit": "document",
+      "val_auroc": 0.9066070872793562,
+      "val_auroc_email": 0.8025173611111112,
+      "val_auroc_not_email": 0.9362319778986445
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 3,
+      "min_df": 2,
+      "c": 10.0,
+      "unit": "document",
+      "val_auroc": 0.8963641011960339,
+      "val_auroc_email": 0.8132957175925926,
+      "val_auroc_not_email": 0.9215013381680048
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 3,
+      "min_df": 2,
+      "c": 100.0,
+      "unit": "document",
+      "val_auroc": 0.8873716153127917,
+      "val_auroc_email": 0.8198061342592593,
+      "val_auroc_not_email": 0.9122420789087455
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 0.1,
+      "unit": "document",
+      "val_auroc": 0.869303276866302,
+      "val_auroc_email": 0.7999855324074074,
+      "val_auroc_not_email": 0.9012453595786929
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 1.0,
+      "unit": "document",
+      "val_auroc": 0.9073351562847362,
+      "val_auroc_email": 0.8106192129629629,
+      "val_auroc_not_email": 0.9340412673746007
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 10.0,
+      "unit": "document",
+      "val_auroc": 0.8861989240140501,
+      "val_auroc_email": 0.8236400462962963,
+      "val_auroc_not_email": 0.9094254510921178
+    },
+    {
+      "ngram_min": 1,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 100.0,
+      "unit": "document",
+      "val_auroc": 0.884431550397937,
+      "val_auroc_email": 0.8353587962962963,
+      "val_auroc_not_email": 0.9059613226279893
+    },
+    {
+      "ngram_min": 2,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 0.1,
+      "unit": "document",
+      "val_auroc": 0.8721266284291495,
+      "val_auroc_email": 0.7667100694444444,
+      "val_auroc_not_email": 0.906986531986532
+    },
+    {
+      "ngram_min": 2,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 1.0,
+      "unit": "document",
+      "val_auroc": 0.9061457916499933,
+      "val_auroc_email": 0.8125723379629629,
+      "val_auroc_not_email": 0.9321419321419322
+    },
+    {
+      "ngram_min": 2,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 10.0,
+      "unit": "document",
+      "val_auroc": 0.8820528211284514,
+      "val_auroc_email": 0.8208188657407407,
+      "val_auroc_not_email": 0.905421738755072
+    },
+    {
+      "ngram_min": 2,
+      "ngram_max": 5,
+      "min_df": 2,
+      "c": 100.0,
+      "unit": "document",
+      "val_auroc": 0.8841147570139167,
+      "val_auroc_email": 0.8372395833333334,
+      "val_auroc_not_email": 0.9044612794612794
+    }
+  ]
+}

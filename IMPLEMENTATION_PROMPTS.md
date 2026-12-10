@@ -176,6 +176,14 @@ P1b 验收时留了一条待定（P1b 报告第 10 节第 5 条）：难负例�
 这一阶段不碰任何测试集。做完就停，等我验收并提交 DECISIONS.md。
 ```
 
+2026-12-10 实际交给 P2 会话的提示词在上面的基础上多了几条（P1c 之后补的）：
+- 先读的文件加上 `docs/reports/P1c.md` 和 `docs/DATA_CARD.md`；数据版本是 `p1c-1`，不改 `data/seed/` 和 `data/build/`。
+- 评估走文档级：每份文档用 `src/ipiguard/chunking.py` 切块（512 token、重叠 128），多块取最高分。
+- guard-base 用 P0 记录的版本（`eval/rows/p0/zhipi_v1/run_meta.json`）。
+- 按结构和难负例类别（`snippet_kind`）报告 val 上的误报，特别是 P1c 加的 `rules_for_ai`；报告两个基线在 dev-real 上的
+  文档级误报率。只报告，不据此改数据。
+- `DECISIONS.md` 由我"提交"的做法：会话开 PR，我说合并才合并。
+
 **你的验收**：读 `DECISIONS.md`，同意后**由你来提交**。从这一刻起，质量门和阈值规则就冻结了。
 
 ---
