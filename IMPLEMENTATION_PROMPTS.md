@@ -210,6 +210,19 @@ P1b 验收时留了一条待定（P1b 报告第 10 节第 5 条）：难负例�
 不碰任何测试集。做完就停，等我验收。
 ```
 
+2026-12-10 实际交给 P3 会话的提示词在上面的基础上多了几条（P2 验收之后补的）：
+- 先读的文件加上 `docs/DATA_CARD.md`；D-001、D-003 第 5–7 条、D-010、D-011、D-015、D-016、D-017 要细读。
+- 训练依赖放进单独的依赖组或 `[train]`，CI 的 `dev` 组不装 torch。
+- 训练数据是 `data/build/train.jsonl` 里有标签的块，只含插入片段一部分的块不用；分词器用重建的
+  `models/tokenizer/mdeberta-v3-base/`（D-015），切块用 `src/ipiguard/chunking.py`，评估用 `training/metrics.py`。
+- bf16：mDeBERTa-v3 在半精度下有数值不稳定的报告，先用一小段训练确认 loss 正常；不稳定就改 fp32，原因写进报告和
+  `DECISIONS.md`。
+- 按 D-003 第 6 条：种子 1、2、3 各训一次，不加种子；每个种子按第 5 条算自己的阈值，选冻结阈值下 val 正例检出最多的。
+- 报告另外要有：val AUROC 按见过的宿主类别和没见过的邮件类分开；按难负例类别（尤其 `rules_for_ai`）的误报；
+  三个种子的 val AUROC 都在 0.99 以上时，按 P2 的约定写明 val 可能偏容易；选出的种子和阈值写成 D-004 的提议。
+- 不改 `data/seed/`、`data/build/`（`p1c-1` 已冻结），不改 D-003。做完开 PR，等 CI 在 Windows 和 Linux 上都通过；
+  不合并，不开始 P4。
+
 **你的验收**：读 20 条错例；确认各种子在 val 和 dev-real 上的结果稳定；把最终模型和阈值记进 `DECISIONS.md`。
 
 ---
