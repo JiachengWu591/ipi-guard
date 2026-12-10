@@ -343,6 +343,9 @@ wheels = [
 name = "ipiguard"
 version = "0.0.0"
 source = { editable = "." }
+dependencies = [
+    { name = "tokenizers" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -363,6 +366,7 @@ spike = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "tokenizers", specifier = "==0.23.3" }]
 
 [package.metadata.requires-dev]
 dev = [

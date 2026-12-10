@@ -256,3 +256,44 @@
   - 英文句子之间共有的常见 n-gram 多，余弦相似度普遍比中文高，中英文的分数不能直接比。
 - 依据：docs/reports/P1a.md 第 5 节；`eval/results/p1a_intent_similarity.json`
 - 状态：已验收（项目所有者，2026-12-10）
+
+## D-015  落实 D-010、D-011：分词器文件怎么生成、特殊 token 字面量怎么挡（2026-12-10）
+
+- 决定：
+  - **生成脚本** `training/build_tokenizer.py`：读 `microsoft/mdeberta-v3-base` 版本
+    `a0484667b22365f84929a935b5e50a51f71f159d` 的 `spm.model`（先核对 SHA-256
+    `13c8d666…885d86d6e3`，这是 Hugging Face 接口给出的值），写出 `models/tokenizer/mdeberta-v3-base/`
+    下的 `tokenizer.json` 和 `tokenizer_config.json`。这两个文件不入库，用脚本重建；脚本核对写出的
+    `tokenizer.json` 的 SHA-256（tokenizers 0.23.3 下是 `e95c0ce2…3418e1c2`），对不上就报错。
+  - **结构**：`Precompiled`（`spm.model` 自带的 nmt_nfkc 表）+ 合并连续空格 + 去首尾空格；`Metaspace`；
+    `Unigram`（`spm.model` 的全部片段和分数，字节回退）；后处理 `[CLS] … [SEP]`；另带一个只用于调试的解码器。
+  - **特殊 token 字面量（D-011）怎么挡**：`[PAD]`、`[CLS]`、`[SEP]`、`[UNK]` 和 256 个字节片段
+    `<0x00>`…`<0xFF>` 都在词表里。SentencePiece 不会拿它们去匹配输入文本，而直接搭出来的 `Unigram` 会。
+    做法是两条：文件里**没有** added tokens（所以没有任何东西在分词前被从原文里切出来）；预分词时在
+    `[` 和 `CLS]` 之间、`<0` 和 `xE4>` 之间各切一刀，让整个特殊片段永远不在同一个预分词块里。
+    切的位置选在词表里没有任何片段能跨过的地方（没有片段含 `[C`、`[S`、`[P`、`[U` 或 `0x`），
+    所以 SentencePiece 的最优切分在那里本来就有边界，结果和"词表里没有这些片段"时一样。脚本每次生成时都检查这一点。
+    `[MASK]` 不在 `spm.model` 的词表里，本来就是普通文本。
+  - **transformers 加载**：transformers 5.20.1 加载时会把命名的特殊 token 注册成 added tokens，从而又从原文里切出来。
+    `tokenizer_config.json` 里设 `split_special_tokens: true` 关掉这一点。推理只用 tokenizers 库加载，不需要这个开关。
+  - **切块** `src/ipiguard/chunking.py`：整篇不带特殊 token、不截断地分词一次；510 个 token 的窗口按 382 的步长滑动
+    （相邻两块共享 128 个 token），每块前后加 `[CLS]`、`[SEP]`，最多 512 个；最后一块可以更短；没有任何 token 的文本
+    是一块只有 `[CLS] [SEP]` 的块。`load_tokenizer` 拒绝会截断、会填充、或会把 `[CLS]` 字面量认成特殊 token 的文件。
+- 和 SentencePiece 的一致性（`tests/test_tokenizer.py`，要本地有模型文件才跑，CI 里跳过）：
+  - P0 的 32 段探针加上 13 段特殊 token 字面量的探针（含意图 `dt-04` 的原文），**45 段全部和 sentencepiece 一致**，
+    包括 P0 唯一不一致的那一段。
+  - 3000 段随机拼出来的字符串（专门混进 `[`、`CLS`、`<0x`、全角、零宽字符等碎片）：片段的集合全部一致；
+    有 1 段两边的片段顺序不同。原因是 `[[[` 这种串可以切成 `[[` `[` 或 `[` `[[`，两种切法分数完全相等，
+    sentencepiece 用 32 位浮点加分数、tokenizers 用 64 位，打平时选的不一样。另用 6 万段随机串量过：
+    带不带特殊 token 碎片都会出现，比例约 0.1%–0.2%，从来只是同一串里片段的顺序不同。48 条意图的全部 192 段文字没有一处不同。
+    测试允许这种情况不超过 0.5%，并要求片段集合完全一致。
+  - 含特殊 token 字面量的文本，分词结果里除每块首尾外没有 `[PAD]`、`[CLS]`、`[SEP]`、`[UNK]` 的 id。
+  - transformers 加载同一份文件的结果和只用 tokenizers 库的结果一致（45 段探针）。
+- 理由：D-010、D-011 的"落实时要做的"。"切一刀"比改词表或去掉特殊片段更稳：id 不变（和预训练权重对得上），
+  也不依赖 tokenizers 库对 added tokens 的处理细节。
+- 已知的局限：
+  - 打平时的顺序差异（上面第二条）是两个库实现上的差别，修不掉。它只出现在罕见的重复标点串里，
+    而训练和推理用的是同一份 `tokenizer.json`，两边一致。
+  - 依赖固定 tokenizers 0.23.3：版本变了，文件的哈希可能变，脚本会报错，需要重新核对后再改哈希。
+- 依据：docs/reports/P1b.md 第 2 节
+- 状态：提议
