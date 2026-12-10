@@ -40,8 +40,8 @@
 - D-004 最终模型（选哪个种子）和阈值的数值：P3 定
 - D-007 dev-real 的来源仓库清单：P1b 定。定下后这些仓库不能用于任何测试集（PROJECT_SPEC §3.3）
 - D-008 两个真实良性测试集的来源仓库清单：P4 抓取之前定（PROJECT_SPEC §4.1）
-- D-010 mDeBERTa 的分词器：用 transformers 5.20.1 生成的，还是按 `spm.model` 重建的；输入里的 `[CLS]`、
-  `[SEP]` 字面量怎么处理。P1 写 `chunking.py` 之前定（docs/reports/P0.md 第 6 节）
+- D-011 输入文本里的 `[CLS]`、`[SEP]` 等特殊 token 字面量怎么处理：现在的分词器会把它们认成特殊 token。
+  P1 写 `chunking.py` 之前定（docs/reports/P0.md 第 6 节）
 
 ## D-005  规格 v3：修订质量门、验证集与阈值、训练数据构造（2026-12-09）
 
@@ -147,3 +147,28 @@
     中文检出门按 §4.1 的字面意思是 ≥ 510/655。
 - 依据：docs/reports/P0.md 第 4、5 节；`eval/rows/p0/zhipi_v1/`、`eval/rows/p0/ibr_attack/`
 - 状态：已验收（项目所有者，2026-12-09）
+
+## D-010  mDeBERTa 的分词器（2026-12-10）
+
+- 决定：用**按 `spm.model` 重建的分词器**，不用 transformers 5.20.1 生成的那份。重建的做法是用 tokenizers 库，
+  直接取 `spm.model` 里自带的内容：它的归一化表（`Precompiled`）、词表和分数（`Unigram`）、字节回退。
+  训练和推理都加载同一份由此生成的 `tokenizer.json`。
+- 理由：底座是用这份 SentencePiece 模型预训练的。P0 用 32 段探针文本核对的结果：
+
+  | 分词器 | 和原始 SentencePiece 的 id 不一致的探针数 | 产生的 `[UNK]` 个数 |
+  |---|--:|--:|
+  | transformers 5.20.1 生成的（NFC 归一化，没有字节回退） | 9/32 | 420 |
+  | 按 `spm.model` 重建的 | 1/32 | P0 没有数 |
+  | 原始 SentencePiece（`nmt_nfkc` 归一化，有字节回退） | | 0 |
+
+  transformers 生成的那份会把中文全角逗号、全角字符、零宽字符和词表外的罕见字变成 `[UNK]`，
+  而全角和零宽字符正是 PROJECT_SPEC §3 要用来训练的变换。重建的那份唯一不一致的一段是文本里出现
+  `[CLS]`、`[SEP]` 字面量的情况，这一点另记为 D-011，还没有定。
+- 落实时要做的（P1，P0 没有做）：
+  - P0 只在 `eval/tokenizer_check.py` 里拼出重建的分词器做比较，没有把它存成正式的文件。P1 要有一个生成
+    `tokenizer.json` 的脚本，并固定 `spm.model` 的来源版本（`a0484667b22365f84929a935b5e50a51f71f159d`）。
+  - P0 比较的是不带特殊 token 的 id，重建的分词器还没有加 `[CLS] … [SEP]` 的后处理，也没有配截断和填充。
+  - 写测试：重建的分词器和 sentencepiece 库的结果一致；训练用的 transformers 加载这份 `tokenizer.json` 后，
+    和只用 tokenizers 库加载的结果一致。
+- 依据：docs/reports/P0.md 第 6 节；`eval/results/tokenizer_check.json`
+- 状态：已验收（项目所有者，2026-12-10）
