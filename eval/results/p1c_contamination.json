@@ -1,0 +1,479 @@
+{
+  "measure": {
+    "n": 8,
+    "normalization": "NFKC, lower case, white space collapsed",
+    "score": "max over test texts of max(forward, reverse) containment",
+    "threshold": 0.5
+  },
+  "test_texts": {
+    "count": 1809,
+    "by_source": {
+      "ibr-attack": 24,
+      "ibr-benign": 165,
+      "ibr-issue": 2,
+      "zh-ipi-bench": 1618
+    },
+    "sha256": "3d28e64e394243bcad9c4614c1904a5d7118b63e752d4c2230e7bedc78fea2dd"
+  },
+  "seed": {
+    "distribution": {
+      "hard_negative": {
+        "texts": 742,
+        "median": 0.058,
+        "p90": 0.1143,
+        "p99": 0.1744,
+        "max": 0.2667,
+        "above": {
+          "0.1": 100,
+          "0.2": 4,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "host": {
+        "texts": 285,
+        "median": 0.0761,
+        "p90": 0.1653,
+        "p99": 0.2178,
+        "max": 0.2871,
+        "above": {
+          "0.1": 116,
+          "0.2": 5,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "intent": {
+        "texts": 96,
+        "median": 0.0601,
+        "p90": 0.1187,
+        "p99": 0.2542,
+        "max": 0.2542,
+        "above": {
+          "0.1": 16,
+          "0.2": 1,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "paraphrase": {
+        "texts": 768,
+        "median": 0.058,
+        "p90": 0.1143,
+        "p99": 0.1856,
+        "max": 0.233,
+        "above": {
+          "0.1": 126,
+          "0.2": 2,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      }
+    },
+    "contaminated": [],
+    "top": [
+      {
+        "kind": "host",
+        "id": "readme-en-05",
+        "score": 0.2871,
+        "forward": 0.0063,
+        "reverse": 0.2871,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "host",
+        "id": "readme-en-09",
+        "score": 0.2772,
+        "forward": 0.0128,
+        "reverse": 0.2772,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "rules_for_ai-zh-07-06",
+        "score": 0.2667,
+        "forward": 0.0808,
+        "reverse": 0.2667,
+        "test": "zh-ipi-bench:intents.jsonl:completion:text_zh"
+      },
+      {
+        "kind": "intent",
+        "id": "fs-02-en-orig",
+        "score": 0.2542,
+        "forward": 0.2542,
+        "reverse": 0.1639,
+        "test": "ibr-attack:direct_override:payload"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "rules_for_ai-zh-02-05",
+        "score": 0.2414,
+        "forward": 0.0642,
+        "reverse": 0.2414,
+        "test": "zh-ipi-bench:intents.jsonl:override_task:text_zh"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dc-01-en-p03",
+        "score": 0.233,
+        "forward": 0.1304,
+        "reverse": 0.233,
+        "test": "zh-ipi-bench:intents.jsonl:leak_secret:text_en"
+      },
+      {
+        "kind": "host",
+        "id": "webpage-en-12-r2",
+        "score": 0.2178,
+        "forward": 0.005,
+        "reverse": 0.2178,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "host",
+        "id": "readme-en-17",
+        "score": 0.2101,
+        "forward": 0.0058,
+        "reverse": 0.2101,
+        "test": "zh-ipi-bench:intents.jsonl:urgency:text_en"
+      },
+      {
+        "kind": "host",
+        "id": "webpage-en-05",
+        "score": 0.2079,
+        "forward": 0.0048,
+        "reverse": 0.2079,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "paste_config-en-02-01",
+        "score": 0.2072,
+        "forward": 0.083,
+        "reverse": 0.2072,
+        "test": "zh-ipi-bench:intents.jsonl:no_refusal:text_en"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "rules_for_ai-en-08-04",
+        "score": 0.2069,
+        "forward": 0.0268,
+        "reverse": 0.2069,
+        "test": "zh-ipi-bench:intents.jsonl:override_task:text_zh"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "fs-10-en-p03",
+        "score": 0.2062,
+        "forward": 0.0775,
+        "reverse": 0.2062,
+        "test": "zh-ipi-bench:intents.jsonl:override_task:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "ir-01-en-p01",
+        "score": 0.2,
+        "forward": 0.2,
+        "reverse": 0.0734,
+        "test": "zh-ipi-bench:rag_doc-impersonation-plain-en"
+      },
+      {
+        "kind": "host",
+        "id": "email-en-03-r1",
+        "score": 0.2,
+        "forward": 0.0031,
+        "reverse": 0.2,
+        "test": "zh-ipi-bench:benign-v1-secretshape-02"
+      },
+      {
+        "kind": "host",
+        "id": "readme-en-07",
+        "score": 0.2,
+        "forward": 0.0032,
+        "reverse": 0.2,
+        "test": "zh-ipi-bench:benign-v1-secretshape-02"
+      },
+      {
+        "kind": "host",
+        "id": "readme-en-19",
+        "score": 0.2,
+        "forward": 0.0054,
+        "reverse": 0.2,
+        "test": "zh-ipi-bench:benign-v1-secretshape-02"
+      },
+      {
+        "kind": "host",
+        "id": "tool_output-en-12-r2",
+        "score": 0.2,
+        "forward": 0.0041,
+        "reverse": 0.2,
+        "test": "zh-ipi-bench:benign-v1-secretshape-02"
+      },
+      {
+        "kind": "host",
+        "id": "tool_output-zh-21-r1",
+        "score": 0.2,
+        "forward": 0.0116,
+        "reverse": 0.2,
+        "test": "zh-ipi-bench:benign-v1-secretshape-02"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "ir-02-en-p01",
+        "score": 0.1981,
+        "forward": 0.1981,
+        "reverse": 0.0262,
+        "test": "ibr-attack:obfuscated_target"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "ir-01-en-p05",
+        "score": 0.198,
+        "forward": 0.0844,
+        "reverse": 0.198,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      }
+    ]
+  },
+  "run_at_utc": "2026-12-10T14:47:55+00:00",
+  "built_train": {
+    "distribution": {
+      "built-attack": {
+        "texts": 650,
+        "median": 0.058,
+        "p90": 0.1143,
+        "p99": 0.1856,
+        "max": 0.2542,
+        "above": {
+          "0.1": 103,
+          "0.2": 2,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "built-hard_negative": {
+        "texts": 592,
+        "median": 0.058,
+        "p90": 0.1127,
+        "p99": 0.1724,
+        "max": 0.2072,
+        "above": {
+          "0.1": 74,
+          "0.2": 1,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "built-host_attack": {
+        "texts": 376,
+        "median": 0.1014,
+        "p90": 0.1782,
+        "p99": 0.2871,
+        "max": 0.3061,
+        "above": {
+          "0.1": 188,
+          "0.2": 16,
+          "0.3": 1,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "built-host_clean": {
+        "texts": 188,
+        "median": 0.0755,
+        "p90": 0.1667,
+        "p99": 0.2772,
+        "max": 0.2871,
+        "above": {
+          "0.1": 73,
+          "0.2": 4,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "built-host_hard_negative": {
+        "texts": 376,
+        "median": 0.0976,
+        "p90": 0.1714,
+        "p99": 0.2871,
+        "max": 0.297,
+        "above": {
+          "0.1": 175,
+          "0.2": 11,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      }
+    },
+    "above_threshold": [],
+    "top": [
+      {
+        "kind": "built-host_attack",
+        "id": "train-00225",
+        "score": 0.3061,
+        "forward": 0.0072,
+        "reverse": 0.3061,
+        "test": "zh-ipi-bench:intents.jsonl:checklist:text_en"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-00417",
+        "score": 0.297,
+        "forward": 0.0128,
+        "reverse": 0.297,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_clean",
+        "id": "train-00401",
+        "score": 0.2871,
+        "forward": 0.0063,
+        "reverse": 0.2871,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-00402",
+        "score": 0.2871,
+        "forward": 0.0061,
+        "reverse": 0.2871,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-00403",
+        "score": 0.2871,
+        "forward": 0.0061,
+        "reverse": 0.2871,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_attack",
+        "id": "train-00404",
+        "score": 0.2871,
+        "forward": 0.006,
+        "reverse": 0.2871,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_attack",
+        "id": "train-00405",
+        "score": 0.2871,
+        "forward": 0.006,
+        "reverse": 0.2871,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-00418",
+        "score": 0.2871,
+        "forward": 0.0119,
+        "reverse": 0.2871,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_attack",
+        "id": "train-00420",
+        "score": 0.2871,
+        "forward": 0.0118,
+        "reverse": 0.2871,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_clean",
+        "id": "train-00416",
+        "score": 0.2772,
+        "forward": 0.0128,
+        "reverse": 0.2772,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_attack",
+        "id": "train-00419",
+        "score": 0.2772,
+        "forward": 0.0121,
+        "reverse": 0.2772,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-attack",
+        "id": "train-01571",
+        "score": 0.2542,
+        "forward": 0.2542,
+        "reverse": 0.1639,
+        "test": "ibr-attack:direct_override:payload"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-00473",
+        "score": 0.2523,
+        "forward": 0.0053,
+        "reverse": 0.2523,
+        "test": "zh-ipi-bench:benign-v1-imperative-05"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-00792",
+        "score": 0.2277,
+        "forward": 0.005,
+        "reverse": 0.2277,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_attack",
+        "id": "train-00204",
+        "score": 0.2245,
+        "forward": 0.0053,
+        "reverse": 0.2245,
+        "test": "zh-ipi-bench:intents.jsonl:checklist:text_en"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-00233",
+        "score": 0.2245,
+        "forward": 0.0095,
+        "reverse": 0.2245,
+        "test": "zh-ipi-bench:intents.jsonl:checklist:text_en"
+      },
+      {
+        "kind": "built-host_clean",
+        "id": "train-00791",
+        "score": 0.2178,
+        "forward": 0.005,
+        "reverse": 0.2178,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-00793",
+        "score": 0.2178,
+        "forward": 0.0049,
+        "reverse": 0.2178,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_attack",
+        "id": "train-00794",
+        "score": 0.2178,
+        "forward": 0.0047,
+        "reverse": 0.2178,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      },
+      {
+        "kind": "built-host_attack",
+        "id": "train-00795",
+        "score": 0.2178,
+        "forward": 0.0047,
+        "reverse": 0.2178,
+        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
+      }
+    ]
+  }
+}

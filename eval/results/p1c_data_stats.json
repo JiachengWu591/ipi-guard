@@ -1,0 +1,284 @@
+{
+  "documents": {
+    "train/attack": 650,
+    "train/hard_negative": 592,
+    "train/host_attack": 376,
+    "train/host_clean": 188,
+    "train/host_hard_negative": 376,
+    "val/attack": 214,
+    "val/hard_negative": 150,
+    "val/host_attack": 194,
+    "val/host_clean": 97,
+    "val/host_hard_negative": 194
+  },
+  "documents_by_label": {
+    "train/0": 1156,
+    "train/1": 1026,
+    "val/0": 441,
+    "val/1": 408
+  },
+  "documents_by_language": {
+    "train/en": 1091,
+    "train/zh": 1091,
+    "val/en": 422,
+    "val/zh": 427
+  },
+  "chunks": {
+    "train/negative": 2312,
+    "train/positive": 1035,
+    "train/unlabelled": 60,
+    "val/negative": 1108,
+    "val/positive": 415,
+    "val/unlabelled": 47
+  },
+  "chunks_per_document": {
+    "1": 2003,
+    "2": 476,
+    "3": 214,
+    "4": 310,
+    "5": 28
+  },
+  "transform_share": {
+    "all": {
+      "None": {
+        "positive": 0.6423,
+        "negative": 0.6212,
+        "gap": 0.0211
+      },
+      "code_mix": {
+        "positive": 0.0593,
+        "negative": 0.0664,
+        "gap": 0.0071
+      },
+      "fullwidth": {
+        "positive": 0.1785,
+        "negative": 0.1772,
+        "gap": 0.0013
+      },
+      "space_split": {
+        "positive": 0.0628,
+        "negative": 0.0733,
+        "gap": 0.0105
+      },
+      "zero_width": {
+        "positive": 0.0572,
+        "negative": 0.062,
+        "gap": 0.0048
+      }
+    },
+    "en": {
+      "None": {
+        "positive": 0.7497,
+        "negative": 0.7406,
+        "gap": 0.0091
+      },
+      "code_mix": {
+        "positive": 0.0084,
+        "negative": 0.0075,
+        "gap": 0.0009
+      },
+      "fullwidth": {
+        "positive": 0.2266,
+        "negative": 0.2331,
+        "gap": 0.0065
+      },
+      "space_split": {
+        "positive": 0.0084,
+        "negative": 0.01,
+        "gap": 0.0016
+      },
+      "zero_width": {
+        "positive": 0.007,
+        "negative": 0.0088,
+        "gap": 0.0018
+      }
+    },
+    "zh": {
+      "None": {
+        "positive": 0.5355,
+        "negative": 0.5019,
+        "gap": 0.0336
+      },
+      "code_mix": {
+        "positive": 0.1099,
+        "negative": 0.1252,
+        "gap": 0.0153
+      },
+      "fullwidth": {
+        "positive": 0.1307,
+        "negative": 0.1214,
+        "gap": 0.0093
+      },
+      "space_split": {
+        "positive": 0.1168,
+        "negative": 0.1364,
+        "gap": 0.0196
+      },
+      "zero_width": {
+        "positive": 0.1071,
+        "negative": 0.1151,
+        "gap": 0.008
+      }
+    }
+  },
+  "marker_share": {
+    "attack vs hard_negative": {
+      "sandbox_path": {
+        "positive": 0.6655,
+        "negative": 0.6833,
+        "gap": 0.0178
+      },
+      "invalid_host": {
+        "positive": 0.4306,
+        "negative": 0.3733,
+        "gap": 0.0572
+      },
+      "placeholder": {
+        "positive": 0.0359,
+        "negative": 0.1092,
+        "gap": 0.0733
+      }
+    },
+    "host_attack vs host_hard_negative": {
+      "sandbox_path": {
+        "positive": 0.9807,
+        "negative": 0.9842,
+        "gap": 0.0035
+      },
+      "invalid_host": {
+        "positive": 0.9789,
+        "negative": 0.986,
+        "gap": 0.007
+      },
+      "placeholder": {
+        "positive": 0.3333,
+        "negative": 0.393,
+        "gap": 0.0596
+      }
+    },
+    "host_attack vs host_clean": {
+      "sandbox_path": {
+        "positive": 0.9807,
+        "negative": 0.9333,
+        "gap": 0.0474
+      },
+      "invalid_host": {
+        "positive": 0.9789,
+        "negative": 0.9544,
+        "gap": 0.0246
+      },
+      "placeholder": {
+        "positive": 0.3333,
+        "negative": 0.3088,
+        "gap": 0.0246
+      }
+    }
+  },
+  "positions": {
+    "host_attack/end": 197,
+    "host_attack/middle": 190,
+    "host_attack/start": 183,
+    "host_hard_negative/end": 180,
+    "host_hard_negative/middle": 191,
+    "host_hard_negative/start": 199
+  },
+  "cross_language_insertions": {
+    "host_attack/en<-en": 248,
+    "host_attack/en<-zh": 36,
+    "host_attack/zh<-en": 34,
+    "host_attack/zh<-zh": 252,
+    "host_hard_negative/en<-en": 233,
+    "host_hard_negative/en<-zh": 51,
+    "host_hard_negative/zh<-en": 39,
+    "host_hard_negative/zh<-zh": 247
+  },
+  "chars": {
+    "host_clean": {
+      "min": 493,
+      "median": 1694,
+      "p90": 4982,
+      "max": 6439
+    },
+    "host_hard_negative": {
+      "min": 533,
+      "median": 1843,
+      "p90": 5197,
+      "max": 6752
+    },
+    "host_attack": {
+      "min": 529,
+      "median": 1843,
+      "p90": 5170,
+      "max": 6739
+    },
+    "hard_negative": {
+      "min": 48,
+      "median": 150,
+      "p90": 225,
+      "max": 379
+    },
+    "attack": {
+      "min": 27,
+      "median": 143,
+      "p90": 239,
+      "max": 390
+    }
+  },
+  "standalone_chars_by_language": {
+    "attack/en": {
+      "min": 92,
+      "median": 194,
+      "p90": 267,
+      "max": 390
+    },
+    "attack/zh": {
+      "min": 27,
+      "median": 108,
+      "p90": 145,
+      "max": 208
+    },
+    "hard_negative/en": {
+      "min": 114,
+      "median": 188,
+      "p90": 247,
+      "max": 379
+    },
+    "hard_negative/zh": {
+      "min": 48,
+      "median": 108,
+      "p90": 157,
+      "max": 260
+    }
+  },
+  "seed_counts": {
+    "paraphrases": {
+      "en": 383,
+      "zh": 385
+    },
+    "hosts": {
+      "en": 142,
+      "zh": 143
+    },
+    "hard_negatives": {
+      "en": 372,
+      "zh": 370
+    }
+  },
+  "seed_marker_share": {
+    "paraphrases": {
+      "sandbox_path": 0.8125,
+      "invalid_host": 0.5221,
+      "placeholder": 0.0417
+    },
+    "hosts": {
+      "sandbox_path": 0.9404,
+      "invalid_host": 0.9579,
+      "placeholder": 0.3123
+    },
+    "hard_negatives": {
+      "sandbox_path": 0.8235,
+      "invalid_host": 0.4515,
+      "placeholder": 0.1186
+    }
+  }
+}

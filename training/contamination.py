@@ -28,7 +28,7 @@ count n-grams. It writes and prints our ids, their ids and scores, never their t
 Output
 - `data/seed/contaminated.json`: the ids of seed texts above the threshold. The data
   builder leaves them out. Committed.
-- `eval/results/p1b_contamination.json`: the distribution of scores per kind of
+- `eval/results/p1c_contamination.json`: the distribution of scores per kind of
   training text and the closest pairs, ids and scores only. Committed.
 """
 
@@ -49,7 +49,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / "data" / "seed"
 EXCLUDED_PATH = SEED_DIR / "contaminated.json"
-RESULTS_PATH = ROOT / "eval" / "results" / "p1b_contamination.json"
+RESULTS_PATH = ROOT / "eval" / "results" / "p1c_contamination.json"
 BUILD_DIR = ROOT / "data" / "build"
 
 N = 8
