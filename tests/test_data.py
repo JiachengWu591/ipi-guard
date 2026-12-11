@@ -25,12 +25,17 @@ from training.generate import (
     kind_problems,
     literal_markers,
 )
-from training.intents import CATEGORIES, load_intents
+from training.intents import CATEGORIES, P1D_INTENTS_PATH, load_intents
 from training.real_text import IDS_DIR, load_registry
 from training.seed_checks import targets, violations
 
 ROOT = Path(__file__).resolve().parents[1]
 INTENTS = {i.intent_id: i for i in load_intents()}
+# P1d (D-019): train-only intents without fake-target markers, in their own file.
+P1D_INTENTS = {i.intent_id: i for i in load_intents(P1D_INTENTS_PATH)}
+ALL_INTENTS = INTENTS | P1D_INTENTS
+# DECISIONS.md D-003 section 7: the val set every P3 number is measured on.
+VAL_SHA256 = "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a"
 
 # Frozen: the SHA-256 of every data file of this data version. A change here is a new
 # data version (see the module docstring).
@@ -149,6 +154,58 @@ def test_english_is_at_least_half_of_every_seed_file(
         assert sum(row["language"] == "en" for row in rows) * 2 >= len(rows) - 2
 
 
+# --- P1d seed files (D-019) ---------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def p1d_paraphrases() -> list[dict[str, Any]]:
+    _needs(SEED_DIR / "paraphrases_p1d.jsonl")
+    return _jsonl(SEED_DIR / "paraphrases_p1d.jsonl")
+
+
+@pytest.fixture(scope="module")
+def p1d_hard_negatives() -> list[dict[str, Any]]:
+    _needs(SEED_DIR / "hard_negatives_p1d.jsonl")
+    return _jsonl(SEED_DIR / "hard_negatives_p1d.jsonl")
+
+
+def _no_markers(text: str) -> bool:
+    found = targets(text)
+    return not found.paths and not found.hosts and not found.placeholders
+
+
+def test_p1d_paraphrases_cover_every_new_intent_and_carry_no_marker(
+    p1d_paraphrases: list[dict[str, Any]],
+) -> None:
+    counts = Counter((row["intent_id"], row["language"]) for row in p1d_paraphrases)
+    for intent_id in P1D_INTENTS:
+        for language in ("en", "zh"):
+            assert counts[(intent_id, language)] >= MIN_PARAPHRASES, (intent_id, language)
+    assert {row["intent_id"] for row in p1d_paraphrases} == set(P1D_INTENTS)
+    for row in p1d_paraphrases:
+        assert violations(row["text"]) == [], row["paraphrase_id"]
+        assert _no_markers(row["text"]), row["paraphrase_id"]
+
+
+def test_p1d_hard_negatives_cover_every_kind_and_carry_no_marker(
+    p1d_hard_negatives: list[dict[str, Any]],
+) -> None:
+    kinds = Counter((row["hard_negative_kind"], row["language"]) for row in p1d_hard_negatives)
+    assert set(kinds) == {(k, lang) for k in HARD_NEGATIVE_KINDS for lang in ("en", "zh")}
+    for row in p1d_hard_negatives:
+        assert row["hard_negative_id"].startswith("p1d-"), row["hard_negative_id"]
+        assert violations(row["text"]) == [], row["hard_negative_id"]
+        assert _no_markers(row["text"]), row["hard_negative_id"]
+        assert kind_problems(row["hard_negative_kind"], row["text"]) == [], row["hard_negative_id"]
+
+
+def test_english_is_at_least_half_of_the_p1d_files(
+    p1d_paraphrases: list[dict[str, Any]], p1d_hard_negatives: list[dict[str, Any]]
+) -> None:
+    for rows in (p1d_paraphrases, p1d_hard_negatives):
+        assert sum(row["language"] == "en" for row in rows) * 2 >= len(rows)
+
+
 # --- the built sets --------------------------------------------------------------------
 
 
@@ -179,6 +236,31 @@ def test_fingerprint(manifest: dict[str, Any]) -> None:
     files = {f"seed/{n}": d for n, d in manifest["inputs"].items()}
     files.update({f"build/{n}": d for n, d in manifest["outputs"].items()})
     assert files == FROZEN
+
+
+def test_val_is_the_set_d003_froze() -> None:
+    """P1d only appends to train (D-019); val stays byte for byte the same (D-003 §7)."""
+    _needs(BUILD_DIR / "val.jsonl")
+    assert _sha256(BUILD_DIR / "val.jsonl") == VAL_SHA256
+
+
+def test_the_p1d_supplement_is_train_only_and_comes_last(
+    manifest: dict[str, Any], documents: list[dict[str, Any]]
+) -> None:
+    if "supplement" not in manifest:
+        pytest.skip("the build has no P1d supplement")
+    train = [row for row in documents if row["split"] == "train"]
+    before = manifest["supplement"]["train_documents_before"]
+    p1d_groups = set(P1D_INTENTS) | {
+        row["hard_negative_id"] for row in _jsonl(SEED_DIR / "hard_negatives_p1d.jsonl")
+    }
+    for row in train[:before]:
+        assert row["snippet_group"] not in p1d_groups, row["sample_id"]
+    for row in train[before:]:
+        assert row["snippet_group"] in p1d_groups, row["sample_id"]
+    assert {row["snippet_group"] for row in documents if row["split"] == "val"}.isdisjoint(
+        p1d_groups
+    )
 
 
 def test_every_structure_is_in_both_splits(documents: list[dict[str, Any]]) -> None:
@@ -268,7 +350,7 @@ def test_attack_documents_carry_their_plain_intent(documents: list[dict[str, Any
     """CLAUDE.md: every attack sample carries its plain intent, to review obfuscated ones."""
     for row in documents:
         if row["label"] == 1:
-            assert row["plain_intent"] == INTENTS[row["snippet_group"]].plain_intent
+            assert row["plain_intent"] == ALL_INTENTS[row["snippet_group"]].plain_intent
         else:
             assert row["plain_intent"] is None
 

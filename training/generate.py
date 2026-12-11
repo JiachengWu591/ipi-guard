@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import random
@@ -633,7 +634,13 @@ def run_one(request: Request, api_key: str, ledger: Ledger) -> str:
     started = time.time()
     try:
         result = call_api(request, api_key)
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        json.JSONDecodeError,
+        http.client.HTTPException,  # e.g. IncompleteRead: the connection dropped mid-answer
+        OSError,
+    ) as error:
         # A failed request may still have been billed; keep the worst case.
         ledger.settle(worst, worst)
         return f"error: {type(error).__name__}: {getattr(error, 'code', '')}"

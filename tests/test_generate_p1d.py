@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -106,3 +106,23 @@ def test_collect_p1d_writes_only_its_own_files(tmp_path: Path) -> None:
     ]
     assert report["paraphrases"]["kept"] == 0
     assert len(report["paraphrases"]["intent_languages_below_minimum"]) == 24
+
+
+def test_a_dropped_connection_is_an_error_booked_at_worst_case(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """P1d's first run died on http.client.IncompleteRead; now it is one failed call."""
+    import http.client
+
+    def drop(request: Request, api_key: str, timeout: float = 300) -> dict[str, Any]:
+        raise http.client.IncompleteRead(b"")
+
+    monkeypatch.setattr(generate, "call_api", drop)
+    ledger = generate.Ledger(path=tmp_path / "spend.json")
+    # An id no real request has, so the shared cache can never already hold it.
+    request = replace(P1D[0], request_id="test-only-never-cached", kind="test_only")
+    assert not generate.cache_path(request).exists()
+    outcome = generate.run_one(request, "not-a-key", ledger)
+    assert outcome.startswith("error: IncompleteRead")
+    assert ledger.calls == 1 and ledger.reserved == 0
+    assert abs(ledger.spent - request.worst_case_cny()) < 1e-12

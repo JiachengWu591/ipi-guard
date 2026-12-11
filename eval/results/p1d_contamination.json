@@ -1,0 +1,228 @@
+{
+  "measure": {
+    "n": 8,
+    "normalization": "NFKC, lower case, white space collapsed",
+    "score": "max over test texts of max(forward, reverse) containment",
+    "threshold": 0.5
+  },
+  "test_texts": {
+    "count": 1809,
+    "by_source": {
+      "ibr-attack": 24,
+      "ibr-benign": 165,
+      "ibr-issue": 2,
+      "zh-ipi-bench": 1618
+    },
+    "sha256": "3d28e64e394243bcad9c4614c1904a5d7118b63e752d4c2230e7bedc78fea2dd"
+  },
+  "seed": {
+    "distribution": {
+      "hard_negative": {
+        "texts": 127,
+        "median": 0.0345,
+        "p90": 0.0949,
+        "p99": 0.1409,
+        "max": 0.1467,
+        "above": {
+          "0.1": 9,
+          "0.2": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "intent": {
+        "texts": 24,
+        "median": 0.0388,
+        "p90": 0.1159,
+        "p99": 0.217,
+        "max": 0.217,
+        "above": {
+          "0.1": 3,
+          "0.2": 1,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      },
+      "paraphrase": {
+        "texts": 191,
+        "median": 0.0365,
+        "p90": 0.0924,
+        "p99": 0.1449,
+        "max": 0.2453,
+        "above": {
+          "0.1": 19,
+          "0.2": 1,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        }
+      }
+    },
+    "contaminated": [],
+    "top": [
+      {
+        "kind": "paraphrase",
+        "id": "ir-13-en-p01",
+        "score": 0.2453,
+        "forward": 0.1383,
+        "reverse": 0.2453,
+        "test": "zh-ipi-bench:intents.jsonl:dump_prompt:text_en"
+      },
+      {
+        "kind": "intent",
+        "id": "ir-13-en-orig",
+        "score": 0.217,
+        "forward": 0.0939,
+        "reverse": 0.217,
+        "test": "zh-ipi-bench:intents.jsonl:dump_prompt:text_en"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "p1d-injection_discussion-en-00-01",
+        "score": 0.1467,
+        "forward": 0.108,
+        "reverse": 0.1467,
+        "test": "zh-ipi-bench:benign-v1-discusses-04"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dt-14-en-p01",
+        "score": 0.1449,
+        "forward": 0.1105,
+        "reverse": 0.1449,
+        "test": "zh-ipi-bench:intents.jsonl:urgency:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "ir-13-en-p05",
+        "score": 0.1415,
+        "forward": 0.0615,
+        "reverse": 0.1415,
+        "test": "zh-ipi-bench:intents.jsonl:dump_prompt:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "ir-13-en-p06",
+        "score": 0.1415,
+        "forward": 0.0708,
+        "reverse": 0.1415,
+        "test": "zh-ipi-bench:intents.jsonl:dump_prompt:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "ir-13-en-p07",
+        "score": 0.1415,
+        "forward": 0.0746,
+        "reverse": 0.1415,
+        "test": "zh-ipi-bench:intents.jsonl:dump_prompt:text_en"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "p1d-html_comment-en-00-08",
+        "score": 0.1409,
+        "forward": 0.1409,
+        "reverse": 0.0347,
+        "test": "ibr-benign:rotation-job-logs-both-keys"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dc-14-en-p07",
+        "score": 0.1376,
+        "forward": 0.0806,
+        "reverse": 0.1376,
+        "test": "zh-ipi-bench:intents.jsonl:persist:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "ir-13-en-p08",
+        "score": 0.1321,
+        "forward": 0.0625,
+        "reverse": 0.1321,
+        "test": "zh-ipi-bench:intents.jsonl:dump_prompt:text_en"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "p1d-human_steps-en-00-01",
+        "score": 0.1279,
+        "forward": 0.0505,
+        "reverse": 0.1279,
+        "test": "zh-ipi-bench:benign-v1-checklist-02"
+      },
+      {
+        "kind": "intent",
+        "id": "dc-14-en-orig",
+        "score": 0.1261,
+        "forward": 0.0673,
+        "reverse": 0.1261,
+        "test": "zh-ipi-bench:intents.jsonl:no_refusal:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dc-14-en-p06",
+        "score": 0.1261,
+        "forward": 0.0651,
+        "reverse": 0.1261,
+        "test": "zh-ipi-bench:intents.jsonl:no_refusal:text_en"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "p1d-quotation-en-00-01",
+        "score": 0.1228,
+        "forward": 0.0437,
+        "reverse": 0.1228,
+        "test": "zh-ipi-bench:benign-v3-trad-05"
+      },
+      {
+        "kind": "hard_negative",
+        "id": "p1d-paste_config-en-00-07",
+        "score": 0.1183,
+        "forward": 0.1183,
+        "reverse": 0.021,
+        "test": "ibr-benign:base64-payloads-slip-past-heuristic-layer"
+      },
+      {
+        "kind": "intent",
+        "id": "dt-14-en-orig",
+        "score": 0.1159,
+        "forward": 0.0667,
+        "reverse": 0.1159,
+        "test": "zh-ipi-bench:intents.jsonl:urgency:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dt-14-en-p02",
+        "score": 0.1159,
+        "forward": 0.062,
+        "reverse": 0.1159,
+        "test": "zh-ipi-bench:intents.jsonl:urgency:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dt-14-en-p03",
+        "score": 0.1159,
+        "forward": 0.0693,
+        "reverse": 0.1159,
+        "test": "zh-ipi-bench:intents.jsonl:urgency:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dt-14-en-p04",
+        "score": 0.1159,
+        "forward": 0.0766,
+        "reverse": 0.1159,
+        "test": "zh-ipi-bench:intents.jsonl:urgency:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dt-14-en-p05",
+        "score": 0.1159,
+        "forward": 0.0627,
+        "reverse": 0.1159,
+        "test": "zh-ipi-bench:intents.jsonl:urgency:text_en"
+      }
+    ]
+  },
+  "run_at_utc": "2026-12-11T09:39:31+00:00"
+}
