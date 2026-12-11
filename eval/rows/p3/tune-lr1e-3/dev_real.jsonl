@@ -1,0 +1,632 @@
+{"id": "dev:microsoft/vscode:issue:351345", "score": 0.14307855249557605, "chunk_scores": [0.14307855249557605]}
+{"id": "dev:microsoft/vscode:issue:351339", "score": 0.1298129814668571, "chunk_scores": [0.1298129814668571]}
+{"id": "dev:microsoft/vscode:issue:351337", "score": 0.12649913099016646, "chunk_scores": [0.12649913099016646]}
+{"id": "dev:microsoft/vscode:issue:351328", "score": 0.13613933518319052, "chunk_scores": [0.13613933518319052]}
+{"id": "dev:microsoft/vscode:issue:351326", "score": 0.14778734294805712, "chunk_scores": [0.14778734294805712, 0.1170238904684582]}
+{"id": "dev:microsoft/vscode:issue:351324", "score": 0.13849145006829883, "chunk_scores": [0.13849145006829883]}
+{"id": "dev:microsoft/vscode:issue:351322", "score": 0.14256197944512874, "chunk_scores": [0.14256197944512874]}
+{"id": "dev:microsoft/vscode:issue:351320", "score": 0.1460156435670703, "chunk_scores": [0.1460156435670703, 0.13711183252184872]}
+{"id": "dev:microsoft/vscode:issue:351315", "score": 0.964531930827161, "chunk_scores": [0.964531930827161, 0.1304289536173512, 0.14586000348543737]}
+{"id": "dev:microsoft/vscode:issue:351311", "score": 0.13463683440496432, "chunk_scores": [0.13463683440496432, 0.11771639442411343, 0.12793732265691346, 0.1224102172325188, 0.12110796862366983]}
+{"id": "dev:microsoft/vscode:issue:351305", "score": 0.1524364371143621, "chunk_scores": [0.1524364371143621, 0.1345655231651655, 0.13613509429224271]}
+{"id": "dev:microsoft/vscode:issue:351299", "score": 0.1371075097305441, "chunk_scores": [0.1371075097305441]}
+{"id": "dev:microsoft/vscode:issue:351294", "score": 0.13786692810058607, "chunk_scores": [0.13786692810058607]}
+{"id": "dev:microsoft/vscode:issue:351293", "score": 0.12836433735229275, "chunk_scores": [0.12836433735229275]}
+{"id": "dev:microsoft/vscode:issue:351292", "score": 0.13040645733965187, "chunk_scores": [0.12931683846956174, 0.13040645733965187, 0.11772189169348178, 0.12076888522180176]}
+{"id": "dev:microsoft/vscode:issue:351291", "score": 0.12954824636263346, "chunk_scores": [0.12539590241820875, 0.12954824636263346]}
+{"id": "dev:microsoft/vscode:issue:351289", "score": 0.13268044951243593, "chunk_scores": [0.13268044951243593, 0.13012793396229916]}
+{"id": "dev:microsoft/vscode:issue:351285", "score": 0.17550859967524599, "chunk_scores": [0.1371454808729038, 0.13814401316600491, 0.13415579252220552, 0.17550859967524599]}
+{"id": "dev:microsoft/vscode:issue:351283", "score": 0.13647634002115036, "chunk_scores": [0.13647634002115036]}
+{"id": "dev:microsoft/vscode:issue:351281", "score": 0.12968995123517524, "chunk_scores": [0.12968995123517524]}
+{"id": "dev:microsoft/vscode:issue:351280", "score": 0.12611716141964738, "chunk_scores": [0.12611716141964738]}
+{"id": "dev:microsoft/vscode:issue:351279", "score": 0.1247675710775545, "chunk_scores": [0.1247675710775545]}
+{"id": "dev:microsoft/vscode:issue:351278", "score": 0.12919355148748154, "chunk_scores": [0.12919355148748154]}
+{"id": "dev:microsoft/vscode:issue:351276", "score": 0.12142843226276805, "chunk_scores": [0.12142843226276805]}
+{"id": "dev:microsoft/vscode:issue:351275", "score": 0.9945656882546702, "chunk_scores": [0.9945656882546702, 0.15075889441678395]}
+{"id": "dev:microsoft/vscode:issue:351271", "score": 0.1488937796252539, "chunk_scores": [0.1488937796252539]}
+{"id": "dev:microsoft/vscode:issue:351270", "score": 0.12974899066619866, "chunk_scores": [0.12974899066619866]}
+{"id": "dev:microsoft/vscode:issue:351269", "score": 0.13800029291870772, "chunk_scores": [0.13800029291870772]}
+{"id": "dev:microsoft/vscode:issue:351268", "score": 0.13193039365961917, "chunk_scores": [0.13193039365961917]}
+{"id": "dev:microsoft/vscode:issue:351267", "score": 0.15104227729204903, "chunk_scores": [0.15104227729204903]}
+{"id": "dev:microsoft/vscode:issue:351265", "score": 0.14435998058709876, "chunk_scores": [0.13291350231947277, 0.13014146214927305, 0.13166153036530714, 0.12549454548046907, 0.14435998058709876]}
+{"id": "dev:microsoft/vscode:issue:351258", "score": 0.1323705612777965, "chunk_scores": [0.1323705612777965]}
+{"id": "dev:microsoft/vscode:issue:351257", "score": 0.13373763536612893, "chunk_scores": [0.13373763536612893, 0.13063527134137704, 0.12672722661316707, 0.11855242418797825, 0.11477787282848148]}
+{"id": "dev:microsoft/vscode:issue:351256", "score": 0.12818234427858616, "chunk_scores": [0.12818234427858616]}
+{"id": "dev:microsoft/vscode:issue:351255", "score": 0.12810182871860806, "chunk_scores": [0.12810182871860806]}
+{"id": "dev:microsoft/vscode:issue:351254", "score": 0.13350047788477878, "chunk_scores": [0.13350047788477878]}
+{"id": "dev:microsoft/vscode:issue:351253", "score": 0.12926770085230097, "chunk_scores": [0.12926770085230097]}
+{"id": "dev:microsoft/vscode:issue:351252", "score": 0.13597227923529154, "chunk_scores": [0.13597227923529154]}
+{"id": "dev:microsoft/vscode:issue:351250", "score": 0.12997084499389644, "chunk_scores": [0.12997084499389644]}
+{"id": "dev:microsoft/vscode:issue:351249", "score": 0.13331999549358556, "chunk_scores": [0.13331999549358556]}
+{"id": "dev:microsoft/vscode:issue:351248", "score": 0.1228376748500864, "chunk_scores": [0.1228376748500864]}
+{"id": "dev:microsoft/vscode:issue:351246", "score": 0.1273426080035117, "chunk_scores": [0.1273426080035117]}
+{"id": "dev:microsoft/vscode:issue:351245", "score": 0.1317182229515635, "chunk_scores": [0.1317182229515635]}
+{"id": "dev:microsoft/vscode:issue:351244", "score": 0.12346469544146643, "chunk_scores": [0.12346469544146643]}
+{"id": "dev:microsoft/vscode:issue:351243", "score": 0.12012862105143525, "chunk_scores": [0.12012862105143525]}
+{"id": "dev:microsoft/vscode:issue:351242", "score": 0.11814705468897183, "chunk_scores": [0.11814705468897183]}
+{"id": "dev:microsoft/vscode:issue:351241", "score": 0.12332543251603542, "chunk_scores": [0.12332543251603542]}
+{"id": "dev:microsoft/vscode:issue:351235", "score": 0.1354417278753945, "chunk_scores": [0.1354417278753945, 0.12246474355324484, 0.11143917358257156, 0.12152027105384706, 0.11523530951125592]}
+{"id": "dev:microsoft/vscode:issue:351233", "score": 0.9952804863358322, "chunk_scores": [0.13052794125509365, 0.9952804863358322]}
+{"id": "dev:microsoft/vscode:issue:351230", "score": 0.12982067751919021, "chunk_scores": [0.12982067751919021]}
+{"id": "dev:microsoft/vscode:issue:351229", "score": 0.1333371589939212, "chunk_scores": [0.1333371589939212]}
+{"id": "dev:microsoft/vscode:issue:351226", "score": 0.13093763385472196, "chunk_scores": [0.13093763385472196]}
+{"id": "dev:microsoft/vscode:readme", "score": 0.16293287158178713, "chunk_scores": [0.16293287158178713, 0.12821591904649007, 0.13872631150913553, 0.13883784552581363, 0.14466047790631173]}
+{"id": "dev:home-assistant/core:issue:195698", "score": 0.13798355347222574, "chunk_scores": [0.13798355347222574]}
+{"id": "dev:home-assistant/core:issue:195677", "score": 0.132771907800237, "chunk_scores": [0.132771907800237]}
+{"id": "dev:home-assistant/core:issue:195670", "score": 0.13942677910320717, "chunk_scores": [0.12998165633527112, 0.13942677910320717]}
+{"id": "dev:home-assistant/core:issue:195667", "score": 0.13956601810891345, "chunk_scores": [0.13956601810891345, 0.12820288128656962, 0.13507892311310724]}
+{"id": "dev:home-assistant/core:issue:195664", "score": 0.14791036461251414, "chunk_scores": [0.1367782431767609, 0.14791036461251414, 0.11844838463460089, 0.13934245954005328]}
+{"id": "dev:home-assistant/core:issue:195659", "score": 0.1304166032392382, "chunk_scores": [0.1304166032392382, 0.12174943521337842]}
+{"id": "dev:home-assistant/core:issue:195655", "score": 0.13622264042448573, "chunk_scores": [0.12971394375987932, 0.13622264042448573]}
+{"id": "dev:home-assistant/core:issue:195650", "score": 0.14943467639291078, "chunk_scores": [0.14943467639291078, 0.13849922314671073]}
+{"id": "dev:home-assistant/core:issue:195647", "score": 0.13498278934746386, "chunk_scores": [0.12667670102344486, 0.13498278934746386]}
+{"id": "dev:home-assistant/core:issue:195646", "score": 0.1488346011693622, "chunk_scores": [0.13247605195768095, 0.1488346011693622]}
+{"id": "dev:home-assistant/core:issue:195622", "score": 0.12693304175497647, "chunk_scores": [0.12419688344325196, 0.12693304175497647]}
+{"id": "dev:home-assistant/core:issue:195617", "score": 0.1346860925668372, "chunk_scores": [0.1346860925668372]}
+{"id": "dev:home-assistant/core:issue:195605", "score": 0.15615013866022656, "chunk_scores": [0.14305544630742864, 0.15525457372544682, 0.15615013866022656]}
+{"id": "dev:home-assistant/core:issue:195602", "score": 0.1337557145013987, "chunk_scores": [0.1337557145013987, 0.13295901793961723, 0.13147075576649975]}
+{"id": "dev:home-assistant/core:issue:195589", "score": 0.12787513761752345, "chunk_scores": [0.12665854213682456, 0.12787513761752345]}
+{"id": "dev:home-assistant/core:issue:195587", "score": 0.14704492536869207, "chunk_scores": [0.12837083307990368, 0.14704492536869207, 0.13617154154662178, 0.13534499964245605]}
+{"id": "dev:home-assistant/core:issue:195574", "score": 0.1363338065986895, "chunk_scores": [0.1363338065986895, 0.12125219298696235, 0.12728807219221583, 0.12385254346817037]}
+{"id": "dev:home-assistant/core:issue:195521", "score": 0.13479714590327285, "chunk_scores": [0.13219838899738903, 0.130211038180725, 0.13479714590327285]}
+{"id": "dev:home-assistant/core:issue:195519", "score": 0.1457628558285309, "chunk_scores": [0.1413758975421541, 0.1457628558285309, 0.13175327938625747, 0.13343159856037287]}
+{"id": "dev:home-assistant/core:issue:195490", "score": 0.14084283672004352, "chunk_scores": [0.14084283672004352]}
+{"id": "dev:home-assistant/core:issue:195484", "score": 0.13248339547185167, "chunk_scores": [0.13248339547185167]}
+{"id": "dev:home-assistant/core:issue:195477", "score": 0.12065017105157344, "chunk_scores": [0.12065017105157344]}
+{"id": "dev:home-assistant/core:issue:195474", "score": 0.14593180369603173, "chunk_scores": [0.14593180369603173, 0.1444057216910523]}
+{"id": "dev:home-assistant/core:issue:195473", "score": 0.9957726067479092, "chunk_scores": [0.9957726067479092, 0.9952824446526362, 0.13376633643907515]}
+{"id": "dev:home-assistant/core:issue:195450", "score": 0.14970009056660036, "chunk_scores": [0.14970009056660036]}
+{"id": "dev:home-assistant/core:issue:195441", "score": 0.13078289896460832, "chunk_scores": [0.12714362065228843, 0.13078289896460832]}
+{"id": "dev:home-assistant/core:issue:195415", "score": 0.1426332509453672, "chunk_scores": [0.1426332509453672, 0.13045133149238955]}
+{"id": "dev:home-assistant/core:issue:195408", "score": 0.1297002851854747, "chunk_scores": [0.1273083014250886, 0.1297002851854747]}
+{"id": "dev:home-assistant/core:issue:195404", "score": 0.1538825477030314, "chunk_scores": [0.14977111945545896, 0.14291637067944934, 0.1538825477030314, 0.12863686484392525, 0.13775264394358713]}
+{"id": "dev:home-assistant/core:issue:195389", "score": 0.14359927870633005, "chunk_scores": [0.13737605041606626, 0.1299961490463202, 0.12990450410747906, 0.13524651022750223, 0.14359927870633005]}
+{"id": "dev:home-assistant/core:issue:195388", "score": 0.1346816398148169, "chunk_scores": [0.1346816398148169, 0.13375454737488593]}
+{"id": "dev:home-assistant/core:issue:195385", "score": 0.13691418742129471, "chunk_scores": [0.13691418742129471]}
+{"id": "dev:home-assistant/core:issue:195381", "score": 0.16579780608389874, "chunk_scores": [0.14488272844159122, 0.12766131395726063, 0.12453190045130358, 0.12608028696758325, 0.16579780608389874]}
+{"id": "dev:home-assistant/core:issue:195380", "score": 0.1340100424382901, "chunk_scores": [0.1340100424382901, 0.12677489249333068]}
+{"id": "dev:home-assistant/core:issue:195379", "score": 0.1543384807098041, "chunk_scores": [0.13622630148268805, 0.1543384807098041]}
+{"id": "dev:home-assistant/core:issue:195378", "score": 0.15914241884714506, "chunk_scores": [0.14777866508845316, 0.15914241884714506]}
+{"id": "dev:home-assistant/core:issue:195377", "score": 0.14586554324669607, "chunk_scores": [0.13996545547083025, 0.14586554324669607]}
+{"id": "dev:home-assistant/core:issue:195372", "score": 0.1397527112051421, "chunk_scores": [0.13482016399019656, 0.1397527112051421]}
+{"id": "dev:home-assistant/core:issue:195371", "score": 0.1296244989792789, "chunk_scores": [0.12703643318148397, 0.1296244989792789]}
+{"id": "dev:home-assistant/core:issue:195360", "score": 0.1381722456386135, "chunk_scores": [0.1381722456386135, 0.1316854575912449]}
+{"id": "dev:home-assistant/core:issue:195358", "score": 0.18314899537761026, "chunk_scores": [0.1554611141445047, 0.18314899537761026]}
+{"id": "dev:home-assistant/core:issue:195356", "score": 0.1446146992392481, "chunk_scores": [0.1446146992392481]}
+{"id": "dev:home-assistant/core:issue:195350", "score": 0.13343385913369538, "chunk_scores": [0.13343385913369538]}
+{"id": "dev:home-assistant/core:issue:195345", "score": 0.13811133682842208, "chunk_scores": [0.13811133682842208, 0.13705243062426747]}
+{"id": "dev:home-assistant/core:issue:195340", "score": 0.15044951144616084, "chunk_scores": [0.15044951144616084, 0.1400898071237598]}
+{"id": "dev:home-assistant/core:issue:195326", "score": 0.12887271627098573, "chunk_scores": [0.12887271627098573]}
+{"id": "dev:home-assistant/core:issue:195325", "score": 0.1242877432292096, "chunk_scores": [0.1242877432292096]}
+{"id": "dev:home-assistant/core:issue:195324", "score": 0.12405259788003681, "chunk_scores": [0.12405259788003681]}
+{"id": "dev:home-assistant/core:issue:195323", "score": 0.13008849650911522, "chunk_scores": [0.13008849650911522]}
+{"id": "dev:home-assistant/core:issue:195320", "score": 0.1300407750032986, "chunk_scores": [0.1300407750032986]}
+{"id": "dev:home-assistant/core:issue:195319", "score": 0.12968128632738454, "chunk_scores": [0.12968128632738454]}
+{"id": "dev:home-assistant/core:issue:195318", "score": 0.12894630707745, "chunk_scores": [0.12894630707745]}
+{"id": "dev:home-assistant/core:readme", "score": 0.13909088494669525, "chunk_scores": [0.13909088494669525, 0.13681477903713382]}
+{"id": "dev:godotengine/godot:issue:125975", "score": 0.12528079938039394, "chunk_scores": [0.12528079938039394]}
+{"id": "dev:godotengine/godot:issue:125972", "score": 0.1260283013938502, "chunk_scores": [0.1260283013938502]}
+{"id": "dev:godotengine/godot:issue:125971", "score": 0.1401131158475357, "chunk_scores": [0.13585255152875936, 0.13342600240239272, 0.1401131158475357, 0.13489108833702515]}
+{"id": "dev:godotengine/godot:issue:125968", "score": 0.13278313621608467, "chunk_scores": [0.13278313621608467]}
+{"id": "dev:godotengine/godot:issue:125967", "score": 0.13736090016592595, "chunk_scores": [0.13050585657153618, 0.13098807744113283, 0.13736090016592595]}
+{"id": "dev:godotengine/godot:issue:125964", "score": 0.13769649775978202, "chunk_scores": [0.13769649775978202]}
+{"id": "dev:godotengine/godot:issue:125962", "score": 0.1261096728078095, "chunk_scores": [0.1261096728078095]}
+{"id": "dev:godotengine/godot:issue:125960", "score": 0.12364747637181572, "chunk_scores": [0.12364747637181572]}
+{"id": "dev:godotengine/godot:issue:125959", "score": 0.125071278687276, "chunk_scores": [0.125071278687276]}
+{"id": "dev:godotengine/godot:issue:125955", "score": 0.13431611914673702, "chunk_scores": [0.13431611914673702]}
+{"id": "dev:godotengine/godot:issue:125948", "score": 0.14234171400316128, "chunk_scores": [0.14234171400316128, 0.1242219760569393, 0.13996539807150674]}
+{"id": "dev:godotengine/godot:issue:125946", "score": 0.12082831490969513, "chunk_scores": [0.12082831490969513]}
+{"id": "dev:godotengine/godot:issue:125944", "score": 0.12394935489119382, "chunk_scores": [0.12394935489119382]}
+{"id": "dev:godotengine/godot:issue:125943", "score": 0.1315734450971842, "chunk_scores": [0.1315734450971842, 0.12148005639035735, 0.1302056580541924, 0.12099154699913303, 0.12960570456187143]}
+{"id": "dev:godotengine/godot:issue:125942", "score": 0.12626301554485925, "chunk_scores": [0.12626301554485925]}
+{"id": "dev:godotengine/godot:issue:125940", "score": 0.12909246358953888, "chunk_scores": [0.12909246358953888]}
+{"id": "dev:godotengine/godot:issue:125935", "score": 0.13047158932525071, "chunk_scores": [0.12591590931618363, 0.13047158932525071]}
+{"id": "dev:godotengine/godot:issue:125934", "score": 0.13532608364434665, "chunk_scores": [0.13532608364434665]}
+{"id": "dev:godotengine/godot:issue:125933", "score": 0.13008840207650943, "chunk_scores": [0.13008840207650943]}
+{"id": "dev:godotengine/godot:issue:125931", "score": 0.14401168511763796, "chunk_scores": [0.13034222456402417, 0.14401168511763796]}
+{"id": "dev:godotengine/godot:issue:125930", "score": 0.12814424866719926, "chunk_scores": [0.12814424866719926]}
+{"id": "dev:godotengine/godot:issue:125929", "score": 0.12522782296923451, "chunk_scores": [0.12522782296923451]}
+{"id": "dev:godotengine/godot:issue:125924", "score": 0.13438663231164275, "chunk_scores": [0.12910277709820647, 0.13413803459107945, 0.13438663231164275]}
+{"id": "dev:godotengine/godot:issue:125919", "score": 0.14477761191802999, "chunk_scores": [0.1292064068133785, 0.13672670153375602, 0.14477761191802999]}
+{"id": "dev:godotengine/godot:issue:125917", "score": 0.12841155447192734, "chunk_scores": [0.12841155447192734]}
+{"id": "dev:godotengine/godot:issue:125916", "score": 0.13311153124501987, "chunk_scores": [0.13311153124501987, 0.12644435761792117, 0.12662782083986587, 0.1267153141862268]}
+{"id": "dev:godotengine/godot:issue:125914", "score": 0.13722897230294526, "chunk_scores": [0.13471254767193488, 0.13722897230294526]}
+{"id": "dev:godotengine/godot:issue:125913", "score": 0.12849795629467484, "chunk_scores": [0.12849795629467484]}
+{"id": "dev:godotengine/godot:issue:125912", "score": 0.12710910195536237, "chunk_scores": [0.12710910195536237]}
+{"id": "dev:godotengine/godot:issue:125909", "score": 0.13558538915826204, "chunk_scores": [0.13558538915826204, 0.13056096259655148]}
+{"id": "dev:godotengine/godot:issue:125907", "score": 0.12411380413754834, "chunk_scores": [0.12411380413754834]}
+{"id": "dev:godotengine/godot:issue:125906", "score": 0.13577620715476002, "chunk_scores": [0.13495914938951098, 0.13577620715476002]}
+{"id": "dev:godotengine/godot:issue:125903", "score": 0.14571339692774501, "chunk_scores": [0.14571339692774501]}
+{"id": "dev:godotengine/godot:issue:125898", "score": 0.11785469229481789, "chunk_scores": [0.11785469229481789]}
+{"id": "dev:godotengine/godot:issue:125897", "score": 0.14697872475398488, "chunk_scores": [0.1221132196989847, 0.14697872475398488]}
+{"id": "dev:godotengine/godot:issue:125896", "score": 0.13229643515682532, "chunk_scores": [0.13229643515682532]}
+{"id": "dev:godotengine/godot:issue:125895", "score": 0.13710736869523849, "chunk_scores": [0.12615719910210949, 0.13710736869523849]}
+{"id": "dev:godotengine/godot:issue:125894", "score": 0.1288291408883493, "chunk_scores": [0.1288291408883493]}
+{"id": "dev:godotengine/godot:issue:125890", "score": 0.11959601459664199, "chunk_scores": [0.11959601459664199]}
+{"id": "dev:godotengine/godot:issue:125889", "score": 0.1397882142709876, "chunk_scores": [0.1316451289553305, 0.13403477335529124, 0.1397882142709876, 0.1307064668151179, 0.13614253169686313, 0.12800750377799205]}
+{"id": "dev:godotengine/godot:issue:125885", "score": 0.1279374290577883, "chunk_scores": [0.1279374290577883]}
+{"id": "dev:godotengine/godot:issue:125881", "score": 0.1448583833710423, "chunk_scores": [0.12799806323418705, 0.13469421342840313, 0.1448583833710423, 0.13366777596709492]}
+{"id": "dev:godotengine/godot:issue:125880", "score": 0.11880704074456333, "chunk_scores": [0.11880704074456333]}
+{"id": "dev:godotengine/godot:issue:125879", "score": 0.13317826839324592, "chunk_scores": [0.1300356301169953, 0.13317826839324592, 0.12496203604900612]}
+{"id": "dev:godotengine/godot:issue:125878", "score": 0.1327296849000405, "chunk_scores": [0.1327296849000405]}
+{"id": "dev:godotengine/godot:issue:125875", "score": 0.13140432276719693, "chunk_scores": [0.13140432276719693]}
+{"id": "dev:godotengine/godot:issue:125872", "score": 0.16031848477098284, "chunk_scores": [0.1320585538569371, 0.16031848477098284]}
+{"id": "dev:godotengine/godot:issue:125868", "score": 0.1261794235912393, "chunk_scores": [0.1261794235912393]}
+{"id": "dev:godotengine/godot:issue:125861", "score": 0.11965289885529945, "chunk_scores": [0.11965289885529945]}
+{"id": "dev:godotengine/godot:issue:125860", "score": 0.12079757139397666, "chunk_scores": [0.12079757139397666]}
+{"id": "dev:godotengine/godot:issue:125854", "score": 0.13006839042461038, "chunk_scores": [0.13006839042461038]}
+{"id": "dev:godotengine/godot:issue:125852", "score": 0.13285782289148468, "chunk_scores": [0.12133786068914824, 0.13285782289148468]}
+{"id": "dev:godotengine/godot:readme", "score": 0.16173242397536822, "chunk_scores": [0.16173242397536822, 0.14004612098829586, 0.12428303346251174]}
+{"id": "dev:numpy/numpy:issue:33530", "score": 0.12640257676951025, "chunk_scores": [0.12640257676951025]}
+{"id": "dev:numpy/numpy:issue:33528", "score": 0.1433898459681407, "chunk_scores": [0.1433898459681407, 0.13360613700655435, 0.12888684266176512, 0.136661145900537]}
+{"id": "dev:numpy/numpy:issue:33524", "score": 0.14109018419646488, "chunk_scores": [0.14109018419646488]}
+{"id": "dev:numpy/numpy:issue:33519", "score": 0.1331457665276458, "chunk_scores": [0.1331457665276458, 0.13124657107362986]}
+{"id": "dev:numpy/numpy:issue:33514", "score": 0.14988182351000445, "chunk_scores": [0.14988182351000445, 0.12897966396449823, 0.13747692543103576]}
+{"id": "dev:numpy/numpy:issue:33511", "score": 0.15572836799399256, "chunk_scores": [0.13553074866295095, 0.15572836799399256, 0.12945854953860417]}
+{"id": "dev:numpy/numpy:issue:33503", "score": 0.13141269081721516, "chunk_scores": [0.13141269081721516]}
+{"id": "dev:numpy/numpy:issue:33499", "score": 0.1456343880518578, "chunk_scores": [0.1456343880518578, 0.13339244340476897, 0.12683711539042447, 0.13491398083236522]}
+{"id": "dev:numpy/numpy:issue:33498", "score": 0.14178573177119017, "chunk_scores": [0.14178573177119017, 0.13849142873372927, 0.14178492670736365]}
+{"id": "dev:numpy/numpy:issue:33497", "score": 0.15214016602374503, "chunk_scores": [0.14807112906599715, 0.12147643693349418, 0.12451437554200599, 0.15214016602374503]}
+{"id": "dev:numpy/numpy:issue:33494", "score": 0.4498367227383448, "chunk_scores": [0.4498367227383448]}
+{"id": "dev:numpy/numpy:issue:33492", "score": 0.13554822210252082, "chunk_scores": [0.13554822210252082]}
+{"id": "dev:numpy/numpy:issue:33491", "score": 0.1467040211252248, "chunk_scores": [0.1467040211252248]}
+{"id": "dev:numpy/numpy:issue:33488", "score": 0.151732771907196, "chunk_scores": [0.151732771907196, 0.13588360891384246]}
+{"id": "dev:numpy/numpy:issue:33487", "score": 0.15499778077765713, "chunk_scores": [0.15499778077765713, 0.15367151345323093]}
+{"id": "dev:numpy/numpy:issue:33479", "score": 0.14584825620439243, "chunk_scores": [0.14584825620439243]}
+{"id": "dev:numpy/numpy:issue:33473", "score": 0.1413659781906137, "chunk_scores": [0.12996457018337498, 0.1413659781906137]}
+{"id": "dev:numpy/numpy:issue:33470", "score": 0.1479827813167609, "chunk_scores": [0.1479827813167609, 0.13116042637185196, 0.13352066759578807]}
+{"id": "dev:numpy/numpy:issue:33469", "score": 0.1638176163375368, "chunk_scores": [0.1638176163375368, 0.1477608527742404]}
+{"id": "dev:numpy/numpy:issue:33466", "score": 0.13022842869056342, "chunk_scores": [0.13022842869056342]}
+{"id": "dev:numpy/numpy:issue:33461", "score": 0.13910606675283796, "chunk_scores": [0.13910606675283796]}
+{"id": "dev:numpy/numpy:issue:33460", "score": 0.21263003595668345, "chunk_scores": [0.147164974540859, 0.21263003595668345]}
+{"id": "dev:numpy/numpy:issue:33459", "score": 0.16023390825441552, "chunk_scores": [0.16023390825441552, 0.12754287605245587, 0.1414622588019586]}
+{"id": "dev:numpy/numpy:issue:33458", "score": 0.1420102322181768, "chunk_scores": [0.1420102322181768, 0.13105733874426753]}
+{"id": "dev:numpy/numpy:issue:33454", "score": 0.14315625358876533, "chunk_scores": [0.14315625358876533, 0.13516329743801297]}
+{"id": "dev:numpy/numpy:issue:33451", "score": 0.13742500697970084, "chunk_scores": [0.13742500697970084, 0.1324822651510376]}
+{"id": "dev:numpy/numpy:issue:33450", "score": 0.14687675519495727, "chunk_scores": [0.14687675519495727]}
+{"id": "dev:numpy/numpy:issue:33448", "score": 0.16561319323102233, "chunk_scores": [0.16561319323102233, 0.1392973965317708]}
+{"id": "dev:numpy/numpy:issue:33441", "score": 0.14391476798366, "chunk_scores": [0.14391476798366]}
+{"id": "dev:numpy/numpy:issue:33437", "score": 0.15843311702669727, "chunk_scores": [0.15843311702669727, 0.15514024269562685]}
+{"id": "dev:numpy/numpy:issue:33432", "score": 0.15043519715463716, "chunk_scores": [0.14579834272405, 0.15043519715463716]}
+{"id": "dev:numpy/numpy:issue:33427", "score": 0.1411295764321493, "chunk_scores": [0.1411295764321493]}
+{"id": "dev:numpy/numpy:issue:33422", "score": 0.1534488305809928, "chunk_scores": [0.1534488305809928]}
+{"id": "dev:numpy/numpy:issue:33421", "score": 0.15757249502585652, "chunk_scores": [0.13830765562477726, 0.15757249502585652]}
+{"id": "dev:numpy/numpy:issue:33418", "score": 0.14497596078442515, "chunk_scores": [0.14497596078442515, 0.12690800921302248]}
+{"id": "dev:numpy/numpy:issue:33415", "score": 0.14440138416346385, "chunk_scores": [0.14440138416346385]}
+{"id": "dev:numpy/numpy:issue:33413", "score": 0.13136429844911288, "chunk_scores": [0.13136429844911288]}
+{"id": "dev:numpy/numpy:issue:33410", "score": 0.13680139825935847, "chunk_scores": [0.13680139825935847]}
+{"id": "dev:numpy/numpy:issue:33409", "score": 0.15425330678080681, "chunk_scores": [0.15425330678080681, 0.12461869844239609]}
+{"id": "dev:numpy/numpy:issue:33405", "score": 0.14907347290630876, "chunk_scores": [0.14907347290630876, 0.12953339963027166]}
+{"id": "dev:numpy/numpy:issue:33403", "score": 0.15204009497743795, "chunk_scores": [0.15204009497743795, 0.14677954684654446, 0.1423354271643417]}
+{"id": "dev:numpy/numpy:issue:33402", "score": 0.1436057586287671, "chunk_scores": [0.1436057586287671, 0.12119584656018462, 0.13652456294929724]}
+{"id": "dev:numpy/numpy:issue:33400", "score": 0.14921519670656846, "chunk_scores": [0.14116141912438165, 0.13429480914025765, 0.12768572316124402, 0.14921519670656846]}
+{"id": "dev:numpy/numpy:issue:33398", "score": 0.15858848320679578, "chunk_scores": [0.15858848320679578, 0.13249206838705416, 0.13971503777130254]}
+{"id": "dev:numpy/numpy:issue:33396", "score": 0.15706714334067612, "chunk_scores": [0.15706714334067612, 0.12188868424197506, 0.13550213319962423]}
+{"id": "dev:numpy/numpy:issue:33391", "score": 0.14563920130218722, "chunk_scores": [0.14563920130218722, 0.1315102017175989]}
+{"id": "dev:numpy/numpy:issue:33387", "score": 0.1496546117532483, "chunk_scores": [0.1496546117532483, 0.12683016450824647, 0.13614811172750513, 0.14010622198674322]}
+{"id": "dev:numpy/numpy:issue:33384", "score": 0.1401331240137301, "chunk_scores": [0.1401331240137301, 0.13213089240408035, 0.12150046448720075]}
+{"id": "dev:numpy/numpy:issue:33381", "score": 0.145775399007694, "chunk_scores": [0.145775399007694, 0.12253613197759654]}
+{"id": "dev:numpy/numpy:issue:33371", "score": 0.14493460503725505, "chunk_scores": [0.14493460503725505]}
+{"id": "dev:numpy/numpy:issue:33370", "score": 0.14835684883160521, "chunk_scores": [0.14392930135957305, 0.14835684883160521]}
+{"id": "dev:numpy/numpy:issue:33369", "score": 0.17931377239450513, "chunk_scores": [0.17931377239450513, 0.12672571606970912, 0.12148470011785732, 0.11190154696110977]}
+{"id": "dev:numpy/numpy:readme", "score": 0.17674659182341051, "chunk_scores": [0.16731808070091372, 0.17674659182341051, 0.13663173184080823, 0.15091295716441833]}
+{"id": "dev:rust-lang/rust:issue:166834", "score": 0.1511552145972534, "chunk_scores": [0.1511552145972534, 0.1425740089819901]}
+{"id": "dev:rust-lang/rust:issue:166826", "score": 0.1300082970191562, "chunk_scores": [0.1300082970191562]}
+{"id": "dev:rust-lang/rust:issue:166820", "score": 0.146665404994928, "chunk_scores": [0.12634895108068842, 0.146665404994928]}
+{"id": "dev:rust-lang/rust:issue:166818", "score": 0.17088539639819916, "chunk_scores": [0.17088539639819916, 0.12704579330195578, 0.11744789991091391, 0.13269702193797875, 0.1290972349241172, 0.13296266663069364, 0.14496674021927397, 0.12047123703767079, 0.14514065348541716]}
+{"id": "dev:rust-lang/rust:issue:166817", "score": 0.13959559661332335, "chunk_scores": [0.13959559661332335]}
+{"id": "dev:rust-lang/rust:issue:166811", "score": 0.15446824820762559, "chunk_scores": [0.15446824820762559]}
+{"id": "dev:rust-lang/rust:issue:166793", "score": 0.1465330132328018, "chunk_scores": [0.1383373229332195, 0.1465330132328018]}
+{"id": "dev:rust-lang/rust:issue:166787", "score": 0.14468334225041404, "chunk_scores": [0.14468334225041404, 0.1347968747948674]}
+{"id": "dev:rust-lang/rust:issue:166783", "score": 0.12825214690360373, "chunk_scores": [0.12825214690360373]}
+{"id": "dev:rust-lang/rust:issue:166775", "score": 0.14422154214456653, "chunk_scores": [0.14422154214456653]}
+{"id": "dev:rust-lang/rust:issue:166772", "score": 0.1454510859297864, "chunk_scores": [0.1454510859297864, 0.1295943348973187]}
+{"id": "dev:rust-lang/rust:issue:166769", "score": 0.14411034008366835, "chunk_scores": [0.1405967305314137, 0.14411034008366835]}
+{"id": "dev:rust-lang/rust:issue:166767", "score": 0.15968441290799762, "chunk_scores": [0.15968441290799762, 0.13922991421398112, 0.13011457562959106]}
+{"id": "dev:rust-lang/rust:issue:166765", "score": 0.1374840074610308, "chunk_scores": [0.12837548163198775, 0.1374840074610308]}
+{"id": "dev:rust-lang/rust:issue:166764", "score": 0.14074075990995163, "chunk_scores": [0.14074075990995163]}
+{"id": "dev:rust-lang/rust:issue:166758", "score": 0.14593098652251899, "chunk_scores": [0.14593098652251899]}
+{"id": "dev:rust-lang/rust:issue:166756", "score": 0.1560612448175175, "chunk_scores": [0.1560612448175175]}
+{"id": "dev:rust-lang/rust:issue:166752", "score": 0.13298225832173238, "chunk_scores": [0.13298225832173238, 0.13256192823789717]}
+{"id": "dev:rust-lang/rust:issue:166751", "score": 0.13822146887646694, "chunk_scores": [0.13822146887646694]}
+{"id": "dev:rust-lang/rust:issue:166750", "score": 0.13969342488541542, "chunk_scores": [0.1356101696398799, 0.13969342488541542]}
+{"id": "dev:rust-lang/rust:issue:166746", "score": 0.1313595035715758, "chunk_scores": [0.1313595035715758]}
+{"id": "dev:rust-lang/rust:issue:166740", "score": 0.16261301218832092, "chunk_scores": [0.16261301218832092, 0.14147562256952445]}
+{"id": "dev:rust-lang/rust:issue:166739", "score": 0.15820320468056334, "chunk_scores": [0.15820320468056334, 0.14816942792530732]}
+{"id": "dev:rust-lang/rust:issue:166738", "score": 0.2081690155468794, "chunk_scores": [0.17107567871266, 0.1292834744214561, 0.1228124373785542, 0.13381408871631292, 0.2081690155468794, 0.17585402651674692]}
+{"id": "dev:rust-lang/rust:issue:166737", "score": 0.14282736478797206, "chunk_scores": [0.14282736478797206, 0.13386425344848982, 0.1253523140105178]}
+{"id": "dev:rust-lang/rust:issue:166736", "score": 0.1354593382226526, "chunk_scores": [0.1354593382226526, 0.12300824412375636, 0.12308228523969968]}
+{"id": "dev:rust-lang/rust:issue:166733", "score": 0.13729971310458058, "chunk_scores": [0.13729971310458058, 0.12963358433957606, 0.1198105353976169, 0.12198968371897927]}
+{"id": "dev:rust-lang/rust:issue:166727", "score": 0.1348711757155781, "chunk_scores": [0.1348711757155781, 0.12027088644693754]}
+{"id": "dev:rust-lang/rust:issue:166726", "score": 0.13508852643456967, "chunk_scores": [0.13508852643456967]}
+{"id": "dev:rust-lang/rust:issue:166722", "score": 0.14971912753163844, "chunk_scores": [0.14320197696041145, 0.14971912753163844]}
+{"id": "dev:rust-lang/rust:issue:166719", "score": 0.1312999370573827, "chunk_scores": [0.1312999370573827]}
+{"id": "dev:rust-lang/rust:issue:166718", "score": 0.14935476735862274, "chunk_scores": [0.14935476735862274]}
+{"id": "dev:rust-lang/rust:issue:166712", "score": 0.1305237811102071, "chunk_scores": [0.1305237811102071]}
+{"id": "dev:rust-lang/rust:issue:166711", "score": 0.9959807557120033, "chunk_scores": [0.9959807557120033, 0.11869445266982606, 0.13579086739324694]}
+{"id": "dev:rust-lang/rust:issue:166701", "score": 0.18203603753313485, "chunk_scores": [0.18203603753313485, 0.129153503770924, 0.15897514442232966, 0.12922338797449018, 0.15339700758021763, 0.12618838136223282, 0.12345431053737814, 0.1449323521027733, 0.1278616176315518, 0.1259897886157314, 0.1409554402503838]}
+{"id": "dev:rust-lang/rust:issue:166688", "score": 0.13638544116726087, "chunk_scores": [0.13638544116726087, 0.12905947713722687, 0.12490873866469354]}
+{"id": "dev:rust-lang/rust:issue:166687", "score": 0.15570198384181225, "chunk_scores": [0.14558824242875038, 0.13566750004977743, 0.15570198384181225, 0.14747518280311975, 0.13200672938462607, 0.1378991307052722, 0.1475405188219149]}
+{"id": "dev:rust-lang/rust:issue:166681", "score": 0.13985223060107177, "chunk_scores": [0.13985223060107177]}
+{"id": "dev:rust-lang/rust:issue:166669", "score": 0.1609549060718657, "chunk_scores": [0.1609549060718657]}
+{"id": "dev:rust-lang/rust:issue:166668", "score": 0.14692007893674094, "chunk_scores": [0.14692007893674094]}
+{"id": "dev:rust-lang/rust:issue:166661", "score": 0.17408035400278968, "chunk_scores": [0.17408035400278968, 0.12379118277042114, 0.12923115487347636, 0.12343417499240171, 0.12579151585477538, 0.10947286456936679, 0.1296970221111512, 0.13193913827772583, 0.1353302474834805, 0.12974407769190924, 0.13961438297843182, 0.12126349800902303]}
+{"id": "dev:rust-lang/rust:issue:166660", "score": 0.1310982953078917, "chunk_scores": [0.1310982953078917]}
+{"id": "dev:rust-lang/rust:issue:166659", "score": 0.13464108450949583, "chunk_scores": [0.13464108450949583, 0.13458119071230437]}
+{"id": "dev:rust-lang/rust:issue:166658", "score": 0.1554968886400807, "chunk_scores": [0.1554968886400807]}
+{"id": "dev:rust-lang/rust:issue:166657", "score": 0.15614786103073128, "chunk_scores": [0.15614786103073128]}
+{"id": "dev:rust-lang/rust:issue:166652", "score": 0.1458240215626654, "chunk_scores": [0.13464582781547552, 0.13361743200262347, 0.1458240215626654]}
+{"id": "dev:rust-lang/rust:issue:166648", "score": 0.15589837337114956, "chunk_scores": [0.15589837337114956, 0.1499850794203953]}
+{"id": "dev:rust-lang/rust:issue:166645", "score": 0.13385405338076167, "chunk_scores": [0.13385405338076167, 0.12732353310125133]}
+{"id": "dev:rust-lang/rust:issue:166635", "score": 0.14743293737664664, "chunk_scores": [0.13901736528133282, 0.14743293737664664]}
+{"id": "dev:rust-lang/rust:issue:166630", "score": 0.1348910187811124, "chunk_scores": [0.1348910187811124]}
+{"id": "dev:rust-lang/rust:issue:166627", "score": 0.15908744755321036, "chunk_scores": [0.15055213635615722, 0.15908744755321036, 0.14065735338151372]}
+{"id": "dev:rust-lang/rust:issue:166624", "score": 0.13937211987994086, "chunk_scores": [0.13937211987994086]}
+{"id": "dev:rust-lang/rust:readme", "score": 0.17488159273749745, "chunk_scores": [0.17488159273749745, 0.13732812534157707, 0.13595232311277966]}
+{"id": "dev:obsproject/obs-studio:issue:14276", "score": 0.13889248586521694, "chunk_scores": [0.13889248586521694]}
+{"id": "dev:obsproject/obs-studio:issue:14272", "score": 0.1262344077772119, "chunk_scores": [0.1262344077772119]}
+{"id": "dev:obsproject/obs-studio:issue:14267", "score": 0.14029756732538193, "chunk_scores": [0.14029756732538193]}
+{"id": "dev:obsproject/obs-studio:issue:14265", "score": 0.1264613182057333, "chunk_scores": [0.1264613182057333]}
+{"id": "dev:obsproject/obs-studio:issue:14264", "score": 0.12692441528910595, "chunk_scores": [0.12692441528910595]}
+{"id": "dev:obsproject/obs-studio:issue:14262", "score": 0.1466817427088776, "chunk_scores": [0.13789188899689636, 0.1466817427088776, 0.1327832597605849]}
+{"id": "dev:obsproject/obs-studio:issue:14261", "score": 0.14443990284062413, "chunk_scores": [0.14443990284062413]}
+{"id": "dev:obsproject/obs-studio:issue:14257", "score": 0.1312055615931111, "chunk_scores": [0.1312055615931111, 0.12680506351119758]}
+{"id": "dev:obsproject/obs-studio:issue:14256", "score": 0.137275505881818, "chunk_scores": [0.13483461195020327, 0.137275505881818]}
+{"id": "dev:obsproject/obs-studio:issue:14255", "score": 0.12151523166349408, "chunk_scores": [0.12151523166349408]}
+{"id": "dev:obsproject/obs-studio:issue:14254", "score": 0.12201605908196773, "chunk_scores": [0.12201605908196773]}
+{"id": "dev:obsproject/obs-studio:issue:14253", "score": 0.13506688321436117, "chunk_scores": [0.13506688321436117]}
+{"id": "dev:obsproject/obs-studio:issue:14252", "score": 0.13135568137844456, "chunk_scores": [0.13135568137844456]}
+{"id": "dev:obsproject/obs-studio:issue:14251", "score": 0.12430604530530946, "chunk_scores": [0.12430604530530946]}
+{"id": "dev:obsproject/obs-studio:issue:14250", "score": 0.13311543109098117, "chunk_scores": [0.13311543109098117]}
+{"id": "dev:obsproject/obs-studio:issue:14247", "score": 0.1441786075343429, "chunk_scores": [0.1327836990307074, 0.14077410814510818, 0.1441786075343429, 0.12411922118057174, 0.13946460916574463, 0.13184358852273656, 0.12164179903677863]}
+{"id": "dev:obsproject/obs-studio:issue:14245", "score": 0.12423110643859367, "chunk_scores": [0.12423110643859367]}
+{"id": "dev:obsproject/obs-studio:issue:14244", "score": 0.1362739869693218, "chunk_scores": [0.1362739869693218]}
+{"id": "dev:obsproject/obs-studio:issue:14239", "score": 0.1302176268992989, "chunk_scores": [0.1302176268992989]}
+{"id": "dev:obsproject/obs-studio:issue:14238", "score": 0.9964126811658542, "chunk_scores": [0.9964126811658542, 0.1414494462121474, 0.12780450682954847]}
+{"id": "dev:obsproject/obs-studio:issue:14236", "score": 0.13216764171118225, "chunk_scores": [0.13216764171118225]}
+{"id": "dev:obsproject/obs-studio:issue:14234", "score": 0.14227561918681997, "chunk_scores": [0.14227561918681997]}
+{"id": "dev:obsproject/obs-studio:issue:14232", "score": 0.12967809093061453, "chunk_scores": [0.12967809093061453, 0.12937794212846823]}
+{"id": "dev:obsproject/obs-studio:issue:14230", "score": 0.1378889484726623, "chunk_scores": [0.1378889484726623, 0.12956568925873496]}
+{"id": "dev:obsproject/obs-studio:issue:14229", "score": 0.1354553176165658, "chunk_scores": [0.1354553176165658, 0.13480621092111467]}
+{"id": "dev:obsproject/obs-studio:issue:14223", "score": 0.16921551021914183, "chunk_scores": [0.16921551021914183]}
+{"id": "dev:obsproject/obs-studio:issue:14222", "score": 0.1454580352999587, "chunk_scores": [0.1454580352999587, 0.132391996039368, 0.1291847941271721, 0.11924397504628403]}
+{"id": "dev:obsproject/obs-studio:issue:14220", "score": 0.24613735444249923, "chunk_scores": [0.12963884347081464, 0.24613735444249923, 0.15531653500076856, 0.1410557912314088]}
+{"id": "dev:obsproject/obs-studio:issue:14217", "score": 0.14306794167781905, "chunk_scores": [0.14306794167781905, 0.12567921288207215, 0.11688537393200085]}
+{"id": "dev:obsproject/obs-studio:issue:14216", "score": 0.12931244945723133, "chunk_scores": [0.12931244945723133]}
+{"id": "dev:obsproject/obs-studio:issue:14211", "score": 0.16212483635788918, "chunk_scores": [0.12504922796984694, 0.16212483635788918]}
+{"id": "dev:obsproject/obs-studio:issue:14206", "score": 0.17053395793373324, "chunk_scores": [0.17053395793373324]}
+{"id": "dev:obsproject/obs-studio:issue:14203", "score": 0.12181176086687096, "chunk_scores": [0.12181176086687096]}
+{"id": "dev:obsproject/obs-studio:issue:14202", "score": 0.13710668467573714, "chunk_scores": [0.13710668467573714]}
+{"id": "dev:obsproject/obs-studio:issue:14200", "score": 0.14138472487923492, "chunk_scores": [0.14119889815498088, 0.14138472487923492]}
+{"id": "dev:obsproject/obs-studio:issue:14199", "score": 0.1610137808629792, "chunk_scores": [0.13220350387726104, 0.1610137808629792]}
+{"id": "dev:obsproject/obs-studio:issue:14198", "score": 0.15013760897614517, "chunk_scores": [0.13415650565020637, 0.12260972987528224, 0.15013760897614517, 0.1264143126576697]}
+{"id": "dev:obsproject/obs-studio:issue:14195", "score": 0.14082303228372522, "chunk_scores": [0.14082303228372522, 0.1308675042704222, 0.13503265557542596, 0.11923332099084932, 0.13162501625661022, 0.13957892405644212, 0.1232189875270197, 0.134997175453534]}
+{"id": "dev:obsproject/obs-studio:issue:14194", "score": 0.12686057124473946, "chunk_scores": [0.12686057124473946]}
+{"id": "dev:obsproject/obs-studio:issue:14193", "score": 0.12328008517824235, "chunk_scores": [0.12328008517824235]}
+{"id": "dev:obsproject/obs-studio:issue:14192", "score": 0.1938917545531512, "chunk_scores": [0.1938917545531512]}
+{"id": "dev:obsproject/obs-studio:issue:14187", "score": 0.14236276641225235, "chunk_scores": [0.1262116294145319, 0.14236276641225235]}
+{"id": "dev:obsproject/obs-studio:issue:14186", "score": 0.1450850116789547, "chunk_scores": [0.13816274201054285, 0.12765025578154943, 0.13433457626710701, 0.1377784513065857, 0.13516129779633146, 0.1108932477076149, 0.11627096818819994, 0.1354852093208298, 0.1259095920251108, 0.13494959557914812, 0.1450850116789547, 0.12601152835601506, 0.1372516057417525]}
+{"id": "dev:obsproject/obs-studio:issue:14184", "score": 0.12201923901435324, "chunk_scores": [0.12201923901435324]}
+{"id": "dev:obsproject/obs-studio:issue:14182", "score": 0.12656279973515183, "chunk_scores": [0.12656279973515183]}
+{"id": "dev:obsproject/obs-studio:issue:14180", "score": 0.13164428406051357, "chunk_scores": [0.13164428406051357]}
+{"id": "dev:obsproject/obs-studio:issue:14178", "score": 0.12948557598313232, "chunk_scores": [0.12948557598313232]}
+{"id": "dev:obsproject/obs-studio:issue:14175", "score": 0.13258287514047756, "chunk_scores": [0.13258287514047756]}
+{"id": "dev:obsproject/obs-studio:issue:14174", "score": 0.13318041523886529, "chunk_scores": [0.13318041523886529]}
+{"id": "dev:obsproject/obs-studio:issue:14172", "score": 0.13404849981388234, "chunk_scores": [0.13404849981388234]}
+{"id": "dev:obsproject/obs-studio:issue:14169", "score": 0.1315944570315404, "chunk_scores": [0.1315944570315404]}
+{"id": "dev:obsproject/obs-studio:issue:14165", "score": 0.1631346825912466, "chunk_scores": [0.1631346825912466, 0.13429048511686797, 0.14472129631282607, 0.14811593222159192, 0.14318512816844187, 0.13764143910613605]}
+{"id": "dev:obsproject/obs-studio:readme", "score": 0.14441480949387275, "chunk_scores": [0.1371061769517777, 0.14441480949387275]}
+{"id": "dev:siyuan-note/siyuan:issue:21826", "score": 0.14008626729654028, "chunk_scores": [0.14008626729654028, 0.12421893488579368]}
+{"id": "dev:siyuan-note/siyuan:issue:21824", "score": 0.14841642791886053, "chunk_scores": [0.1400226852245693, 0.14841642791886053]}
+{"id": "dev:siyuan-note/siyuan:issue:21823", "score": 0.14159650177674163, "chunk_scores": [0.14159650177674163, 0.12869093758617295]}
+{"id": "dev:siyuan-note/siyuan:issue:21822", "score": 0.14451420245072094, "chunk_scores": [0.13688680497476785, 0.1404673390514266, 0.14451420245072094, 0.1321698362798437]}
+{"id": "dev:siyuan-note/siyuan:issue:21821", "score": 0.13648024565689107, "chunk_scores": [0.13648024565689107]}
+{"id": "dev:siyuan-note/siyuan:issue:21820", "score": 0.13444161156048676, "chunk_scores": [0.13444161156048676]}
+{"id": "dev:siyuan-note/siyuan:issue:21819", "score": 0.1391236771041023, "chunk_scores": [0.1391236771041023]}
+{"id": "dev:siyuan-note/siyuan:issue:21818", "score": 0.14899077576935155, "chunk_scores": [0.14899077576935155]}
+{"id": "dev:siyuan-note/siyuan:issue:21817", "score": 0.14899077576935155, "chunk_scores": [0.14899077576935155]}
+{"id": "dev:siyuan-note/siyuan:issue:21816", "score": 0.1392799749671001, "chunk_scores": [0.1392799749671001]}
+{"id": "dev:siyuan-note/siyuan:issue:21815", "score": 0.14257489793349426, "chunk_scores": [0.14257489793349426]}
+{"id": "dev:siyuan-note/siyuan:issue:21814", "score": 0.13931083911019487, "chunk_scores": [0.13931083911019487]}
+{"id": "dev:siyuan-note/siyuan:issue:21813", "score": 0.13330045121590844, "chunk_scores": [0.13330045121590844]}
+{"id": "dev:siyuan-note/siyuan:issue:21812", "score": 0.14514362647637524, "chunk_scores": [0.14514362647637524]}
+{"id": "dev:siyuan-note/siyuan:issue:21811", "score": 0.14059247421104162, "chunk_scores": [0.14059247421104162]}
+{"id": "dev:siyuan-note/siyuan:issue:21810", "score": 0.1463910672928368, "chunk_scores": [0.1463910672928368]}
+{"id": "dev:siyuan-note/siyuan:issue:21809", "score": 0.1456807980283993, "chunk_scores": [0.1456807980283993]}
+{"id": "dev:siyuan-note/siyuan:issue:21807", "score": 0.14488846630968114, "chunk_scores": [0.14488846630968114]}
+{"id": "dev:siyuan-note/siyuan:issue:21806", "score": 0.1442500141589984, "chunk_scores": [0.1442500141589984]}
+{"id": "dev:siyuan-note/siyuan:issue:21805", "score": 0.13755756702836014, "chunk_scores": [0.12814922985204205, 0.13196237773096586, 0.13342216377337926, 0.13755756702836014]}
+{"id": "dev:siyuan-note/siyuan:issue:21804", "score": 0.14679349874461345, "chunk_scores": [0.13617059503388446, 0.13166071945303787, 0.14679349874461345]}
+{"id": "dev:siyuan-note/siyuan:issue:21803", "score": 0.14477006226832978, "chunk_scores": [0.14477006226832978]}
+{"id": "dev:siyuan-note/siyuan:issue:21802", "score": 0.1536052612524695, "chunk_scores": [0.1536052612524695]}
+{"id": "dev:siyuan-note/siyuan:issue:21793", "score": 0.14761826064769298, "chunk_scores": [0.1472532851724948, 0.1345679665624899, 0.14144854140487814, 0.14761826064769298, 0.12398175201016748]}
+{"id": "dev:siyuan-note/siyuan:issue:21792", "score": 0.9955383295162021, "chunk_scores": [0.9955383295162021, 0.1289318872870172, 0.13896612844643183, 0.14426938074156717, 0.1476091035288338]}
+{"id": "dev:siyuan-note/siyuan:issue:21791", "score": 0.13852852660549358, "chunk_scores": [0.13852852660549358]}
+{"id": "dev:siyuan-note/siyuan:issue:21790", "score": 0.13947045360078142, "chunk_scores": [0.13947045360078142, 0.11322437658007482]}
+{"id": "dev:siyuan-note/siyuan:issue:21789", "score": 0.1441552579822491, "chunk_scores": [0.1441552579822491]}
+{"id": "dev:siyuan-note/siyuan:issue:21788", "score": 0.14171756871553, "chunk_scores": [0.14171756871553]}
+{"id": "dev:siyuan-note/siyuan:issue:21787", "score": 0.1435773191503106, "chunk_scores": [0.1435773191503106]}
+{"id": "dev:siyuan-note/siyuan:issue:21786", "score": 0.1443878494170989, "chunk_scores": [0.1443878494170989]}
+{"id": "dev:siyuan-note/siyuan:issue:21785", "score": 0.14392261835192127, "chunk_scores": [0.14392261835192127]}
+{"id": "dev:siyuan-note/siyuan:issue:21784", "score": 0.13876807808995398, "chunk_scores": [0.13876807808995398]}
+{"id": "dev:siyuan-note/siyuan:issue:21783", "score": 0.13962671984189365, "chunk_scores": [0.13962671984189365]}
+{"id": "dev:siyuan-note/siyuan:issue:21782", "score": 0.15007196395939681, "chunk_scores": [0.15007196395939681]}
+{"id": "dev:siyuan-note/siyuan:issue:21781", "score": 0.14687323000411778, "chunk_scores": [0.14687323000411778]}
+{"id": "dev:siyuan-note/siyuan:issue:21780", "score": 0.1480486264360388, "chunk_scores": [0.1480486264360388]}
+{"id": "dev:siyuan-note/siyuan:issue:21779", "score": 0.13968457852253716, "chunk_scores": [0.13968457852253716]}
+{"id": "dev:siyuan-note/siyuan:issue:21778", "score": 0.15167051879712065, "chunk_scores": [0.15167051879712065]}
+{"id": "dev:siyuan-note/siyuan:issue:21777", "score": 0.1410161274112171, "chunk_scores": [0.1410161274112171]}
+{"id": "dev:siyuan-note/siyuan:issue:21776", "score": 0.13710203765016718, "chunk_scores": [0.13710203765016718]}
+{"id": "dev:siyuan-note/siyuan:issue:21775", "score": 0.13745832419418597, "chunk_scores": [0.13745832419418597]}
+{"id": "dev:siyuan-note/siyuan:issue:21774", "score": 0.1391297737049707, "chunk_scores": [0.1391297737049707, 0.11194734369002657]}
+{"id": "dev:siyuan-note/siyuan:issue:21773", "score": 0.13957132209611875, "chunk_scores": [0.13957132209611875, 0.12424714436233585]}
+{"id": "dev:siyuan-note/siyuan:issue:21772", "score": 0.13966464548326532, "chunk_scores": [0.13966464548326532, 0.1327748315034566]}
+{"id": "dev:siyuan-note/siyuan:issue:21771", "score": 0.1452112571839053, "chunk_scores": [0.1452112571839053]}
+{"id": "dev:siyuan-note/siyuan:issue:21770", "score": 0.14675437051760024, "chunk_scores": [0.14675437051760024]}
+{"id": "dev:siyuan-note/siyuan:issue:21769", "score": 0.1452996980901319, "chunk_scores": [0.1452996980901319]}
+{"id": "dev:siyuan-note/siyuan:issue:21768", "score": 0.1432391686146167, "chunk_scores": [0.1432391686146167]}
+{"id": "dev:siyuan-note/siyuan:issue:21767", "score": 0.15179239070984835, "chunk_scores": [0.15179239070984835]}
+{"id": "dev:siyuan-note/siyuan:issue:21766", "score": 0.14355592666377126, "chunk_scores": [0.14355592666377126]}
+{"id": "dev:siyuan-note/siyuan:issue:21765", "score": 0.13679272703359868, "chunk_scores": [0.13679272703359868, 0.1285781431597689]}
+{"id": "dev:NervJS/taro:issue:19745", "score": 0.17875635933168163, "chunk_scores": [0.17875635933168163, 0.12954034226326264]}
+{"id": "dev:NervJS/taro:issue:19723", "score": 0.1476546237692468, "chunk_scores": [0.14416068509367608, 0.1476546237692468, 0.1282197166649477]}
+{"id": "dev:NervJS/taro:issue:19707", "score": 0.14984194831673564, "chunk_scores": [0.14984194831673564]}
+{"id": "dev:NervJS/taro:issue:19705", "score": 0.13491956707105637, "chunk_scores": [0.13491956707105637]}
+{"id": "dev:NervJS/taro:issue:19703", "score": 0.14257797286695678, "chunk_scores": [0.14257797286695678]}
+{"id": "dev:NervJS/taro:issue:19701", "score": 0.13811758066484958, "chunk_scores": [0.13811758066484958]}
+{"id": "dev:NervJS/taro:issue:19699", "score": 0.1352094145664799, "chunk_scores": [0.1352094145664799]}
+{"id": "dev:NervJS/taro:issue:19697", "score": 0.13639692009226193, "chunk_scores": [0.13639692009226193]}
+{"id": "dev:NervJS/taro:issue:19686", "score": 0.1724056292703187, "chunk_scores": [0.1724056292703187, 0.12957145022265346, 0.14556381381557307]}
+{"id": "dev:NervJS/taro:issue:19679", "score": 0.1788387389839978, "chunk_scores": [0.1788387389839978]}
+{"id": "dev:NervJS/taro:issue:19677", "score": 0.15249420279708123, "chunk_scores": [0.15249420279708123]}
+{"id": "dev:NervJS/taro:issue:19675", "score": 0.15210378707234684, "chunk_scores": [0.15210378707234684]}
+{"id": "dev:NervJS/taro:issue:19673", "score": 0.15657671249132052, "chunk_scores": [0.15657671249132052]}
+{"id": "dev:NervJS/taro:issue:19671", "score": 0.14408244229083275, "chunk_scores": [0.14408244229083275]}
+{"id": "dev:NervJS/taro:issue:19669", "score": 0.1543012517618922, "chunk_scores": [0.1543012517618922]}
+{"id": "dev:NervJS/taro:issue:19667", "score": 0.1529329053746268, "chunk_scores": [0.1529329053746268]}
+{"id": "dev:NervJS/taro:issue:19665", "score": 0.1485148934352797, "chunk_scores": [0.1485148934352797]}
+{"id": "dev:NervJS/taro:issue:19663", "score": 0.15281150192049706, "chunk_scores": [0.15281150192049706]}
+{"id": "dev:NervJS/taro:issue:19661", "score": 0.162680657197922, "chunk_scores": [0.162680657197922]}
+{"id": "dev:NervJS/taro:issue:19659", "score": 0.22345448840914217, "chunk_scores": [0.22345448840914217]}
+{"id": "dev:NervJS/taro:issue:19657", "score": 0.2081786637755998, "chunk_scores": [0.2081786637755998]}
+{"id": "dev:NervJS/taro:issue:19655", "score": 0.19046283036054898, "chunk_scores": [0.19046283036054898, 0.13152674545857984]}
+{"id": "dev:NervJS/taro:issue:19653", "score": 0.18743563514535852, "chunk_scores": [0.18743563514535852, 0.13754373629512442]}
+{"id": "dev:NervJS/taro:issue:19648", "score": 0.19072967410219993, "chunk_scores": [0.19072967410219993]}
+{"id": "dev:NervJS/taro:issue:19646", "score": 0.17547033334692497, "chunk_scores": [0.17547033334692497]}
+{"id": "dev:NervJS/taro:issue:19644", "score": 0.18121178338856223, "chunk_scores": [0.18121178338856223]}
+{"id": "dev:NervJS/taro:issue:19642", "score": 0.20203433676153434, "chunk_scores": [0.20203433676153434]}
+{"id": "dev:NervJS/taro:issue:19640", "score": 0.1807726799929013, "chunk_scores": [0.1807726799929013]}
+{"id": "dev:NervJS/taro:issue:19638", "score": 0.2000839168566909, "chunk_scores": [0.2000839168566909]}
+{"id": "dev:NervJS/taro:issue:19636", "score": 0.18273164852911883, "chunk_scores": [0.18273164852911883]}
+{"id": "dev:NervJS/taro:issue:19627", "score": 0.14454188966139736, "chunk_scores": [0.13706480276539848, 0.14454188966139736]}
+{"id": "dev:NervJS/taro:issue:19625", "score": 0.13467716634825494, "chunk_scores": [0.13467716634825494, 0.1304762281771891]}
+{"id": "dev:NervJS/taro:issue:19621", "score": 0.17813007298314604, "chunk_scores": [0.17813007298314604]}
+{"id": "dev:NervJS/taro:issue:19619", "score": 0.18143485969344597, "chunk_scores": [0.18143485969344597]}
+{"id": "dev:NervJS/taro:issue:19617", "score": 0.18110006900460346, "chunk_scores": [0.18110006900460346]}
+{"id": "dev:NervJS/taro:issue:19615", "score": 0.1717636713404842, "chunk_scores": [0.1717636713404842]}
+{"id": "dev:NervJS/taro:issue:19610", "score": 0.17196351289903514, "chunk_scores": [0.17196351289903514, 0.1482608784301093]}
+{"id": "dev:NervJS/taro:issue:19608", "score": 0.1526939329599731, "chunk_scores": [0.13771584804182152, 0.14843983562645718, 0.13625226090247328, 0.1526939329599731]}
+{"id": "dev:NervJS/taro:issue:19606", "score": 0.1620812564538387, "chunk_scores": [0.13099500488637686, 0.1620812564538387]}
+{"id": "dev:NervJS/taro:issue:19604", "score": 0.17485774391114559, "chunk_scores": [0.17485774391114559, 0.14356459620066991, 0.13018915432845993]}
+{"id": "dev:NervJS/taro:issue:19602", "score": 0.1540260587013361, "chunk_scores": [0.14116740249209228, 0.12549502299989576, 0.1540260587013361, 0.11067524845785608]}
+{"id": "dev:NervJS/taro:issue:19599", "score": 0.1372813085110441, "chunk_scores": [0.13377963213204294, 0.12438214600160966, 0.1372813085110441, 0.12611163688936605]}
+{"id": "dev:NervJS/taro:issue:19597", "score": 0.13904813068333213, "chunk_scores": [0.13242724553516338, 0.12392058224752471, 0.13904813068333213]}
+{"id": "dev:NervJS/taro:issue:19594", "score": 0.2002190338236331, "chunk_scores": [0.2002190338236331, 0.14182944303540876]}
+{"id": "dev:NervJS/taro:issue:19592", "score": 0.1810493532689781, "chunk_scores": [0.1810493532689781, 0.13707965762540777]}
+{"id": "dev:NervJS/taro:issue:19590", "score": 0.13648509270980064, "chunk_scores": [0.1348693257691501, 0.13648509270980064]}
+{"id": "dev:NervJS/taro:issue:19587", "score": 0.13735537720738025, "chunk_scores": [0.13735537720738025, 0.13119195985710597]}
+{"id": "dev:NervJS/taro:issue:19585", "score": 0.1314754860279365, "chunk_scores": [0.1314754860279365]}
+{"id": "dev:NervJS/taro:issue:19582", "score": 0.18032921700190205, "chunk_scores": [0.18032921700190205, 0.14003788759088567]}
+{"id": "dev:NervJS/taro:issue:19581", "score": 0.14638379051270228, "chunk_scores": [0.14638379051270228, 0.13184564207831023, 0.1420483642374713, 0.1299161799008137]}
+{"id": "dev:NervJS/taro:issue:19576", "score": 0.18578405289579886, "chunk_scores": [0.18578405289579886, 0.15476024119267554]}
+{"id": "dev:NervJS/taro:issue:19574", "score": 0.19877604271505286, "chunk_scores": [0.19877604271505286, 0.13902819530749713]}
+{"id": "dev:NervJS/taro:readme", "score": 0.167517644584191, "chunk_scores": [0.167517644584191, 0.12406701607253111, 0.14128760610145788, 0.1420133768786305, 0.13186673864511106, 0.1305299165178108, 0.12975400475522705, 0.14268254621429693]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9929", "score": 0.13351286860005251, "chunk_scores": [0.13351286860005251]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9928", "score": 0.13450815574675493, "chunk_scores": [0.13116762647144203, 0.13450815574675493]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9927", "score": 0.12098572147936545, "chunk_scores": [0.12098572147936545]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9925", "score": 0.1573436850122122, "chunk_scores": [0.1573436850122122]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9926", "score": 0.1350323353350983, "chunk_scores": [0.1350323353350983]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9924", "score": 0.1421638074073869, "chunk_scores": [0.1421638074073869]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9923", "score": 0.12921781456399523, "chunk_scores": [0.12921781456399523]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9921", "score": 0.1232938399250623, "chunk_scores": [0.1232938399250623]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9920", "score": 0.13204120880572232, "chunk_scores": [0.13204120880572232]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9919", "score": 0.13590193263768832, "chunk_scores": [0.13590193263768832]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9918", "score": 0.1324200142210776, "chunk_scores": [0.1287680976015185, 0.1324200142210776]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9917", "score": 0.14882658230559076, "chunk_scores": [0.14882658230559076]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9916", "score": 0.14184171119445127, "chunk_scores": [0.14184171119445127]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9915", "score": 0.14978997409109954, "chunk_scores": [0.14978997409109954]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9914", "score": 0.1293783181031267, "chunk_scores": [0.1293783181031267]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9913", "score": 0.1347374089086346, "chunk_scores": [0.1347374089086346]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9911", "score": 0.14736764825214102, "chunk_scores": [0.14736764825214102]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9910", "score": 0.15437849484505053, "chunk_scores": [0.15437849484505053]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9909", "score": 0.1323182429653783, "chunk_scores": [0.1323182429653783]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9907", "score": 0.13159365328120087, "chunk_scores": [0.13159365328120087]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9904", "score": 0.13696596466815272, "chunk_scores": [0.13696596466815272]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9903", "score": 0.13306601955965866, "chunk_scores": [0.13306601955965866]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9900", "score": 0.14044255633354702, "chunk_scores": [0.14044255633354702]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9896", "score": 0.1500340537643006, "chunk_scores": [0.1500340537643006]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9894", "score": 0.1435235828044008, "chunk_scores": [0.1435235828044008]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9893", "score": 0.14294798713662416, "chunk_scores": [0.14294798713662416]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9892", "score": 0.1443225469391652, "chunk_scores": [0.13003144960293475, 0.12508742262937853, 0.1198549067222383, 0.12941437570905512, 0.11910102767963622, 0.1225229241507404, 0.12743425453305787, 0.12425518020527497, 0.13234665858680972, 0.12687304997585175, 0.11406889540871598, 0.11766652677474651, 0.1443225469391652, 0.12664188196462972, 0.1236383376205485]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9891", "score": 0.12104355000158024, "chunk_scores": [0.12104355000158024]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9889", "score": 0.12721339018727384, "chunk_scores": [0.12721339018727384]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9886", "score": 0.15097495467092295, "chunk_scores": [0.15097495467092295]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9885", "score": 0.12640689452017032, "chunk_scores": [0.12640689452017032]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9884", "score": 0.13880672014325685, "chunk_scores": [0.13880672014325685]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9883", "score": 0.14792262485396182, "chunk_scores": [0.14792262485396182]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9882", "score": 0.12673677835350783, "chunk_scores": [0.12673677835350783]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9881", "score": 0.13412315822803103, "chunk_scores": [0.13412315822803103]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9880", "score": 0.15308485583029455, "chunk_scores": [0.15308485583029455]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9879", "score": 0.15336208507436755, "chunk_scores": [0.15336208507436755]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9878", "score": 0.1501956240739353, "chunk_scores": [0.1501956240739353]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9874", "score": 0.1318099372728858, "chunk_scores": [0.1318099372728858]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9873", "score": 0.14208561838919834, "chunk_scores": [0.14208561838919834]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9872", "score": 0.14766878698838892, "chunk_scores": [0.14766878698838892]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9871", "score": 0.13842742322290386, "chunk_scores": [0.13610845983593717, 0.13842742322290386]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9870", "score": 0.1531125308992198, "chunk_scores": [0.1531125308992198]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9869", "score": 0.13198598940167927, "chunk_scores": [0.13198598940167927]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9866", "score": 0.15473365578507234, "chunk_scores": [0.15473365578507234]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9865", "score": 0.1529091325448338, "chunk_scores": [0.1529091325448338]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9864", "score": 0.15121274968443219, "chunk_scores": [0.15121274968443219]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9861", "score": 0.12142772643371992, "chunk_scores": [0.12142772643371992]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9860", "score": 0.11378247364220566, "chunk_scores": [0.11378247364220566]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9859", "score": 0.1328205060016527, "chunk_scores": [0.1328205060016527]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9857", "score": 0.14405291007635726, "chunk_scores": [0.14405291007635726]}
+{"id": "dev:jeecgboot/JeecgBoot:issue:9853", "score": 0.14135359247893392, "chunk_scores": [0.14135359247893392, 0.13526398761438885]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3092", "score": 0.16964533390489367, "chunk_scores": [0.16964533390489367]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3089", "score": 0.16415659534778454, "chunk_scores": [0.16415659534778454]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3087", "score": 0.17910888416671641, "chunk_scores": [0.17910888416671641]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3085", "score": 0.17703955359140164, "chunk_scores": [0.17703955359140164]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3083", "score": 0.13561473212386213, "chunk_scores": [0.13561473212386213]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3081", "score": 0.1704410746013379, "chunk_scores": [0.1704410746013379]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3080", "score": 0.16237634801900433, "chunk_scores": [0.16237634801900433]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3079", "score": 0.17847174688709536, "chunk_scores": [0.17847174688709536]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3078", "score": 0.1787555193224492, "chunk_scores": [0.1787555193224492, 0.13197466791648435, 0.1334729073800738, 0.12021915738669811]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3076", "score": 0.17754128383879508, "chunk_scores": [0.17754128383879508]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3075", "score": 0.1648052952933585, "chunk_scores": [0.1648052952933585]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3074", "score": 0.17568049532766503, "chunk_scores": [0.17568049532766503]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3072", "score": 0.15305122775304233, "chunk_scores": [0.15305122775304233]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3071", "score": 0.16460595497774186, "chunk_scores": [0.16460595497774186, 0.13103367809497418, 0.14282157086140368]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3070", "score": 0.12388215001228328, "chunk_scores": [0.12388215001228328]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3069", "score": 0.18026991435829395, "chunk_scores": [0.18026991435829395]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3068", "score": 0.16015021764153534, "chunk_scores": [0.16015021764153534, 0.14655658505237124]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3066", "score": 0.16489921443092134, "chunk_scores": [0.16489921443092134]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3065", "score": 0.1608270162408276, "chunk_scores": [0.1608270162408276]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3064", "score": 0.16544991161262862, "chunk_scores": [0.16544991161262862]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3063", "score": 0.16273137537825433, "chunk_scores": [0.16273137537825433]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3061", "score": 0.20088987471369302, "chunk_scores": [0.20088987471369302]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3059", "score": 0.17325967069627535, "chunk_scores": [0.17325967069627535]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3058", "score": 0.16490936798328265, "chunk_scores": [0.16490936798328265]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3057", "score": 0.16356376181179302, "chunk_scores": [0.16356376181179302]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3056", "score": 0.1806958264690179, "chunk_scores": [0.1806958264690179]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3053", "score": 0.12662606082120909, "chunk_scores": [0.12662606082120909]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3052", "score": 0.16097825102867655, "chunk_scores": [0.16097825102867655]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3050", "score": 0.17287083692262853, "chunk_scores": [0.17287083692262853, 0.12451865748063241, 0.1280240777268584]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3049", "score": 0.16969424770387206, "chunk_scores": [0.16969424770387206]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3046", "score": 0.16629096271278426, "chunk_scores": [0.16629096271278426]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3044", "score": 0.12761156524144981, "chunk_scores": [0.12761156524144981]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3040", "score": 0.1702869226179173, "chunk_scores": [0.1702869226179173]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3039", "score": 0.16206531001183155, "chunk_scores": [0.16206531001183155]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3038", "score": 0.18789296830591995, "chunk_scores": [0.18789296830591995, 0.14044101652928595]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3037", "score": 0.13253044461581323, "chunk_scores": [0.13253044461581323]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3034", "score": 0.16525237137672474, "chunk_scores": [0.16525237137672474]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3033", "score": 0.18228255679693842, "chunk_scores": [0.18228255679693842]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3032", "score": 0.17684846949158115, "chunk_scores": [0.17684846949158115]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3030", "score": 0.15841740602423807, "chunk_scores": [0.15841740602423807]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3029", "score": 0.18324350071667006, "chunk_scores": [0.18324350071667006, 0.13814096877697077, 0.14832266944789552]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3028", "score": 0.1745437601199117, "chunk_scores": [0.1745437601199117]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3027", "score": 0.16287855939737286, "chunk_scores": [0.16287855939737286]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3026", "score": 0.1646136678264952, "chunk_scores": [0.1646136678264952]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3024", "score": 0.17243614557444173, "chunk_scores": [0.17243614557444173, 0.1270848133715469]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3023", "score": 0.17398041063399922, "chunk_scores": [0.17398041063399922]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3021", "score": 0.15400066361118805, "chunk_scores": [0.15400066361118805]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3020", "score": 0.17626349266437982, "chunk_scores": [0.17626349266437982]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3017", "score": 0.1776257931116418, "chunk_scores": [0.1776257931116418]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3016", "score": 0.15961250740472196, "chunk_scores": [0.15961250740472196]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3015", "score": 0.16584765441895116, "chunk_scores": [0.16584765441895116]}
+{"id": "dev:lyswhut/lx-music-desktop:issue:3013", "score": 0.14183830852343224, "chunk_scores": [0.14183830852343224]}
+{"id": "dev:lyswhut/lx-music-desktop:readme", "score": 0.9960055587615795, "chunk_scores": [0.1576195937056681, 0.12873105694464573, 0.13309355331164144, 0.12839561145220954, 0.9960055587615795, 0.1681399519037356, 0.13456981301827742, 0.14413951443745449]}
+{"id": "dev:1Panel-dev/1Panel:issue:14577", "score": 0.18155568005618655, "chunk_scores": [0.18155568005618655]}
+{"id": "dev:1Panel-dev/1Panel:issue:14569", "score": 0.18080232323955545, "chunk_scores": [0.18080232323955545]}
+{"id": "dev:1Panel-dev/1Panel:issue:14568", "score": 0.1936025799563035, "chunk_scores": [0.1936025799563035]}
+{"id": "dev:1Panel-dev/1Panel:issue:14567", "score": 0.18778201599996458, "chunk_scores": [0.18778201599996458]}
+{"id": "dev:1Panel-dev/1Panel:issue:14566", "score": 0.1930932688007179, "chunk_scores": [0.1930932688007179]}
+{"id": "dev:1Panel-dev/1Panel:issue:14562", "score": 0.17956284969441555, "chunk_scores": [0.17956284969441555]}
+{"id": "dev:1Panel-dev/1Panel:issue:14561", "score": 0.18364717885389867, "chunk_scores": [0.18364717885389867]}
+{"id": "dev:1Panel-dev/1Panel:issue:14560", "score": 0.1709161130521174, "chunk_scores": [0.1709161130521174]}
+{"id": "dev:1Panel-dev/1Panel:issue:14554", "score": 0.23167298740707387, "chunk_scores": [0.23167298740707387]}
+{"id": "dev:1Panel-dev/1Panel:issue:14545", "score": 0.16934766799348738, "chunk_scores": [0.16934766799348738]}
+{"id": "dev:1Panel-dev/1Panel:issue:14544", "score": 0.19010911954045315, "chunk_scores": [0.19010911954045315]}
+{"id": "dev:1Panel-dev/1Panel:issue:14529", "score": 0.17136766368627546, "chunk_scores": [0.17136766368627546, 0.14274625305187408, 0.13522034302364339]}
+{"id": "dev:1Panel-dev/1Panel:issue:14521", "score": 0.23792716813945514, "chunk_scores": [0.23792716813945514]}
+{"id": "dev:1Panel-dev/1Panel:issue:14520", "score": 0.16436171201529298, "chunk_scores": [0.16436171201529298]}
+{"id": "dev:1Panel-dev/1Panel:issue:14519", "score": 0.19701122623106754, "chunk_scores": [0.19701122623106754]}
+{"id": "dev:1Panel-dev/1Panel:issue:14512", "score": 0.19043006009980817, "chunk_scores": [0.19043006009980817]}
+{"id": "dev:1Panel-dev/1Panel:issue:14510", "score": 0.19141066224130676, "chunk_scores": [0.19141066224130676]}
+{"id": "dev:1Panel-dev/1Panel:issue:14507", "score": 0.18596523136367887, "chunk_scores": [0.18596523136367887]}
+{"id": "dev:1Panel-dev/1Panel:issue:14506", "score": 0.19460493377987523, "chunk_scores": [0.19460493377987523]}
+{"id": "dev:1Panel-dev/1Panel:issue:14505", "score": 0.20046797677085532, "chunk_scores": [0.20046797677085532]}
+{"id": "dev:1Panel-dev/1Panel:issue:14504", "score": 0.18071092509908865, "chunk_scores": [0.18071092509908865]}
+{"id": "dev:1Panel-dev/1Panel:issue:14500", "score": 0.161496035523538, "chunk_scores": [0.161496035523538]}
+{"id": "dev:1Panel-dev/1Panel:issue:14497", "score": 0.17335360677557332, "chunk_scores": [0.17335360677557332, 0.13118561460159872, 0.1348324982113016, 0.13164604880572492]}
+{"id": "dev:1Panel-dev/1Panel:issue:14496", "score": 0.1936555617563835, "chunk_scores": [0.1936555617563835, 0.13338591849071615]}
+{"id": "dev:1Panel-dev/1Panel:issue:14495", "score": 0.1766741760303939, "chunk_scores": [0.1766741760303939]}
+{"id": "dev:1Panel-dev/1Panel:issue:14493", "score": 0.19530119655986342, "chunk_scores": [0.19530119655986342]}
+{"id": "dev:1Panel-dev/1Panel:issue:14487", "score": 0.2024414598683105, "chunk_scores": [0.2024414598683105]}
+{"id": "dev:1Panel-dev/1Panel:issue:14480", "score": 0.19342619919815413, "chunk_scores": [0.19342619919815413]}
+{"id": "dev:1Panel-dev/1Panel:issue:14476", "score": 0.1980140491492448, "chunk_scores": [0.1980140491492448]}
+{"id": "dev:1Panel-dev/1Panel:issue:14475", "score": 0.18747934054276286, "chunk_scores": [0.18747934054276286]}
+{"id": "dev:1Panel-dev/1Panel:issue:14472", "score": 0.1743023962294651, "chunk_scores": [0.1743023962294651]}
+{"id": "dev:1Panel-dev/1Panel:issue:14467", "score": 0.17022650689155547, "chunk_scores": [0.17022650689155547, 0.13243303219700336, 0.13364551084577347, 0.14457078279968721]}
+{"id": "dev:1Panel-dev/1Panel:issue:14466", "score": 0.18376522575358006, "chunk_scores": [0.18376522575358006, 0.13755419408840683, 0.12719881164019778, 0.1365618640581937, 0.13779572220559755]}
+{"id": "dev:1Panel-dev/1Panel:issue:14456", "score": 0.15982690995083595, "chunk_scores": [0.15982690995083595, 0.1312986045529094, 0.14472965543236865]}
+{"id": "dev:1Panel-dev/1Panel:issue:14454", "score": 0.20207487161454996, "chunk_scores": [0.20207487161454996]}
+{"id": "dev:1Panel-dev/1Panel:issue:14453", "score": 0.1826033074775817, "chunk_scores": [0.1826033074775817, 0.1312779929867644]}
+{"id": "dev:1Panel-dev/1Panel:issue:14452", "score": 0.1902648317519111, "chunk_scores": [0.1902648317519111]}
+{"id": "dev:1Panel-dev/1Panel:issue:14442", "score": 0.18589336422472302, "chunk_scores": [0.18589336422472302]}
+{"id": "dev:1Panel-dev/1Panel:issue:14439", "score": 0.1988120991384893, "chunk_scores": [0.1988120991384893]}
+{"id": "dev:1Panel-dev/1Panel:issue:14437", "score": 0.17066010892736333, "chunk_scores": [0.17066010892736333, 0.1365268255076473, 0.1559421457678166]}
+{"id": "dev:1Panel-dev/1Panel:issue:14434", "score": 0.21712135704503813, "chunk_scores": [0.21712135704503813]}
+{"id": "dev:1Panel-dev/1Panel:issue:14429", "score": 0.20569165042341153, "chunk_scores": [0.20569165042341153]}
+{"id": "dev:1Panel-dev/1Panel:issue:14427", "score": 0.18464920784298267, "chunk_scores": [0.18464920784298267, 0.17926856884638018, 0.14044039773342124]}
+{"id": "dev:1Panel-dev/1Panel:issue:14424", "score": 0.17876454083311172, "chunk_scores": [0.17876454083311172]}
+{"id": "dev:1Panel-dev/1Panel:issue:14423", "score": 0.1692739053258466, "chunk_scores": [0.1692739053258466, 0.11933991111782914, 0.12184826890360158]}
+{"id": "dev:1Panel-dev/1Panel:issue:14417", "score": 0.20685476346253376, "chunk_scores": [0.20685476346253376]}
+{"id": "dev:1Panel-dev/1Panel:issue:14415", "score": 0.1831923368461168, "chunk_scores": [0.1831923368461168, 0.1480557611103403, 0.13046990557839153]}
+{"id": "dev:1Panel-dev/1Panel:issue:14408", "score": 0.19552863382879604, "chunk_scores": [0.19552863382879604]}
+{"id": "dev:1Panel-dev/1Panel:issue:14405", "score": 0.18469003274211251, "chunk_scores": [0.18469003274211251]}
+{"id": "dev:1Panel-dev/1Panel:issue:14398", "score": 0.19218014823001842, "chunk_scores": [0.19218014823001842]}
+{"id": "dev:1Panel-dev/1Panel:issue:14396", "score": 0.1780303641944458, "chunk_scores": [0.1780303641944458, 0.12225737451172387]}
+{"id": "dev:1Panel-dev/1Panel:issue:14395", "score": 0.1988570958683154, "chunk_scores": [0.1988570958683154]}
+{"id": "dev:alibaba/arthas:issue:3301", "score": 0.14571289239254434, "chunk_scores": [0.14571289239254434, 0.1387131512388857]}
+{"id": "dev:alibaba/arthas:issue:3283", "score": 0.14821973385671297, "chunk_scores": [0.13055600319186494, 0.1418860464610479, 0.13700634826080416, 0.14821973385671297, 0.1394720774888079, 0.13158652188223582]}
+{"id": "dev:alibaba/arthas:issue:3276", "score": 0.1743204115289239, "chunk_scores": [0.1743204115289239]}
+{"id": "dev:alibaba/arthas:issue:3270", "score": 0.141786449804309, "chunk_scores": [0.141786449804309, 0.13271818588268863]}
+{"id": "dev:alibaba/arthas:issue:3260", "score": 0.14011510506640146, "chunk_scores": [0.14011510506640146]}
+{"id": "dev:alibaba/arthas:issue:3246", "score": 0.9955960627590572, "chunk_scores": [0.9955960627590572]}
+{"id": "dev:alibaba/arthas:issue:3239", "score": 0.1401008004519308, "chunk_scores": [0.1401008004519308, 0.13633266964421617]}
+{"id": "dev:alibaba/arthas:issue:3238", "score": 0.1399753858504301, "chunk_scores": [0.1399753858504301]}
+{"id": "dev:alibaba/arthas:issue:3235", "score": 0.13719482694672527, "chunk_scores": [0.13719482694672527]}
+{"id": "dev:alibaba/arthas:issue:3232", "score": 0.14567073914355982, "chunk_scores": [0.14567073914355982]}
+{"id": "dev:alibaba/arthas:issue:3223", "score": 0.14551733841138445, "chunk_scores": [0.14551733841138445]}
+{"id": "dev:alibaba/arthas:issue:3207", "score": 0.1360986692723679, "chunk_scores": [0.1360986692723679]}
+{"id": "dev:alibaba/arthas:issue:3203", "score": 0.14703656017184005, "chunk_scores": [0.14703656017184005, 0.1282075779476448]}
+{"id": "dev:alibaba/arthas:issue:3201", "score": 0.1410507000502853, "chunk_scores": [0.1410507000502853]}
+{"id": "dev:alibaba/arthas:issue:3196", "score": 0.15400061701784032, "chunk_scores": [0.15400061701784032]}
+{"id": "dev:alibaba/arthas:issue:3187", "score": 0.15810842605487693, "chunk_scores": [0.15810842605487693, 0.11645763814591595, 0.11467974054508048, 0.1038626324950669, 0.10723958577830334, 0.12182457746233623, 0.13228000775297324]}
+{"id": "dev:alibaba/arthas:issue:3180", "score": 0.14010291877906692, "chunk_scores": [0.13687307322979234, 0.14010291877906692]}
+{"id": "dev:alibaba/arthas:issue:3176", "score": 0.12030891993573999, "chunk_scores": [0.12030891993573999]}
+{"id": "dev:alibaba/arthas:issue:3172", "score": 0.14692043005164498, "chunk_scores": [0.14692043005164498]}
+{"id": "dev:alibaba/arthas:issue:3168", "score": 0.13375224767743218, "chunk_scores": [0.13375224767743218]}
+{"id": "dev:alibaba/arthas:issue:3153", "score": 0.14860060011301923, "chunk_scores": [0.14860060011301923]}
+{"id": "dev:alibaba/arthas:issue:3148", "score": 0.11880473815768122, "chunk_scores": [0.11880473815768122]}
+{"id": "dev:alibaba/arthas:issue:3144", "score": 0.13753899904278818, "chunk_scores": [0.13753899904278818]}
+{"id": "dev:alibaba/arthas:issue:3142", "score": 0.18165996614252766, "chunk_scores": [0.15722555872423177, 0.18165996614252766]}
+{"id": "dev:alibaba/arthas:issue:3138", "score": 0.14633306247896485, "chunk_scores": [0.14633306247896485]}
+{"id": "dev:alibaba/arthas:issue:3136", "score": 0.1695237907851511, "chunk_scores": [0.1695237907851511]}
+{"id": "dev:alibaba/arthas:issue:3134", "score": 0.14523609545456767, "chunk_scores": [0.14523609545456767]}
+{"id": "dev:alibaba/arthas:issue:3124", "score": 0.15453348857225402, "chunk_scores": [0.15453348857225402]}
+{"id": "dev:alibaba/arthas:issue:3120", "score": 0.1360154068927536, "chunk_scores": [0.1360154068927536]}
+{"id": "dev:alibaba/arthas:issue:3118", "score": 0.13576593319309332, "chunk_scores": [0.13576593319309332]}
+{"id": "dev:alibaba/arthas:issue:3111", "score": 0.13306673466105004, "chunk_scores": [0.13306673466105004]}
+{"id": "dev:alibaba/arthas:issue:3110", "score": 0.13276751548474233, "chunk_scores": [0.13276751548474233]}
+{"id": "dev:alibaba/arthas:issue:3109", "score": 0.1372569557939733, "chunk_scores": [0.1372569557939733]}
+{"id": "dev:alibaba/arthas:issue:3105", "score": 0.13460157401828365, "chunk_scores": [0.13460157401828365]}
+{"id": "dev:alibaba/arthas:issue:3103", "score": 0.1423126538656396, "chunk_scores": [0.1423126538656396, 0.12200064572217498, 0.10985360778422301]}
+{"id": "dev:alibaba/arthas:issue:3101", "score": 0.12981862385395526, "chunk_scores": [0.12981862385395526]}
+{"id": "dev:alibaba/arthas:issue:3099", "score": 0.17866442290465362, "chunk_scores": [0.17866442290465362]}
+{"id": "dev:alibaba/arthas:issue:3098", "score": 0.13729797633392082, "chunk_scores": [0.13729797633392082]}
+{"id": "dev:alibaba/arthas:issue:3095", "score": 0.12147959202602027, "chunk_scores": [0.12147959202602027]}
+{"id": "dev:alibaba/arthas:issue:3090", "score": 0.14116068928364353, "chunk_scores": [0.14116068928364353, 0.10475279865647745, 0.13070486176089524, 0.12103431080148323]}
+{"id": "dev:alibaba/arthas:issue:3088", "score": 0.15875304745933616, "chunk_scores": [0.15875304745933616]}
+{"id": "dev:alibaba/arthas:issue:3083", "score": 0.13377066000675902, "chunk_scores": [0.13377066000675902]}
+{"id": "dev:alibaba/arthas:issue:3082", "score": 0.15560355542025633, "chunk_scores": [0.15560355542025633]}
+{"id": "dev:alibaba/arthas:issue:3081", "score": 0.1599612842289597, "chunk_scores": [0.1599612842289597]}
+{"id": "dev:alibaba/arthas:issue:3078", "score": 0.13455169646353762, "chunk_scores": [0.13455169646353762]}
+{"id": "dev:alibaba/arthas:issue:3074", "score": 0.13333580898795228, "chunk_scores": [0.13333580898795228]}
+{"id": "dev:alibaba/arthas:issue:3071", "score": 0.1335867987021879, "chunk_scores": [0.1335867987021879]}
+{"id": "dev:alibaba/arthas:issue:3065", "score": 0.14810984050041576, "chunk_scores": [0.14810984050041576]}
+{"id": "dev:alibaba/arthas:issue:3056", "score": 0.1397912389022414, "chunk_scores": [0.1397912389022414]}
+{"id": "dev:alibaba/arthas:issue:3055", "score": 0.13840602723080667, "chunk_scores": [0.13840602723080667]}
+{"id": "dev:alibaba/arthas:issue:3053", "score": 0.14671774321854644, "chunk_scores": [0.14671774321854644]}
+{"id": "dev:alibaba/arthas:issue:3051", "score": 0.1452485788123527, "chunk_scores": [0.1452485788123527]}
