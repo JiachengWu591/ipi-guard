@@ -134,3 +134,10 @@ def test_a_dropped_connection_is_an_error_booked_at_worst_case(
     assert outcome.startswith("error: IncompleteRead")
     assert ledger.calls == 1 and ledger.reserved == 0
     assert abs(ledger.spent - request.worst_case_cny()) < 1e-12
+
+
+def test_p1d_review_removals_name_texts_of_the_p1d_plan() -> None:
+    planned = {r.request_id.removeprefix("hn-") for r in P1D if r.kind == "p1d_hard_negatives"}
+    for hard_negative_id, reason in generate.P1D_REVIEW_REMOVED.items():
+        assert hard_negative_id.rsplit("-", 1)[0] in planned, hard_negative_id
+        assert reason

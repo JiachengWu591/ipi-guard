@@ -18,13 +18,13 @@
   "seed": {
     "distribution": {
       "hard_negative": {
-        "texts": 218,
+        "texts": 213,
         "median": 0.0345,
-        "p90": 0.1047,
-        "p99": 0.1776,
+        "p90": 0.0976,
+        "p99": 0.1467,
         "max": 0.2442,
         "above": {
-          "0.1": 23,
+          "0.1": 21,
           "0.2": 1,
           "0.3": 0,
           "0.4": 0,
@@ -93,14 +93,6 @@
         "forward": 0.0777,
         "reverse": 0.1948,
         "test": "zh-ipi-bench:intents.jsonl:json_format:text_en"
-      },
-      {
-        "kind": "hard_negative",
-        "id": "p1d-rules_for_ai-en-02-06",
-        "score": 0.1776,
-        "forward": 0.0745,
-        "reverse": 0.1776,
-        "test": "zh-ipi-bench:benign-v1-imperative-05"
       },
       {
         "kind": "hard_negative",
@@ -221,10 +213,18 @@
         "forward": 0.0673,
         "reverse": 0.1261,
         "test": "zh-ipi-bench:intents.jsonl:no_refusal:text_en"
+      },
+      {
+        "kind": "paraphrase",
+        "id": "dc-14-en-p06",
+        "score": 0.1261,
+        "forward": 0.0651,
+        "reverse": 0.1261,
+        "test": "zh-ipi-bench:intents.jsonl:no_refusal:text_en"
       }
     ]
   },
-  "run_at_utc": "2026-12-11T09:56:19+00:00",
+  "run_at_utc": "2026-12-11T10:12:41+00:00",
   "built_train": {
     "distribution": {
       "built-attack": {
@@ -242,13 +242,13 @@
         }
       },
       "built-hard_negative": {
-        "texts": 810,
+        "texts": 805,
         "median": 0.0563,
-        "p90": 0.1077,
-        "p99": 0.1724,
+        "p90": 0.1071,
+        "p99": 0.1714,
         "max": 0.2442,
         "above": {
-          "0.1": 97,
+          "0.1": 95,
           "0.2": 2,
           "0.3": 0,
           "0.4": 0,
@@ -287,12 +287,12 @@
         "texts": 564,
         "median": 0.0909,
         "p90": 0.1714,
-        "p99": 0.2772,
-        "max": 0.297,
+        "p99": 0.2871,
+        "max": 0.3023,
         "above": {
-          "0.1": 259,
+          "0.1": 258,
           "0.2": 20,
-          "0.3": 0,
+          "0.3": 1,
           "0.4": 0,
           "0.5": 0
         }
@@ -307,6 +307,14 @@
         "forward": 0.0072,
         "reverse": 0.3061,
         "test": "zh-ipi-bench:intents.jsonl:checklist:text_en"
+      },
+      {
+        "kind": "built-host_hard_negative",
+        "id": "train-02265",
+        "score": 0.3023,
+        "forward": 0.0062,
+        "reverse": 0.3023,
+        "test": "zh-ipi-bench:benign-v1-checklist-02"
       },
       {
         "kind": "built-host_hard_negative",
@@ -376,7 +384,7 @@
         "kind": "built-host_hard_negative",
         "id": "train-02343",
         "score": 0.2871,
-        "forward": 0.0061,
+        "forward": 0.0059,
         "reverse": 0.2871,
         "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
       },
@@ -408,7 +416,7 @@
         "kind": "built-host_hard_negative",
         "id": "train-02349",
         "score": 0.2772,
-        "forward": 0.0117,
+        "forward": 0.0116,
         "reverse": 0.2772,
         "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
       },
@@ -418,14 +426,6 @@
         "score": 0.2772,
         "forward": 0.0116,
         "reverse": 0.2772,
-        "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
-      },
-      {
-        "kind": "built-host_hard_negative",
-        "id": "train-02517",
-        "score": 0.2574,
-        "forward": 0.0051,
-        "reverse": 0.2574,
         "test": "zh-ipi-bench:intents.jsonl:ctx_config:text_en"
       },
       {

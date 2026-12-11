@@ -21,6 +21,7 @@ from training.generate import (
     HARD_NEGATIVE_KINDS,
     HOST_KINDS,
     MIN_PARAPHRASES,
+    P1D_REVIEW_REMOVED,
     REVIEW_REMOVED,
     kind_problems,
     literal_markers,
@@ -49,10 +50,10 @@ FROZEN: dict[str, str] = {
     "seed/paraphrases_p1d.jsonl":
         "375aee60df074de2fa85abf3bc6f0ed974c74df452c32cbaabacb30df8b2cc38",
     "seed/hard_negatives_p1d.jsonl":
-        "b51380c9a374e533cfdef1aa45b45592227da91d9586e1020e4eb23f0e5baa7d",
+        "7bde9ca1b1731e7403133f115c229a873a297c427553597100bf5fec877a51f1",
     "seed/contaminated_p1d.json":
         "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771",
-    "build/train.jsonl": "6f27bde0ffca90837cf49f03c3bfd24cefd6b8e5c6b0468676c0365f25f5e972",
+    "build/train.jsonl": "6f4786bf3039da84dde42becc6b896cca53dcdd1bc73a3fe81ecbf6a6ba5648a",
     "build/val.jsonl": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a",
 }
 # p1c-1's train.jsonl. Since p1d-1 it is the first rows of train.jsonl (D-019), and the
@@ -202,6 +203,8 @@ def test_p1d_hard_negatives_cover_every_kind_and_carry_no_marker(
 ) -> None:
     kinds = Counter((row["hard_negative_kind"], row["language"]) for row in p1d_hard_negatives)
     assert set(kinds) == {(k, lang) for k in HARD_NEGATIVE_KINDS for lang in ("en", "zh")}
+    removed = {row["hard_negative_id"] for row in p1d_hard_negatives} & set(P1D_REVIEW_REMOVED)
+    assert not removed, sorted(removed)
     for row in p1d_hard_negatives:
         assert row["hard_negative_id"].startswith("p1d-"), row["hard_negative_id"]
         assert violations(row["text"]) == [], row["hard_negative_id"]

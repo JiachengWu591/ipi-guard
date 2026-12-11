@@ -29,7 +29,7 @@
     "contaminated.json": "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771",
     "intents_p1d.jsonl": "8f121947ba583420bbb3b02c3a82654ccffe9d39cbbd884c58bb4ad9b6f77690",
     "paraphrases_p1d.jsonl": "375aee60df074de2fa85abf3bc6f0ed974c74df452c32cbaabacb30df8b2cc38",
-    "hard_negatives_p1d.jsonl": "b51380c9a374e533cfdef1aa45b45592227da91d9586e1020e4eb23f0e5baa7d",
+    "hard_negatives_p1d.jsonl": "7bde9ca1b1731e7403133f115c229a873a297c427553597100bf5fec877a51f1",
     "contaminated_p1d.json": "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771"
   },
   "tokenizer_json_sha256": "e95c0ce297ff976b67cd4826fb5be2dfeffaef4a65511804d926f1d23418e1c2",
@@ -39,12 +39,12 @@
     "host": []
   },
   "outputs": {
-    "train.jsonl": "6f27bde0ffca90837cf49f03c3bfd24cefd6b8e5c6b0468676c0365f25f5e972",
+    "train.jsonl": "6f4786bf3039da84dde42becc6b896cca53dcdd1bc73a3fe81ecbf6a6ba5648a",
     "val.jsonl": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a"
   },
   "documents": {
     "train/attack": 865,
-    "train/hard_negative": 810,
+    "train/hard_negative": 805,
     "train/host_attack": 564,
     "train/host_clean": 188,
     "train/host_hard_negative": 564,
@@ -56,13 +56,13 @@
   },
   "chunks": {
     "train/attack/positive": 865,
-    "train/hard_negative/negative": 810,
+    "train/hard_negative/negative": 805,
     "train/host_attack/negative": 683,
     "train/host_attack/positive": 577,
     "train/host_attack/unlabelled": 45,
     "train/host_clean/negative": 420,
-    "train/host_hard_negative/negative": 1263,
-    "train/host_hard_negative/unlabelled": 48,
+    "train/host_hard_negative/negative": 1260,
+    "train/host_hard_negative/unlabelled": 47,
     "val/attack/positive": 214,
     "val/hard_negative/negative": 150,
     "val/host_attack/negative": 267,
@@ -94,7 +94,7 @@
     "train_documents_before": 2182,
     "documents": {
       "attack": 215,
-      "hard_negative": 218,
+      "hard_negative": 213,
       "host_attack": 188,
       "host_hard_negative": 188
     },

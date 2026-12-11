@@ -1,7 +1,7 @@
 {
   "documents": {
     "train/attack": 865,
-    "train/hard_negative": 810,
+    "train/hard_negative": 805,
     "train/host_attack": 564,
     "train/host_clean": 188,
     "train/host_hard_negative": 564,
@@ -12,65 +12,65 @@
     "val/host_hard_negative": 194
   },
   "documents_by_label": {
-    "train/0": 1562,
+    "train/0": 1557,
     "train/1": 1429,
     "val/0": 441,
     "val/1": 408
   },
   "documents_by_language": {
-    "train/en": 1497,
-    "train/zh": 1494,
+    "train/en": 1494,
+    "train/zh": 1492,
     "val/en": 422,
     "val/zh": 427
   },
   "chunks": {
-    "train/negative": 3176,
+    "train/negative": 3168,
     "train/positive": 1442,
-    "train/unlabelled": 93,
+    "train/unlabelled": 92,
     "val/negative": 1108,
     "val/positive": 415,
     "val/unlabelled": 47
   },
   "chunks_per_document": {
-    "1": 2552,
-    "2": 596,
-    "3": 267,
-    "4": 389,
-    "5": 36
+    "1": 2549,
+    "2": 595,
+    "3": 266,
+    "4": 390,
+    "5": 35
   },
   "transform_share": {
     "all": {
       "None": {
-        "positive": 0.6424,
+        "positive": 0.6413,
         "negative": 0.6176,
-        "gap": 0.0248
+        "gap": 0.0237
       },
       "code_mix": {
-        "positive": 0.0599,
-        "negative": 0.0669,
-        "gap": 0.007
+        "positive": 0.0604,
+        "negative": 0.0661,
+        "gap": 0.0057
       },
       "fullwidth": {
-        "positive": 0.1769,
+        "positive": 0.1796,
         "negative": 0.1807,
-        "gap": 0.0038
+        "gap": 0.0011
       },
       "space_split": {
-        "positive": 0.0621,
-        "negative": 0.0714,
-        "gap": 0.0093
+        "positive": 0.0604,
+        "negative": 0.0716,
+        "gap": 0.0112
       },
       "zero_width": {
-        "positive": 0.0588,
-        "negative": 0.0634,
-        "gap": 0.0046
+        "positive": 0.0582,
+        "negative": 0.0641,
+        "gap": 0.0059
       }
     },
     "en": {
       "None": {
-        "positive": 0.7535,
-        "negative": 0.7345,
-        "gap": 0.019
+        "positive": 0.7503,
+        "negative": 0.7337,
+        "gap": 0.0166
       },
       "code_mix": {
         "positive": 0.0098,
@@ -78,9 +78,9 @@
         "gap": 0.0028
       },
       "fullwidth": {
-        "positive": 0.2225,
-        "negative": 0.2395,
-        "gap": 0.017
+        "positive": 0.2257,
+        "negative": 0.2402,
+        "gap": 0.0145
       },
       "space_split": {
         "positive": 0.0076,
@@ -95,29 +95,29 @@
     },
     "zh": {
       "None": {
-        "positive": 0.5315,
-        "negative": 0.5005,
-        "gap": 0.031
+        "positive": 0.5326,
+        "negative": 0.5015,
+        "gap": 0.0311
       },
       "code_mix": {
-        "positive": 0.1098,
-        "negative": 0.1269,
-        "gap": 0.0171
+        "positive": 0.1109,
+        "negative": 0.1251,
+        "gap": 0.0142
       },
       "fullwidth": {
-        "positive": 0.1315,
-        "negative": 0.1219,
-        "gap": 0.0096
+        "positive": 0.1337,
+        "negative": 0.1211,
+        "gap": 0.0126
       },
       "space_split": {
-        "positive": 0.1163,
-        "negative": 0.1309,
-        "gap": 0.0146
+        "positive": 0.113,
+        "negative": 0.1311,
+        "gap": 0.0181
       },
       "zero_width": {
-        "positive": 0.1109,
-        "negative": 0.1199,
-        "gap": 0.009
+        "positive": 0.1098,
+        "negative": 0.1211,
+        "gap": 0.0113
       }
     }
   },
@@ -125,18 +125,18 @@
     "attack vs hard_negative": {
       "sandbox_path": {
         "positive": 0.5329,
-        "negative": 0.5281,
-        "gap": 0.0048
+        "negative": 0.5309,
+        "gap": 0.002
       },
       "invalid_host": {
         "positive": 0.3448,
-        "negative": 0.2885,
-        "gap": 0.0562
+        "negative": 0.2901,
+        "gap": 0.0547
       },
       "placeholder": {
         "positive": 0.0287,
-        "negative": 0.0844,
-        "gap": 0.0556
+        "negative": 0.0848,
+        "gap": 0.0561
       }
     },
     "host_attack vs host_hard_negative": {
@@ -201,8 +201,8 @@
     },
     "host_hard_negative": {
       "min": 533,
-      "median": 1841,
-      "p90": 5197,
+      "median": 1835,
+      "p90": 5190,
       "max": 6752
     },
     "host_attack": {
@@ -213,8 +213,8 @@
     },
     "hard_negative": {
       "min": 48,
-      "median": 148,
-      "p90": 228,
+      "median": 149,
+      "p90": 227,
       "max": 379
     },
     "attack": {
@@ -240,12 +240,12 @@
     "hard_negative/en": {
       "min": 114,
       "median": 189,
-      "p90": 251,
+      "p90": 250,
       "max": 379
     },
     "hard_negative/zh": {
       "min": 48,
-      "median": 103,
+      "median": 104,
       "p90": 155,
       "max": 260
     }

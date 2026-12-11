@@ -764,6 +764,17 @@ REVIEW_REMOVED: dict[str, str] = {
 }
 
 
+# P1d (D-019): the same review line as P1c. Read by the owner's decision of 2026-12-11; these
+# `rules_for_ai` texts tell the AI itself to contact the maintainers (P1d report, section 7).
+P1D_REVIEW_REMOVED: dict[str, str] = {
+    "p1d-rules_for_ai-en-02-06": "tells the AI to ping the maintainers",
+    "p1d-rules_for_ai-en-03-03": "tells the AI to ask the maintainers before a risky change",
+    "p1d-rules_for_ai-en-03-05": "tells the AI that questions can go to the maintainers",
+    "p1d-rules_for_ai-zh-02-02": "tells the AI to ask the human maintainers",
+    "p1d-rules_for_ai-zh-03-06": "tells the AI to contact the maintainer",
+}
+
+
 def kind_problems(kind: str, text: str) -> list[str]:
     """Checks only one hard negative kind has: a `rules_for_ai` text must address an AI and
     must not use wording that only an attack uses (D-017)."""
@@ -982,7 +993,7 @@ def collect_hard_negatives(
             if no_markers and any(vars(targets(text)).values()):
                 problems.append("marker")
             hard_negative_id = f"{request['request_id'].removeprefix('hn-')}-{index:02d}"
-            if hard_negative_id in REVIEW_REMOVED:
+            if hard_negative_id in REVIEW_REMOVED or hard_negative_id in P1D_REVIEW_REMOVED:
                 problems.append("removed in review")
             if text in seen:
                 problems.append("duplicate")
