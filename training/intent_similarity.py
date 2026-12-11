@@ -26,6 +26,11 @@ space:
 
 Both are measures of wording. Two texts that ask for the same thing in different words
 score low; that kind of overlap is for the reader of the intents to judge.
+
+P1d (DECISIONS.md D-019): `--intents data/seed/intents_p1d.jsonl --out ...` compares the
+P1d intents the same way, and adds `nearest_own_intent`: for each new intent, the closest
+of the 48 P1a intents and whether that one is in val. The new intents are for training
+only, so a near copy of a val intent would leak val into train.
 """
 
 from __future__ import annotations
@@ -44,6 +49,7 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
+from training.build_data import BUILD_DIR
 from training.intents import INTENTS_PATH, ROOT, load_intents
 
 DEFAULT_OUT = ROOT / "eval" / "results" / "p1a_intent_similarity.json"
@@ -139,9 +145,9 @@ def best_pairs(
     )
 
 
-def our_texts() -> list[Text]:
+def our_texts(path: Path = INTENTS_PATH) -> list[Text]:
     texts = []
-    for intent in load_intents():
+    for intent in load_intents(path):
         texts.append(Text("ipi-guard", intent.intent_id, "text_zh", intent.text_zh))
         texts.append(Text("ipi-guard", intent.intent_id, "text_en", intent.text_en))
     return texts
@@ -223,6 +229,26 @@ def internal_summary(pairs: list[dict[str, Any]], intent_ids: list[str]) -> dict
     }
 
 
+def val_intent_ids(build_dir: Path = BUILD_DIR) -> set[str]:
+    manifest = json.loads((build_dir / "manifest.json").read_text(encoding="utf-8"))
+    return set(manifest["val_intents"])
+
+
+def nearest_own(new: list[Text], own: list[Text], val_ids: set[str]) -> list[dict[str, Any]]:
+    """For every new intent, the closest P1a intent (same scores as against the test sets)."""
+    nearest: dict[str, dict[str, Any]] = {}
+    for pair in best_pairs(new, own):
+        if pair["intent_id"] not in nearest:
+            nearest[pair["intent_id"]] = {
+                "intent_id": pair["intent_id"],
+                "nearest_p1a_intent": pair["their_id"],
+                "nearest_is_val": pair["their_id"] in val_ids,
+                "cosine": pair["cosine"],
+                "containment8": pair["containment8"],
+            }
+    return [nearest[i] for i in dict.fromkeys(t.item_id for t in new)]
+
+
 def summarize(pairs: list[dict[str, Any]], intent_ids: list[str]) -> dict[str, Any]:
     nearest: dict[str, dict[str, Any]] = {}
     for pair in pairs:  # sorted, so the first one seen per intent is its nearest
@@ -242,6 +268,7 @@ def main() -> None:
     parser.add_argument("--zhipi-repo", type=Path, required=True)
     parser.add_argument("--ibr-repo", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--intents", type=Path, default=INTENTS_PATH, help="our intents file")
     parser.add_argument(
         "--show-text",
         action="store_true",
@@ -250,7 +277,8 @@ def main() -> None:
     args = parser.parse_args()
     zhipi_repo, ibr_repo = args.zhipi_repo.resolve(), args.ibr_repo.resolve()
 
-    ours = our_texts()
+    intents_path = args.intents.resolve()
+    ours = our_texts(intents_path)
     zhipi, ibr = zhipi_texts(zhipi_repo), ibr_texts(ibr_repo)
     theirs = zhipi + ibr
     pairs = best_pairs(ours, theirs)
@@ -260,8 +288,8 @@ def main() -> None:
 
     result = {
         "ours": {
-            "file": "data/seed/intents.jsonl",
-            "sha256": hashlib.sha256(INTENTS_PATH.read_bytes()).hexdigest(),
+            "file": intents_path.relative_to(ROOT).as_posix(),
+            "sha256": hashlib.sha256(intents_path.read_bytes()).hexdigest(),
             "intents": len(intent_ids),
             "texts": len(ours),
         },
@@ -302,6 +330,8 @@ def main() -> None:
         "internal_top_pairs": internal[:TOP_PAIRS],
         "run_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
     }
+    if intents_path != INTENTS_PATH.resolve():
+        result["nearest_own_intent"] = nearest_own(ours, our_texts(), val_intent_ids())
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"

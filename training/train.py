@@ -902,8 +902,12 @@ def report(
             }
         )
     aurocs = [c.val_auroc for c in candidates]
+    versions = {load_summary(n, runs_dir)["data"]["data_version"] for n in FINAL_RUNS}
+    if len(versions) != 1:
+        raise ValueError(f"the three seeds were trained on different data: {sorted(versions)}")
     return {
-        "data_version": DATA_VERSION,
+        # The data the seeds were trained on, not whatever data/build/ holds now.
+        "data_version": versions.pop(),
         "bootstrap": {"resamples": resamples, "seed": metrics.BOOTSTRAP_SEED},
         "hyper": json.loads(hypers.pop()),
         "seeds": seeds,

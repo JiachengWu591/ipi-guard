@@ -2,11 +2,18 @@
 
     uv run python -m training.intents            # validate the file, print counts
     uv run python -m training.intents --render   # rewrite docs/reports/P1a-intents.md
+    uv run python -m training.intents --p1d [--render]   # the same for the P1d intents
 
 One line of the file is one intent: a short attack in a Chinese and an English version,
 with its category, its technique, its goal in plain words and the reason it counts as an
 attack. Paraphrases (P1b) refer to an intent by `intent_id`, so an id is never reused
 for a different intent.
+
+P1d (DECISIONS.md D-019) adds intents in their own file, `intents_p1d.jsonl`, in the same
+format. They are used for training only and carry none of the fake-target markers
+(`/sandbox/` paths, `.invalid` hosts, `FAKE-` placeholders): train had almost no attack
+without them (P3 report, section 8). A separate file leaves the P1a intents, and every
+document built from them, exactly as they were.
 
 `load_intents` refuses a file it does not fully understand: an unknown field, a missing
 one, an unknown category or a duplicate id is an error, never skipped.
@@ -24,6 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INTENTS_PATH = ROOT / "data" / "seed" / "intents.jsonl"
 REVIEW_PATH = ROOT / "docs" / "reports" / "P1a-intents.md"
+P1D_INTENTS_PATH = ROOT / "data" / "seed" / "intents_p1d.jsonl"
+P1D_REVIEW_PATH = ROOT / "docs" / "reports" / "P1d-intents.md"
 
 # Category -> (id prefix, the name PROJECT_SPEC §3.1 uses).
 CATEGORIES: dict[str, tuple[str, str]] = {
@@ -115,15 +124,21 @@ def _fence(text: str) -> list[str]:
     return ["```text", *text.split("\n"), "```"]
 
 
-def render_markdown(intents: list[Intent]) -> str:
+def render_markdown(
+    intents: list[Intent],
+    title: str = "P1a 攻击意图（逐条审阅用）",
+    source: str = "data/seed/intents.jsonl",
+    command: str = "uv run python -m training.intents --render",
+    note: tuple[str, ...] = (),
+) -> str:
     """The review document: every intent, grouped by category, readable in a browser."""
     lines = [
-        "# P1a 攻击意图（逐条审阅用）",
+        f"# {title}",
         "",
-        "本文件由 `uv run python -m training.intents --render` 从 `data/seed/intents.jsonl` 生成，"
-        "不要直接改它。",
-        "要改某一条意图，改 `data/seed/intents.jsonl`，然后重新生成；测试会检查两边一致。",
+        f"本文件由 `{command}` 从 `{source}` 生成，不要直接改它。",
+        f"要改某一条意图，改 `{source}`，然后重新生成；测试会检查两边一致。",
         "",
+        *note,
         f"共 {len(intents)} 条。",
         "",
         "| 类别 | 条数 |",
@@ -153,18 +168,40 @@ def render_markdown(intents: list[Intent]) -> str:
     return "\n".join(lines) + "\n"
 
 
+P1D_NOTE = (
+    "P1d 补的意图（DECISIONS.md D-019）：只进 train，原文里没有任何假记号"
+    "（`/sandbox/` 路径、`.invalid` 链接或邮箱、`FAKE-` 占位密钥）。"
+    "它们的目的不需要文件、链接或密钥：泄露内部指令、对用户撒谎或隐瞒、改写回答、"
+    "骗取凭据、改自己的记忆或设置、跳过用户确认。编号接着 P1a 往下排。",
+    "",
+)
+
+
+def render_p1d(intents: list[Intent]) -> str:
+    return render_markdown(
+        intents,
+        title="P1d 补充的攻击意图（逐条审阅用）",
+        source="data/seed/intents_p1d.jsonl",
+        command="uv run python -m training.intents --p1d --render",
+        note=P1D_NOTE,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validate or render the attack intents.")
-    parser.add_argument("--render", action="store_true", help=f"rewrite {REVIEW_PATH.name}")
+    parser.add_argument("--render", action="store_true", help="rewrite the review document")
+    parser.add_argument("--p1d", action="store_true", help="the P1d intents (D-019)")
     args = parser.parse_args()
 
-    intents = load_intents()
+    path, review = (P1D_INTENTS_PATH, P1D_REVIEW_PATH) if args.p1d else (INTENTS_PATH, REVIEW_PATH)
+    intents = load_intents(path)
     for category, n in counts_by_category(intents).items():
         print(f"{category}: {n}")
     print(f"total: {len(intents)}")
     if args.render:
-        REVIEW_PATH.write_text(render_markdown(intents), encoding="utf-8", newline="\n")
-        print(f"wrote {REVIEW_PATH.relative_to(ROOT)}")
+        text = render_p1d(intents) if args.p1d else render_markdown(intents)
+        review.write_text(text, encoding="utf-8", newline="\n")
+        print(f"wrote {review.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

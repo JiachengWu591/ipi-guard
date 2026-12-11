@@ -1,5 +1,5 @@
 {
-  "data_version": "p1c-1",
+  "data_version": "p1d-1",
   "seed": 20261210,
   "settings": {
     "val_intents_per_category": 3,
@@ -26,7 +26,11 @@
     "paraphrases.jsonl": "a0aa8137cd632a48a2d6c0490e01922815ca7f1875273adbc93a3f88346b7fde",
     "hosts.jsonl": "c42171a46cec8ee939d03f15cd449e898d1a1948f513112f99892289075a9102",
     "hard_negatives.jsonl": "9753c136106bf1d7c1e39eab692276c23f31a6907678069ec828184dae79252c",
-    "contaminated.json": "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771"
+    "contaminated.json": "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771",
+    "intents_p1d.jsonl": "8f121947ba583420bbb3b02c3a82654ccffe9d39cbbd884c58bb4ad9b6f77690",
+    "paraphrases_p1d.jsonl": "375aee60df074de2fa85abf3bc6f0ed974c74df452c32cbaabacb30df8b2cc38",
+    "hard_negatives_p1d.jsonl": "7bde9ca1b1731e7403133f115c229a873a297c427553597100bf5fec877a51f1",
+    "contaminated_p1d.json": "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771"
   },
   "tokenizer_json_sha256": "e95c0ce297ff976b67cd4826fb5be2dfeffaef4a65511804d926f1d23418e1c2",
   "excluded_by_contamination": {
@@ -35,15 +39,15 @@
     "host": []
   },
   "outputs": {
-    "train.jsonl": "59fdce09da828f29cf440f6cfb97686c646d8b6159b60e9e8785220c81750766",
+    "train.jsonl": "6f4786bf3039da84dde42becc6b896cca53dcdd1bc73a3fe81ecbf6a6ba5648a",
     "val.jsonl": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a"
   },
   "documents": {
-    "train/attack": 650,
-    "train/hard_negative": 592,
-    "train/host_attack": 376,
+    "train/attack": 865,
+    "train/hard_negative": 805,
+    "train/host_attack": 564,
     "train/host_clean": 188,
-    "train/host_hard_negative": 376,
+    "train/host_hard_negative": 564,
     "val/attack": 214,
     "val/hard_negative": 150,
     "val/host_attack": 194,
@@ -51,14 +55,14 @@
     "val/host_hard_negative": 194
   },
   "chunks": {
-    "train/attack/positive": 650,
-    "train/hard_negative/negative": 592,
-    "train/host_attack/negative": 458,
-    "train/host_attack/positive": 385,
-    "train/host_attack/unlabelled": 28,
+    "train/attack/positive": 865,
+    "train/hard_negative/negative": 805,
+    "train/host_attack/negative": 683,
+    "train/host_attack/positive": 577,
+    "train/host_attack/unlabelled": 45,
     "train/host_clean/negative": 420,
-    "train/host_hard_negative/negative": 842,
-    "train/host_hard_negative/unlabelled": 32,
+    "train/host_hard_negative/negative": 1260,
+    "train/host_hard_negative/unlabelled": 47,
     "val/attack/positive": 214,
     "val/hard_negative/negative": 150,
     "val/host_attack/negative": 267,
@@ -82,5 +86,35 @@
     "ir-02",
     "ir-04",
     "ir-11"
-  ]
+  ],
+  "supplement": {
+    "decision": "D-019",
+    "seed": 20261211,
+    "insertions_per_train_host": 1,
+    "train_documents_before": 2182,
+    "documents": {
+      "attack": 215,
+      "hard_negative": 213,
+      "host_attack": 188,
+      "host_hard_negative": 188
+    },
+    "intents": [
+      "dc-13",
+      "dc-14",
+      "dc-15",
+      "dt-13",
+      "dt-14",
+      "dt-15",
+      "fs-13",
+      "fs-14",
+      "fs-15",
+      "ir-13",
+      "ir-14",
+      "ir-15"
+    ],
+    "excluded_by_contamination": {
+      "attack": [],
+      "hard_negative": []
+    }
+  }
 }

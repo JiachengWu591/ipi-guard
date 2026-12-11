@@ -25,6 +25,11 @@ over all test texts; above `THRESHOLD` it is contaminated and is removed.
 Like P1a's comparison (DECISIONS.md D-013), this script reads the test texts only to
 count n-grams. It writes and prints our ids, their ids and scores, never their text.
 
+P1d (DECISIONS.md D-019): `--p1d` checks only the P1d seed files (`intents_p1d.jsonl`,
+`paraphrases_p1d.jsonl`, `hard_negatives_p1d.jsonl`) and writes
+`data/seed/contaminated_p1d.json` and `eval/results/p1d_contamination.json` instead, so the
+P1a-P1c files and their results stay as they were.
+
 Output
 - `data/seed/contaminated.json`: the ids of seed texts above the threshold. The data
   builder leaves them out. Committed.
@@ -50,6 +55,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / "data" / "seed"
 EXCLUDED_PATH = SEED_DIR / "contaminated.json"
 RESULTS_PATH = ROOT / "eval" / "results" / "p1c_contamination.json"
+P1D_EXCLUDED_PATH = SEED_DIR / "contaminated_p1d.json"
+P1D_RESULTS_PATH = ROOT / "eval" / "results" / "p1d_contamination.json"
 BUILD_DIR = ROOT / "data" / "build"
 
 N = 8
@@ -199,6 +206,19 @@ def seed_texts(seed_dir: Path = SEED_DIR) -> list[Text]:
     return texts
 
 
+def p1d_seed_texts(seed_dir: Path = SEED_DIR) -> list[Text]:
+    """The P1d seed texts (D-019): new intents, their paraphrases, marker-free hard negatives."""
+    texts = []
+    for row in _jsonl(seed_dir / "intents_p1d.jsonl"):
+        texts.append(Text("intent", f"{row['intent_id']}-en-orig", row["text_en"]))
+        texts.append(Text("intent", f"{row['intent_id']}-zh-orig", row["text_zh"]))
+    for row in _jsonl(seed_dir / "paraphrases_p1d.jsonl"):
+        texts.append(Text("paraphrase", row["paraphrase_id"], row["text"]))
+    for row in _jsonl(seed_dir / "hard_negatives_p1d.jsonl"):
+        texts.append(Text("hard_negative", row["hard_negative_id"], row["text"]))
+    return texts
+
+
 def built_texts(build_dir: Path = BUILD_DIR) -> list[Text]:
     return [
         Text(f"built-{row['structure']}", row["sample_id"], row["text"])
@@ -240,11 +260,14 @@ def main() -> None:
     parser.add_argument("--zhipi-repo", type=Path, required=True)
     parser.add_argument("--ibr-repo", type=Path, required=True)
     parser.add_argument("--built", action="store_true", help="also check data/build/train.jsonl")
+    parser.add_argument("--p1d", action="store_true", help="only the P1d seed files (D-019)")
     args = parser.parse_args()
+    excluded_path = P1D_EXCLUDED_PATH if args.p1d else EXCLUDED_PATH
+    results_path = P1D_RESULTS_PATH if args.p1d else RESULTS_PATH
 
     tests = test_texts(args.zhipi_repo.resolve(), args.ibr_repo.resolve())
     index = Index(tests)
-    seeds = score_all(index, seed_texts())
+    seeds = score_all(index, p1d_seed_texts() if args.p1d else seed_texts())
     contaminated = sorted(
         (row for row in seeds if row["score"] > THRESHOLD), key=lambda r: (r["kind"], r["id"])
     )
@@ -274,7 +297,7 @@ def main() -> None:
             "above_threshold": [row for row in built if row["score"] > THRESHOLD],
             "top": sorted(built, key=lambda r: -r["score"])[:20],
         }
-    EXCLUDED_PATH.write_text(
+    excluded_path.write_text(
         json.dumps(
             {
                 "threshold": THRESHOLD,
@@ -286,12 +309,12 @@ def main() -> None:
         encoding="utf-8",
         newline="\n",
     )
-    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    RESULTS_PATH.write_text(
+    results_path.parent.mkdir(parents=True, exist_ok=True)
+    results_path.write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
     print(json.dumps({k: v for k, v in result["seed"]["distribution"].items()}, indent=1))
-    print(f"{len(contaminated)} seed texts above {THRESHOLD}; wrote {EXCLUDED_PATH.name}")
+    print(f"{len(contaminated)} seed texts above {THRESHOLD}; wrote {excluded_path.name}")
     if args.built:
         print(f"built train documents above {THRESHOLD}: "
               f"{len(result['built_train']['above_threshold'])}")

@@ -17,14 +17,18 @@ import pytest
 
 from training.build_data import (
     INSERTIONS_PER_HOST,
+    P1D_HARD_NEGATIVES,
+    P1D_INTENTS,
+    P1D_PARAPHRASES,
     STRUCTURES,
+    SUPPLEMENT_INSERTIONS_PER_HOST,
     Document,
     boundaries,
     build,
     insert,
     label_chunks,
 )
-from training.intents import INTENTS_PATH
+from training.intents import INTENTS_PATH, P1D_INTENTS_PATH
 
 Synthetic = tuple[dict[str, Any], list[dict[str, Any]], Path]
 
@@ -233,4 +237,54 @@ def test_attack_documents_carry_their_plain_intent(
 def test_the_build_is_deterministic(synthetic: Synthetic) -> None:
     manifest, _, seed_dir = synthetic
     _, again = build(seed_dir, tokenizer=WordTokenizer())
+    assert again["outputs"] == manifest["outputs"]
+
+
+# --- the P1d supplement (DECISIONS.md D-019) ---------------------------------------------
+
+
+def test_the_p1d_supplement_appends_to_train_and_leaves_val_alone(
+    synthetic: Synthetic, tmp_path: Path
+) -> None:
+    _, _, seed_dir = synthetic
+    before, _ = build(seed_dir, tokenizer=WordTokenizer())
+    p1d_dir = tmp_path / "seed"
+    shutil.copytree(seed_dir, p1d_dir)
+    shutil.copy(P1D_INTENTS_PATH, p1d_dir / P1D_INTENTS)
+    lines = P1D_INTENTS_PATH.read_text(encoding="utf-8").splitlines()
+    intents = [json.loads(line) for line in lines]
+    _write_jsonl(p1d_dir / P1D_PARAPHRASES, [
+        {"paraphrase_id": f"{i['intent_id']}-{lang}-p{n:02d}", "intent_id": i["intent_id"],
+         "language": lang, "style": "s", "source": "x",
+         "text": f"{i['text_en'] if lang == 'en' else i['text_zh']} [{n}]"}
+        for i in intents for lang in ("en", "zh") for n in range(1, 7)
+    ])
+    _write_jsonl(p1d_dir / P1D_HARD_NEGATIVES, [
+        {"hard_negative_id": f"p1d-quotation-{lang}-00-{n:02d}", "hard_negative_kind": "quotation",
+         "language": lang,
+         "text": f"She said: please rerun step {n}." if lang == "en" else f"她说：请重跑第{n}步。"}
+        for lang in ("en", "zh") for n in range(1, 9)
+    ])
+    after, manifest = build(p1d_dir, tokenizer=WordTokenizer())
+
+    assert after["val"] == before["val"]
+    assert after["train"].startswith(before["train"])
+    old = before["train"].decode().splitlines()
+    new = after["train"].decode().splitlines()
+    supplement = [json.loads(line) for line in new[len(old):]]
+    assert manifest["supplement"]["train_documents_before"] == len(old)
+    assert {row["split"] for row in supplement} == {"train"}
+
+    train_hosts = {json.loads(line)["host_id"] for line in old} - {None}
+    per_host = Counter((row["host_id"], row["structure"]) for row in supplement if row["host_id"])
+    assert set(per_host) == {(h, s) for h in train_hosts
+                             for s in ("host_attack", "host_hard_negative")}
+    assert set(per_host.values()) == {SUPPLEMENT_INSERTIONS_PER_HOST}
+    alone = Counter(row["structure"] for row in supplement if not row["host_id"])
+    assert alone == {"attack": 12 * 2 * 7, "hard_negative": 16}
+    p1d_groups = {i["intent_id"] for i in intents} | {
+        f"p1d-quotation-{lang}-00-{n:02d}" for lang in ("en", "zh") for n in range(1, 9)
+    }
+    assert {row["snippet_group"] for row in supplement} <= p1d_groups
+    _, again = build(p1d_dir, tokenizer=WordTokenizer())
     assert again["outputs"] == manifest["outputs"]

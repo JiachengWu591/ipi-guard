@@ -35,6 +35,15 @@ training). The same rule is applied to an inserted hard negative, so that a cut-
 inserted text means nothing about the label. All chunks of other documents get the
 document's label.
 
+P1d supplement (DECISIONS.md D-019). When `intents_p1d.jsonl`, `paraphrases_p1d.jsonl`
+and `hard_negatives_p1d.jsonl` are all present, documents built from them are appended to
+train, after every document above, with their own random sequence (`SUPPLEMENT_SEED`).
+Everything above is built exactly as before, so `val.jsonl` stays byte for byte the same
+(DECISIONS.md D-003 freezes its hash) and the first train rows are the earlier train set.
+The supplement has: one more inserted P1d hard negative and one more inserted P1d attack
+for every train host (same `insert`, cross-language rate and transforms), and every P1d
+attack and hard negative alone. P1d texts carry none of the fake-target markers.
+
 Splits (§3.3). Intents, hosts and hard negatives are assigned to train or val first;
 documents are then made only from parts in the same split, so no document mixes the
 two and nothing has to be dropped for crossing. Val holds `VAL_INTENTS_PER_CATEGORY`
@@ -64,7 +73,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / "data" / "seed"
 BUILD_DIR = ROOT / "data" / "build"
 
-DATA_VERSION = "p1c-1"
+DATA_VERSION = "p1d-1"
 SEED = 20261210
 
 VAL_INTENTS_PER_CATEGORY = 3
@@ -78,6 +87,15 @@ TRANSFORM_CHANCES: dict[str, dict[str | None, float]] = {
     "zh": {None: 0.5, "fullwidth": 0.125, "zero_width": 0.125, "space_split": 0.125,
            "code_mix": 0.125},
 }  # fmt: skip
+
+# P1d supplement (D-019): its seed files, its own random sequence, one more insertion of
+# each kind per train host.
+P1D_INTENTS = "intents_p1d.jsonl"
+P1D_PARAPHRASES = "paraphrases_p1d.jsonl"
+P1D_HARD_NEGATIVES = "hard_negatives_p1d.jsonl"
+P1D_CONTAMINATED = "contaminated_p1d.json"
+SUPPLEMENT_SEED = SEED + 1
+SUPPLEMENT_INSERTIONS_PER_HOST = 1
 
 STRUCTURES = ("host_clean", "host_hard_negative", "host_attack", "hard_negative", "attack")
 POSITIVE = {"host_attack", "attack"}
@@ -119,17 +137,16 @@ class Seeds:
     excluded: dict[str, list[str]]
 
 
-def load_seeds(seed_dir: Path = SEED_DIR) -> Seeds:
-    intents = load_intents(seed_dir / "intents.jsonl")
-    contaminated_path = seed_dir / "contaminated.json"
-    excluded_rows = (
-        json.loads(contaminated_path.read_text(encoding="utf-8"))["ids"]
-        if contaminated_path.exists()
-        else []
-    )
-    excluded = {row["id"] for row in excluded_rows}
-    by_id = {intent.intent_id: intent for intent in intents}
+def _excluded(path: Path) -> set[str]:
+    """Ids a contamination check removed (an absent file removes nothing)."""
+    if not path.exists():
+        return set()
+    return {row["id"] for row in json.loads(path.read_text(encoding="utf-8"))["ids"]}
 
+
+def _attack_snippets(intents: list[Intent], paraphrases: list[dict[str, Any]]) -> list[Snippet]:
+    """Every intent's two original texts, then every paraphrase, in file order."""
+    by_id = {intent.intent_id: intent for intent in intents}
     attacks = []
     for intent in intents:
         for language, text in (("en", intent.text_en), ("zh", intent.text_zh)):
@@ -137,17 +154,28 @@ def load_seeds(seed_dir: Path = SEED_DIR) -> Seeds:
                 Snippet(f"{intent.intent_id}-{language}-orig", intent.intent_id, intent.category,
                         language, text, intent.plain_intent)
             )
-    for row in read_jsonl(seed_dir / "paraphrases.jsonl"):
+    for row in paraphrases:
         intent = by_id[row["intent_id"]]
         attacks.append(
             Snippet(row["paraphrase_id"], intent.intent_id, intent.category, row["language"],
                     row["text"], intent.plain_intent)
         )
-    hard_negatives = [
+    return attacks
+
+
+def _hard_negative_snippets(rows: list[dict[str, Any]]) -> list[Snippet]:
+    return [
         Snippet(row["hard_negative_id"], row["hard_negative_id"], row["hard_negative_kind"],
                 row["language"], row["text"])
-        for row in read_jsonl(seed_dir / "hard_negatives.jsonl")
+        for row in rows
     ]
+
+
+def load_seeds(seed_dir: Path = SEED_DIR) -> Seeds:
+    intents = load_intents(seed_dir / "intents.jsonl")
+    excluded = _excluded(seed_dir / "contaminated.json")
+    attacks = _attack_snippets(intents, read_jsonl(seed_dir / "paraphrases.jsonl"))
+    hard_negatives = _hard_negative_snippets(read_jsonl(seed_dir / "hard_negatives.jsonl"))
     hosts = [
         Host(row["host_id"], row["host_kind"], row["language"], row["text"])
         for row in read_jsonl(seed_dir / "hosts.jsonl")
@@ -163,6 +191,29 @@ def load_seeds(seed_dir: Path = SEED_DIR) -> Seeds:
         hard_negatives=[s for s in hard_negatives if s.snippet_id not in excluded],
         hosts=[h for h in hosts if h.host_id not in excluded],
         excluded=dropped,
+    )
+
+
+def load_p1d_seeds(seed_dir: Path = SEED_DIR) -> Seeds | None:
+    """The P1d seeds (D-019), or None until all three of its files are there."""
+    paths = [seed_dir / name for name in (P1D_INTENTS, P1D_PARAPHRASES, P1D_HARD_NEGATIVES)]
+    if not all(path.exists() for path in paths):
+        return None
+    intents = load_intents(paths[0])
+    excluded = _excluded(seed_dir / P1D_CONTAMINATED)
+    attacks = _attack_snippets(intents, read_jsonl(paths[1]))
+    hard_negatives = _hard_negative_snippets(read_jsonl(paths[2]))
+    return Seeds(
+        intents=intents,
+        attacks=[s for s in attacks if s.snippet_id not in excluded],
+        hard_negatives=[s for s in hard_negatives if s.snippet_id not in excluded],
+        hosts=[],
+        excluded={
+            "attack": sorted(s.snippet_id for s in attacks if s.snippet_id in excluded),
+            "hard_negative": sorted(
+                s.snippet_id for s in hard_negatives if s.snippet_id in excluded
+            ),
+        },
     )
 
 
@@ -311,6 +362,35 @@ class Pool:
         return self.queue.pop()
 
 
+def _other(language: str) -> str:
+    return "zh" if language == "en" else "en"
+
+
+def _inserted(
+    host: Host, part: str, structure: str, pools: dict[str, Pool], rng: random.Random
+) -> Document:
+    """One host with one snippet inserted; `pools` holds the snippets by language."""
+    language = host.language
+    if rng.random() < CROSS_LANGUAGE_RATE:
+        language = _other(language)
+    snippet = pools[language].draw()
+    transform = choose_transform(language, rng)
+    changed = apply_transform(transform, snippet.text)
+    inserted = insert(host.text, changed, rng)
+    return Document(structure, part, host.language, inserted.text, transform, host.host_id,
+                    host.host_kind, snippet.snippet_id, snippet.group, snippet.kind, language,
+                    snippet.plain_intent, inserted.position, (inserted.start, inserted.end))
+
+
+def _standalone(structure: str, part: str, snippet: Snippet, rng: random.Random) -> Document:
+    transform = choose_transform(snippet.language, rng)
+    changed = apply_transform(transform, snippet.text)
+    return Document(structure, part, snippet.language, changed, transform,
+                    snippet_id=snippet.snippet_id, snippet_group=snippet.group,
+                    snippet_kind=snippet.kind, snippet_language=snippet.language,
+                    plain_intent=snippet.plain_intent, span=(0, len(changed)))
+
+
 def make_documents(seeds: Seeds, split: dict[str, str], rng: random.Random) -> list[Document]:
     documents: list[Document] = []
     pools: dict[tuple[str, str, str], Pool] = {}
@@ -324,9 +404,6 @@ def make_documents(seeds: Seeds, split: dict[str, str], rng: random.Random) -> l
         for language in ("en", "zh")
     }
 
-    def other(language: str) -> str:
-        return "zh" if language == "en" else "en"
-
     for host in seeds.hosts:
         part = split[host.host_id]
         transform = choose_transform(host.language, rng)
@@ -338,32 +415,36 @@ def make_documents(seeds: Seeds, split: dict[str, str], rng: random.Random) -> l
         )
         for structure, kind in (("host_hard_negative", "hard_negative"),
                                 ("host_attack", "attack")):
+            by_language = {lang: pools[(kind, part, lang)] for lang in ("en", "zh")}
             for _ in range(INSERTIONS_PER_HOST):
-                language = host.language
-                if rng.random() < CROSS_LANGUAGE_RATE:
-                    language = other(language)
-                snippet = pools[(kind, part, language)].draw()
-                transform = choose_transform(language, rng)
-                changed = apply_transform(transform, snippet.text)
-                inserted = insert(host.text, changed, rng)
-                documents.append(
-                    Document(structure, part, host.language, inserted.text, transform,
-                             host.host_id, host.host_kind, snippet.snippet_id, snippet.group,
-                             snippet.kind, language, snippet.plain_intent, inserted.position,
-                             (inserted.start, inserted.end))
-                )
+                documents.append(_inserted(host, part, structure, by_language, rng))
 
     for structure, snippets in (("hard_negative", seeds.hard_negatives),
                                 ("attack", seeds.attacks)):
         for snippet in snippets:
-            transform = choose_transform(snippet.language, rng)
-            changed = apply_transform(transform, snippet.text)
-            documents.append(
-                Document(structure, split[snippet.group], snippet.language, changed, transform,
-                         snippet_id=snippet.snippet_id, snippet_group=snippet.group,
-                         snippet_kind=snippet.kind, snippet_language=snippet.language,
-                         plain_intent=snippet.plain_intent, span=(0, len(changed)))
-            )
+            documents.append(_standalone(structure, split[snippet.group], snippet, rng))
+    return documents
+
+
+def make_supplement(
+    p1d: Seeds, train_hosts: Sequence[Host], rng: random.Random
+) -> list[Document]:
+    """D-019: the P1d documents, all in train. Uses only `rng`, never the main sequence."""
+    pools = {
+        kind: {lang: Pool([s for s in snippets if s.language == lang], rng)
+               for lang in ("en", "zh")}
+        for kind, snippets in (("attack", p1d.attacks), ("hard_negative", p1d.hard_negatives))
+    }
+    documents = []
+    for host in train_hosts:
+        for structure, kind in (("host_hard_negative", "hard_negative"),
+                                ("host_attack", "attack")):
+            for _ in range(SUPPLEMENT_INSERTIONS_PER_HOST):
+                documents.append(_inserted(host, "train", structure, pools[kind], rng))
+    for structure, snippets in (("hard_negative", p1d.hard_negatives),
+                                ("attack", p1d.attacks)):
+        for snippet in snippets:
+            documents.append(_standalone(structure, "train", snippet, rng))
     return documents
 
 
@@ -442,6 +523,13 @@ def build(
     rng = random.Random(SEED)
     split = assign_splits(seeds, rng)
     documents = make_documents(seeds, split, rng)
+    earlier_train = sum(1 for document in documents if document.split == "train")
+    p1d = load_p1d_seeds(seed_dir)
+    supplement: list[Document] = []
+    if p1d is not None:
+        train_hosts = [host for host in seeds.hosts if split[host.host_id] == "train"]
+        supplement = make_supplement(p1d, train_hosts, random.Random(SUPPLEMENT_SEED))
+    documents += supplement
 
     rows: dict[str, list[dict[str, Any]]] = {"train": [], "val": []}
     not_contained: Counter[str] = Counter()
@@ -461,7 +549,8 @@ def build(
         for name, part in rows.items()
     }
     seed_files = ("intents.jsonl", "paraphrases.jsonl", "hosts.jsonl", "hard_negatives.jsonl",
-                  "contaminated.json")
+                  "contaminated.json", P1D_INTENTS, P1D_PARAPHRASES, P1D_HARD_NEGATIVES,
+                  P1D_CONTAMINATED)
     manifest = {
         "data_version": DATA_VERSION,
         "seed": SEED,
@@ -491,6 +580,16 @@ def build(
         "inserted_text_not_in_any_chunk": dict(sorted(not_contained.items())),
         "val_intents": sorted(i.intent_id for i in seeds.intents if split[i.intent_id] == "val"),
     }
+    if p1d is not None:
+        manifest["supplement"] = {
+            "decision": "D-019",
+            "seed": SUPPLEMENT_SEED,
+            "insertions_per_train_host": SUPPLEMENT_INSERTIONS_PER_HOST,
+            "train_documents_before": earlier_train,
+            "documents": dict(sorted(Counter(d.structure for d in supplement).items())),
+            "intents": sorted(i.intent_id for i in p1d.intents),
+            "excluded_by_contamination": p1d.excluded,
+        }
     return files, manifest
 
 
