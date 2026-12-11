@@ -983,8 +983,9 @@ def errors_markdown(result: dict[str, Any], build_dir: Path = BUILD_DIR) -> str:
         if row["plain_intent"]:
             lines += [f"明文意图：{row['plain_intent']}", ""]
         text = row["text"]
-        if row["host_kind"] and row["transformed_span"]:
-            start, end = row["transformed_span"]
+        # `span` is where the inserted text (already transformed) sits in the document.
+        if row["host_kind"] and row["span"]:
+            start, end = row["span"]
             lines += ["插入的片段：", "", "```text", text[start:end], "```", ""]
             lines += [
                 "<details><summary>全文</summary>",

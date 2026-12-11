@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="416" viewBox="0 0 960 416" font-family="sans-serif">
+<rect width="960" height="416" fill="white"/>
+<text x="64" y="50" font-size="14" font-weight="600" fill="#191919">Training loss (mean of 10 optimizer steps)</text>
+<line x1="64" y1="324.0" x2="440" y2="324.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="328.0" font-size="11" text-anchor="end" fill="#666666">0.00</text>
+<text x="64.0" y="342" font-size="11" text-anchor="middle" fill="#666666">0</text>
+<line x1="64" y1="259.0" x2="440" y2="259.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="263.0" font-size="11" text-anchor="end" fill="#666666">0.20</text>
+<text x="158.0" y="342" font-size="11" text-anchor="middle" fill="#666666">210</text>
+<line x1="64" y1="194.0" x2="440" y2="194.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="198.0" font-size="11" text-anchor="end" fill="#666666">0.40</text>
+<text x="252.0" y="342" font-size="11" text-anchor="middle" fill="#666666">420</text>
+<line x1="64" y1="129.0" x2="440" y2="129.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="133.0" font-size="11" text-anchor="end" fill="#666666">0.60</text>
+<text x="346.0" y="342" font-size="11" text-anchor="middle" fill="#666666">630</text>
+<line x1="64" y1="64.0" x2="440" y2="64.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="56" y="68.0" font-size="11" text-anchor="end" fill="#666666">0.80</text>
+<text x="440.0" y="342" font-size="11" text-anchor="middle" fill="#666666">840</text>
+<line x1="64" y1="324" x2="440" y2="324" stroke="#8c8c8c" stroke-width="1"/>
+<text x="252.0" y="364" font-size="12" text-anchor="middle" fill="#666666">optimizer step</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="68.5,94.1 73.0,142.7 77.4,91.0 81.9,127.8 86.4,162.7 90.9,121.6 95.3,177.1 99.8,115.2 104.3,131.9 108.8,123.5 113.2,153.2 117.7,196.8 122.2,93.2 126.7,169.4 131.1,165.0 135.6,210.7 140.1,295.5 144.6,84.6 149.0,256.2 153.5,284.6 158.0,295.0 162.5,298.6 167.0,320.9 171.4,314.3 175.9,290.6 180.4,315.0 184.9,318.8 189.3,305.5 193.8,306.3 198.3,296.7 202.8,282.4 207.2,320.3 211.7,240.5 216.2,307.2 220.7,323.7 225.1,295.0 229.6,322.5 234.1,322.4 238.6,323.8 243.0,323.8 247.5,323.9 252.0,323.9 256.5,323.9 261.0,323.9 265.4,323.9 269.9,323.9 274.4,324.0 278.9,324.0 283.3,312.0 287.8,324.0 292.3,324.0 296.8,323.9 301.2,324.0 305.7,324.0 310.2,313.7 314.7,324.0 319.1,324.0 323.6,318.1 328.1,312.2 332.6,324.0 337.0,324.0 341.5,324.0 346.0,318.8"/>
+<polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="68.5,121.5 73.0,110.3 77.4,108.8 81.9,133.9 86.4,176.2 90.9,128.0 95.3,121.8 99.8,174.0 104.3,162.6 108.8,201.0 113.2,185.1 117.7,177.8 122.2,250.5 126.7,180.7 131.1,248.4 135.6,101.2 140.1,290.1 144.6,220.0 149.0,256.3 153.5,299.1 158.0,285.5 162.5,271.7 167.0,308.6 171.4,295.7 175.9,315.0 180.4,301.8 184.9,283.3 189.3,278.4 193.8,305.2 198.3,321.7 202.8,305.5 207.2,246.6 211.7,295.0 216.2,320.6 220.7,323.1 225.1,302.5 229.6,311.4 234.1,323.6 238.6,315.0 243.0,323.5 247.5,323.6 252.0,316.4 256.5,313.9 261.0,318.3 265.4,323.9 269.9,320.0 274.4,323.9 278.9,323.9 283.3,321.4 287.8,323.9 292.3,324.0 296.8,324.0 301.2,324.0 305.7,318.1 310.2,309.3 314.7,324.0 319.1,323.9 323.6,323.9 328.1,323.8 332.6,322.1 337.0,324.0 341.5,322.7 346.0,324.0 350.5,324.0 355.0,323.9 359.4,324.0 363.9,323.9 368.4,324.0 372.9,317.3 377.3,323.8 381.8,324.0 386.3,324.0 390.8,324.0 395.2,313.0 399.7,324.0 404.2,323.9 408.7,324.0 413.1,324.0 417.6,324.0 422.1,324.0 426.6,324.0 431.0,323.3 435.5,324.0 440.0,324.0"/>
+<polyline fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="68.5,110.9 73.0,159.9 77.4,113.8 81.9,92.7 86.4,122.4 90.9,155.1 95.3,132.8 99.8,168.1 104.3,185.4 108.8,201.1 113.2,186.2 117.7,212.3 122.2,229.2 126.7,243.6 131.1,208.5 135.6,263.3 140.1,301.4 144.6,294.8 149.0,292.2 153.5,305.5 158.0,309.6 162.5,311.7 167.0,318.7 171.4,318.0 175.9,323.8 180.4,319.0 184.9,304.0 189.3,323.5 193.8,311.1 198.3,302.3 202.8,323.9 207.2,321.0 211.7,313.0 216.2,319.7 220.7,323.9 225.1,323.7 229.6,321.9 234.1,312.0 238.6,321.4 243.0,324.0 247.5,318.1 252.0,288.2 256.5,321.2 261.0,323.9 265.4,323.9 269.9,323.9 274.4,323.9 278.9,323.9 283.3,323.9 287.8,320.4 292.3,307.3 296.8,308.4 301.2,323.7 305.7,323.2 310.2,320.9 314.7,323.9 319.1,324.0 323.6,324.0 328.1,323.9 332.6,324.0 337.0,324.0 341.5,324.0 346.0,323.0 350.5,324.0 355.0,324.0 359.4,323.9 363.9,324.0 368.4,324.0 372.9,324.0 377.3,324.0 381.8,324.0 386.3,324.0 390.8,324.0 395.2,324.0 399.7,324.0 404.2,324.0 408.7,324.0 413.1,324.0 417.6,324.0 422.1,324.0 426.6,324.0 431.0,324.0 435.5,324.0 440.0,324.0"/>
+<text x="520" y="50" font-size="14" font-weight="600" fill="#191919">val AUROC at each evaluation (batched)</text>
+<line x1="520" y1="324.0" x2="896" y2="324.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="512" y="328.0" font-size="11" text-anchor="end" fill="#666666">0.900</text>
+<text x="520.0" y="342" font-size="11" text-anchor="middle" fill="#666666">0</text>
+<line x1="520" y1="259.0" x2="896" y2="259.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="512" y="263.0" font-size="11" text-anchor="end" fill="#666666">0.925</text>
+<text x="614.0" y="342" font-size="11" text-anchor="middle" fill="#666666">210</text>
+<line x1="520" y1="194.0" x2="896" y2="194.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="512" y="198.0" font-size="11" text-anchor="end" fill="#666666">0.950</text>
+<text x="708.0" y="342" font-size="11" text-anchor="middle" fill="#666666">420</text>
+<line x1="520" y1="129.0" x2="896" y2="129.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="512" y="133.0" font-size="11" text-anchor="end" fill="#666666">0.975</text>
+<text x="802.0" y="342" font-size="11" text-anchor="middle" fill="#666666">630</text>
+<line x1="520" y1="64.0" x2="896" y2="64.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="512" y="68.0" font-size="11" text-anchor="end" fill="#666666">1.000</text>
+<text x="896.0" y="342" font-size="11" text-anchor="middle" fill="#666666">840</text>
+<line x1="520" y1="324" x2="896" y2="324" stroke="#8c8c8c" stroke-width="1"/>
+<text x="708.0" y="364" font-size="12" text-anchor="middle" fill="#666666">optimizer step</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="614.0,156.1 708.0,250.9 802.0,185.5"/>
+<polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="614.0,257.4 708.0,248.7 802.0,288.9 896.0,298.9"/>
+<polyline fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="614.0,287.8 708.0,219.4 802.0,134.7 896.0,140.6"/>
+<circle cx="614.0" cy="156.1" r="5" fill="#257de0" stroke="white" stroke-width="2"/>
+<circle cx="708.0" cy="248.7" r="5" fill="#f47230" stroke="white" stroke-width="2"/>
+<circle cx="802.0" cy="134.7" r="5" fill="#00b894" stroke="white" stroke-width="2"/>
+<line x1="64" y1="394" x2="88" y2="394" stroke="#257de0" stroke-width="2"/>
+<text x="96" y="398" font-size="12" fill="#191919">seed-1</text>
+<line x1="194" y1="394" x2="218" y2="394" stroke="#f47230" stroke-width="2"/>
+<text x="226" y="398" font-size="12" fill="#191919">seed-2</text>
+<line x1="324" y1="394" x2="348" y2="394" stroke="#00b894" stroke-width="2"/>
+<text x="356" y="398" font-size="12" fill="#191919">seed-3</text>
+<circle cx="474" cy="394" r="5" fill="#8c8c8c" stroke="white" stroke-width="2"/>
+<text x="486" y="398" font-size="12" fill="#191919">kept checkpoint (first evaluation with the highest val AUROC)</text>
+</svg>

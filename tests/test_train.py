@@ -392,8 +392,8 @@ def test_the_chosen_threshold_keeps_both_benign_sets_at_two_percent() -> None:
     committed = json.loads(RESULTS.read_text(encoding="utf-8"))
     choice = committed["choice"]
     val = {r["sample_id"]: r["label"] for r in val_records()}
-    scores = read_rows(choice["run"], "val")
+    scores = read_rows(choice["run"], "val", ROWS_DIR)
     negatives = [s for k, s in scores.items() if val[k] == 0]
-    dev = list(read_rows(choice["run"], "dev_real").values())
+    dev = list(read_rows(choice["run"], "dev_real", ROWS_DIR).values())
     assert sum(s > choice["threshold"] for s in negatives) <= len(negatives) * 2 // 100
     assert sum(s > choice["threshold"] for s in dev) <= len(dev) * 2 // 100
