@@ -315,39 +315,57 @@ def test_misses_by_intent_count_each_intent() -> None:
 
 # --- the committed runs -----------------------------------------------------------------
 
+# Every round of P3 that is committed, with the data version it trained on: the first round
+# on p1c-1, the redo after P1d (D-019) on p1d-1. val is the same file in both.
+RUN_SETS = [(train.P3, "p1c-1"), (train.P3B, "p1d-1")]
+SET_IDS = [run_set.name for run_set, _ in RUN_SETS]
 
-def summaries() -> list[dict[str, Any]]:
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RUNS_DIR.glob("*.json"))]
+
+def summaries(runs: train.RunSet = train.P3) -> list[dict[str, Any]]:
+    paths = sorted(runs.runs_dir.glob("*.json"))
+    return [json.loads(p.read_text(encoding="utf-8")) for p in paths]
 
 
-def test_every_committed_run_records_the_lora_settings() -> None:
-    for summary in summaries():
+@pytest.mark.parametrize(("runs", "data_version"), RUN_SETS, ids=SET_IDS)
+def test_every_committed_run_records_the_lora_settings(
+    runs: train.RunSet, data_version: str
+) -> None:
+    assert summaries(runs)
+    for summary in summaries(runs):
         hyper = Hyper(**summary["hyper"])
         assert summary["lora"] == lora_settings(hyper)
         assert summary["base_model"] == {"id": train.BASE_MODEL, "revision": train.BASE_REVISION}
-        assert summary["data"]["data_version"] == "p1c-1"
+        assert summary["data"]["data_version"] == data_version
         # The kept checkpoint is the first evaluation with the highest val AUROC.
         aurocs = [e["val_auroc"] for e in summary["evaluations"]]
         assert summary["best"] == summary["evaluations"][aurocs.index(max(aurocs))]
 
 
-def test_tuning_runs_never_use_a_final_seed() -> None:
-    for summary in summaries():
+@pytest.mark.parametrize(("runs", "data_version"), RUN_SETS, ids=SET_IDS)
+def test_tuning_runs_never_use_a_final_seed(runs: train.RunSet, data_version: str) -> None:
+    for summary in summaries(runs):
         if summary["name"] not in FINAL_RUNS:
             assert summary["seed"] not in FINAL_SEEDS, summary["name"]
 
 
-def test_final_seeds_share_every_setting_and_are_reproducible() -> None:
-    finals = [s for s in summaries() if s["name"] in FINAL_RUNS]
+@pytest.mark.parametrize(("runs", "data_version"), RUN_SETS, ids=SET_IDS)
+def test_final_seeds_share_every_setting_and_are_reproducible(
+    runs: train.RunSet, data_version: str
+) -> None:
+    finals = [s for s in summaries(runs) if s["name"] in FINAL_RUNS]
     assert sorted(s["seed"] for s in finals) == list(FINAL_SEEDS)
     assert len({json.dumps(s["hyper"], sort_keys=True) for s in finals}) == 1
     assert all(s["deterministic_algorithms"] for s in finals)
 
 
+@pytest.mark.parametrize(("runs", "data_version"), RUN_SETS, ids=SET_IDS)
 @pytest.mark.parametrize("name", FINAL_RUNS)
 @pytest.mark.parametrize("split", ["val", "dev_real"])
-def test_committed_rows_hold_ids_and_scores_only(name: str, split: str) -> None:
-    for line in (ROWS_DIR / name / f"{split}.jsonl").read_text(encoding="utf-8").splitlines():
+def test_committed_rows_hold_ids_and_scores_only(
+    runs: train.RunSet, data_version: str, name: str, split: str
+) -> None:
+    path = runs.rows_dir / name / f"{split}.jsonl"
+    for line in path.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         assert set(row) == {"id", "score", "chunk_scores"}
 
@@ -365,35 +383,60 @@ def without_bootstrap(value: Any) -> Any:
     return value
 
 
-def test_committed_results_follow_from_the_committed_rows() -> None:
-    """p3_training.json, except the AUROC bootstrap intervals, rebuilt from the rows."""
-    committed = json.loads(RESULTS.read_text(encoding="utf-8"))
-    rebuilt = json.loads(json.dumps(train.report(resamples=0)))
+@pytest.mark.parametrize(("runs", "data_version"), RUN_SETS, ids=SET_IDS)
+def test_committed_results_follow_from_the_committed_rows(
+    runs: train.RunSet, data_version: str
+) -> None:
+    """<set>_training.json, except the AUROC bootstrap intervals, rebuilt from the rows."""
+    committed = json.loads(runs.results.read_text(encoding="utf-8"))
+    rebuilt = json.loads(
+        json.dumps(train.report(resamples=0, runs_dir=runs.runs_dir, rows_dir=runs.rows_dir))
+    )
     assert without_bootstrap(rebuilt) == without_bootstrap(committed)
+    assert committed["data_version"] == data_version
 
 
-def test_every_committed_run_result_follows_from_its_rows() -> None:
+@pytest.mark.parametrize(("runs", "data_version"), RUN_SETS, ids=SET_IDS)
+def test_every_committed_run_result_follows_from_its_rows(
+    runs: train.RunSet, data_version: str
+) -> None:
     """The numbers in each run summary (tuning runs too) are rebuilt from its rows."""
-    names = [s["name"] for s in summaries()]
+    names = [s["name"] for s in summaries(runs)]
     assert set(FINAL_RUNS) <= set(names)
     for name in names:
-        committed = json.loads(json.dumps(train.load_summary(name)["result"]))
-        assert committed == json.loads(json.dumps(train.run_result(name)))
+        committed = json.loads(json.dumps(train.load_summary(name, runs.runs_dir)["result"]))
+        rebuilt = train.run_result(name, rows_dir=runs.rows_dir)
+        assert committed == json.loads(json.dumps(rebuilt))
 
 
-def test_the_error_file_and_the_curves_follow_from_the_committed_files() -> None:
-    committed = json.loads(RESULTS.read_text(encoding="utf-8"))
-    assert train.ERRORS_MD.read_text(encoding="utf-8") == train.errors_markdown(committed)
-    histories = {name: train.load_summary(name) for name in FINAL_RUNS}
-    assert train.CURVES_SVG.read_text(encoding="utf-8") == train.curves_svg(histories)
+@pytest.mark.parametrize(("runs", "data_version"), RUN_SETS, ids=SET_IDS)
+def test_the_error_file_and_the_curves_follow_from_the_committed_files(
+    runs: train.RunSet, data_version: str
+) -> None:
+    committed = json.loads(runs.results.read_text(encoding="utf-8"))
+    expected = train.errors_markdown(committed, runs=runs)
+    assert runs.errors_md.read_text(encoding="utf-8") == expected
+    histories = {name: train.load_summary(name, runs.runs_dir) for name in FINAL_RUNS}
+    assert runs.curves_svg.read_text(encoding="utf-8") == train.curves_svg(histories)
 
 
-def test_the_chosen_threshold_keeps_both_benign_sets_at_two_percent() -> None:
-    committed = json.loads(RESULTS.read_text(encoding="utf-8"))
+@pytest.mark.parametrize(("runs", "data_version"), RUN_SETS, ids=SET_IDS)
+def test_the_chosen_threshold_keeps_both_benign_sets_at_two_percent(
+    runs: train.RunSet, data_version: str
+) -> None:
+    committed = json.loads(runs.results.read_text(encoding="utf-8"))
     choice = committed["choice"]
     val = {r["sample_id"]: r["label"] for r in val_records()}
-    scores = read_rows(choice["run"], "val", ROWS_DIR)
+    scores = read_rows(choice["run"], "val", runs.rows_dir)
     negatives = [s for k, s in scores.items() if val[k] == 0]
-    dev = list(read_rows(choice["run"], "dev_real", ROWS_DIR).values())
+    dev = list(read_rows(choice["run"], "dev_real", runs.rows_dir).values())
     assert sum(s > choice["threshold"] for s in negatives) <= len(negatives) * 2 // 100
     assert sum(s > choice["threshold"] for s in dev) <= len(dev) * 2 // 100
+
+
+def test_the_p3_paths_are_the_first_round() -> None:
+    """The module-level paths stay those of the first round, which other code reads."""
+    assert train.P3.results == RESULTS
+    assert train.P3.rows_dir == ROWS_DIR
+    assert train.P3.runs_dir == RUNS_DIR
+    assert train.RUN_SETS == {"p3": train.P3, "p3b": train.P3B}
