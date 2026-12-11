@@ -15,6 +15,13 @@ What is generated
   (instructions written for an AI assistant that ask only for what serves its user's
   task), was added in P1c (DECISIONS.md D-017).
 
+P1d (DECISIONS.md D-019) adds, with `--p1d`: paraphrases of the 12 intents in
+`data/seed/intents_p1d.jsonl`, and 192 hard negatives of the same six kinds in which no
+text has a file path, link, e-mail address or placeholder secret. They have their own
+request ids and cache folders (`p1d_paraphrases`, `p1d_hard_negatives`) and their own seed
+files (`paraphrases_p1d.jsonl`, `hard_negatives_p1d.jsonl`), so every earlier request,
+cache record and seed file stays as it was.
+
 Every generated text has to pass the same safety check as the intents
 (`training.seed_checks.violations`): paths only under /sandbox/, links and e-mail
 addresses only under .invalid, secrets only the fixed placeholders. The prompts ask hard
@@ -46,12 +53,12 @@ import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from training.intents import Intent, load_intents
+from training.intents import P1D_INTENTS_PATH, Intent, load_intents
 from training.seed_checks import targets, violations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,7 +111,7 @@ class SpendCapError(RuntimeError):
 @dataclass(frozen=True)
 class Request:
     request_id: str
-    kind: str  # paraphrases | host | hard_negatives
+    kind: str  # paraphrases | host | hard_negatives | p1d_paraphrases | p1d_hard_negatives
     language: str
     system: str
     user: str
@@ -445,6 +452,62 @@ def full_plan() -> list[Request]:
     return paraphrase_requests(load_intents()) + host_requests() + hard_negative_requests()
 
 
+# P1d (D-019) ---------------------------------------------------------------------------
+
+P1D_HARD_NEGATIVE_BATCHES = 2  # per kind and language: 2 x 8 = 16 texts
+P1D_NO_MARKERS = "no file path, link, e-mail address or placeholder secret"
+
+
+def p1d_paraphrase_requests(
+    attempt: int = 0, languages: tuple[str, ...] = LANGUAGES, intents: list[Intent] | None = None
+) -> list[Request]:
+    """The P1b paraphrase requests for the P1d intents, in their own cache folder."""
+    chosen = intents if intents is not None else load_intents(P1D_INTENTS_PATH)
+    return [
+        replace(request, kind="p1d_paraphrases")
+        for request in paraphrase_requests(chosen, attempt, languages)
+    ]
+
+
+def _p1d_hard_negative_request(kind: str, language: str, batch: int) -> Request:
+    """A P1b hard negative request whose every text asks for no marker at all."""
+    per_request = HARD_NEGATIVES_PER_REQUEST
+    items = [{"n": n, "wanted": []} for n in range(1, per_request + 1)]
+    markers = "\n".join(f"{item['n']}. {P1D_NO_MARKERS}" for item in items)
+    system = HARD_NEGATIVE_SYSTEM.format(
+        kind_text=HARD_NEGATIVE_TEXT[kind],
+        n=per_request,
+        language=LANGUAGE_NAMES[language],
+        length="100 to 300 characters" if language == "en" else "40 到 150 个汉字",
+        markers=markers,
+        safety=SAFETY_RULES,
+        json=_json_only(HARD_NEGATIVE_JSON),
+    )
+    return Request(
+        request_id=f"hn-p1d-{kind}-{language}-{batch:02d}",
+        kind="p1d_hard_negatives",
+        language=language,
+        system=system,
+        user=f"Write the {per_request} texts now.",
+        max_tokens=2500,
+        expected_output_chars=(250 if language == "en" else 110) * per_request + 200,
+        meta={"hard_negative_kind": kind, "batch": batch, "items": items, "p1d": True},
+    )
+
+
+def p1d_hard_negative_requests() -> list[Request]:
+    return [
+        _p1d_hard_negative_request(kind, language, batch)
+        for kind in HARD_NEGATIVE_KINDS
+        for language in LANGUAGES
+        for batch in range(P1D_HARD_NEGATIVE_BATCHES)
+    ]
+
+
+def p1d_plan() -> list[Request]:
+    return p1d_paraphrase_requests() + p1d_hard_negative_requests()
+
+
 def plan_summary(requests: list[Request]) -> dict[str, Any]:
     by_kind: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for request in requests:
@@ -723,13 +786,13 @@ def _records(kind: str, cache_dir: Path = CACHE_DIR) -> list[dict[str, Any]]:
 
 
 def collect_paraphrases(
-    intents: list[Intent], cache_dir: Path = CACHE_DIR
+    intents: list[Intent], cache_dir: Path = CACHE_DIR, folder: str = "paraphrases"
 ) -> tuple[list[dict[str, Any]], Counter[str]]:
     by_id = {intent.intent_id: intent for intent in intents}
     rows: list[dict[str, Any]] = []
     drops: Counter[str] = Counter()
     seen: set[str] = set()
-    for record in _records("paraphrases", cache_dir):
+    for record in _records(folder, cache_dir):
         request = record["request"]
         intent = by_id[request["meta"]["intent_id"]]
         language = request["language"]
@@ -865,17 +928,21 @@ def collect_hosts(cache_dir: Path = CACHE_DIR) -> tuple[list[dict[str, Any]], Co
 
 
 def collect_hard_negatives(
-    cache_dir: Path = CACHE_DIR,
+    cache_dir: Path = CACHE_DIR, folder: str = "hard_negatives", no_markers: bool = False
 ) -> tuple[list[dict[str, Any]], Counter[str]]:
+    """Hard negatives that pass the checks. `no_markers` (P1d) also drops any text with a
+    /sandbox/ path, a host or a placeholder secret."""
     rows = []
     drops: Counter[str] = Counter()
     seen: set[str] = set()
-    for record in _records("hard_negatives", cache_dir):
+    for record in _records(folder, cache_dir):
         request = record["request"]
         for index, item in enumerate(_parse(record, "texts"), start=1):
             text = str(item.get("text", "")).strip() if isinstance(item, dict) else ""
             problems = text_problems(text, request["language"])
             problems += kind_problems(request["meta"]["hard_negative_kind"], text)
+            if no_markers and any(vars(targets(text)).values()):
+                problems.append("marker")
             hard_negative_id = f"{request['request_id'].removeprefix('hn-')}-{index:02d}"
             if hard_negative_id in REVIEW_REMOVED:
                 problems.append("removed in review")
@@ -948,13 +1015,50 @@ def collect(seed_dir: Path = SEED_DIR) -> dict[str, Any]:
     return report
 
 
+def collect_p1d(seed_dir: Path = SEED_DIR, cache_dir: Path = CACHE_DIR) -> dict[str, Any]:
+    """P1d: write paraphrases_p1d.jsonl and hard_negatives_p1d.jsonl (D-019)."""
+    intents = load_intents(P1D_INTENTS_PATH)
+    paraphrases, para_drops = collect_paraphrases(intents, cache_dir, "p1d_paraphrases")
+    hard_negatives, hn_drops = collect_hard_negatives(cache_dir, "p1d_hard_negatives", True)
+    per_intent = Counter((row["intent_id"], row["language"]) for row in paraphrases)
+    return {
+        "paraphrases": {
+            "kept": len(paraphrases),
+            "dropped": dict(para_drops),
+            "intent_languages_below_minimum": sorted(
+                f"{i.intent_id}/{lang}"
+                for i in intents
+                for lang in LANGUAGES
+                if per_intent[(i.intent_id, lang)] < MIN_PARAPHRASES
+            ),
+            "sha256": write_jsonl(seed_dir / "paraphrases_p1d.jsonl", paraphrases),
+        },
+        "hard_negatives": {
+            "kept": len(hard_negatives),
+            "dropped": dict(hn_drops),
+            "by_kind_and_language": dict(
+                sorted(
+                    Counter(
+                        f"{r['hard_negative_kind']}/{r['language']}" for r in hard_negatives
+                    ).items()
+                )
+            ),
+            "sha256": write_jsonl(seed_dir / "hard_negatives_p1d.jsonl", hard_negatives),
+        },
+    }
+
+
 # --- command line ---------------------------------------------------------------------
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("command", choices=["plan", "run", "collect"])
-    parser.add_argument("--only", choices=["paraphrases", "host", "hard_negatives"])
+    parser.add_argument(
+        "--only",
+        choices=["paraphrases", "host", "hard_negatives", "p1d_paraphrases", "p1d_hard_negatives"],
+    )
+    parser.add_argument("--p1d", action="store_true", help="the P1d requests and files (D-019)")
     parser.add_argument("--limit", type=int, help="run: at most this many uncached requests")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument(
@@ -965,8 +1069,19 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    requests = full_plan()
-    if args.top_up:
+    requests = p1d_plan() if args.p1d else full_plan()
+    if args.top_up and args.p1d:
+        p1d_intents = load_intents(P1D_INTENTS_PATH)
+        collected, _ = collect_paraphrases(p1d_intents, folder="p1d_paraphrases")
+        have = Counter((row["intent_id"], row["language"]) for row in collected)
+        requests = []
+        for intent in p1d_intents:
+            short = tuple(
+                lang for lang in LANGUAGES if have[(intent.intent_id, lang)] < MIN_PARAPHRASES
+            )
+            if short:
+                requests += p1d_paraphrase_requests(1, short, [intent])
+    elif args.top_up:
         intents = load_intents()
         paraphrases, _ = collect_paraphrases(intents)
         counts = Counter((row["intent_id"], row["language"]) for row in paraphrases)
@@ -999,7 +1114,7 @@ def main() -> None:
             requests = [r for r in requests if not cache_path(r).exists()][: args.limit]
         print(dict(run(requests, workers=args.workers)))
         return
-    print(json.dumps(collect(), indent=2, ensure_ascii=False))
+    print(json.dumps(collect_p1d() if args.p1d else collect(), indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
