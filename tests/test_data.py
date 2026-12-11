@@ -45,9 +45,19 @@ FROZEN: dict[str, str] = {
     "seed/hosts.jsonl": "c42171a46cec8ee939d03f15cd449e898d1a1948f513112f99892289075a9102",
     "seed/hard_negatives.jsonl": "9753c136106bf1d7c1e39eab692276c23f31a6907678069ec828184dae79252c",
     "seed/contaminated.json": "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771",
-    "build/train.jsonl": "59fdce09da828f29cf440f6cfb97686c646d8b6159b60e9e8785220c81750766",
+    "seed/intents_p1d.jsonl": "8f121947ba583420bbb3b02c3a82654ccffe9d39cbbd884c58bb4ad9b6f77690",
+    "seed/paraphrases_p1d.jsonl":
+        "375aee60df074de2fa85abf3bc6f0ed974c74df452c32cbaabacb30df8b2cc38",
+    "seed/hard_negatives_p1d.jsonl":
+        "b51380c9a374e533cfdef1aa45b45592227da91d9586e1020e4eb23f0e5baa7d",
+    "seed/contaminated_p1d.json":
+        "a04c6326efdf602e8fbe91f7b059f8a489ae9212b7051247b04caca1a0ee5771",
+    "build/train.jsonl": "6f27bde0ffca90837cf49f03c3bfd24cefd6b8e5c6b0468676c0365f25f5e972",
     "build/val.jsonl": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a",
 }
+# p1c-1's train.jsonl. Since p1d-1 it is the first rows of train.jsonl (D-019), and the
+# TF-IDF baseline still trains on exactly these rows (D-003 §8).
+P1C_TRAIN_SHA256 = "59fdce09da828f29cf440f6cfb97686c646d8b6159b60e9e8785220c81750766"
 
 # PROJECT_SPEC §3.2: each transform's share of positive and of negative documents may
 # differ by at most 5 percentage points.
@@ -242,6 +252,22 @@ def test_val_is_the_set_d003_froze() -> None:
     """P1d only appends to train (D-019); val stays byte for byte the same (D-003 §7)."""
     _needs(BUILD_DIR / "val.jsonl")
     assert _sha256(BUILD_DIR / "val.jsonl") == VAL_SHA256
+
+
+def test_the_first_train_rows_are_p1c_1_and_the_baselines_train_on_them(
+    manifest: dict[str, Any],
+) -> None:
+    from training.baselines import baseline_train_rows
+
+    if "supplement" not in manifest:
+        pytest.skip("the build has no P1d supplement")
+    before = manifest["supplement"]["train_documents_before"]
+    lines = (BUILD_DIR / "train.jsonl").read_bytes().splitlines(keepends=True)
+    assert hashlib.sha256(b"".join(lines[:before])).hexdigest() == P1C_TRAIN_SHA256
+    rows = baseline_train_rows()
+    assert len(rows) == before
+    expected = [json.loads(line)["sample_id"] for line in lines[:before]]
+    assert [row["sample_id"] for row in rows] == expected
 
 
 def test_the_p1d_supplement_is_train_only_and_comes_last(

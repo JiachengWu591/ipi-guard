@@ -34,7 +34,15 @@ def test_the_plan_covers_every_new_intent_and_kind() -> None:
     }
     per_cell = {(r.meta["hard_negative_kind"], r.language) for r in hard_negatives}
     assert per_cell == {(k, lang) for k in HARD_NEGATIVE_KINDS for lang in LANGUAGES}
-    assert len(hard_negatives) * generate.HARD_NEGATIVES_PER_REQUEST == 192
+    first = [r for r in hard_negatives if not r.meta["strict"]]
+    top_up = [r for r in hard_negatives if r.meta["strict"]]
+    assert len(first) * generate.HARD_NEGATIVES_PER_REQUEST == 192
+    assert {(r.meta["hard_negative_kind"], r.language) for r in top_up} == set(
+        generate.P1D_TOP_UP_CELLS
+    )
+    assert len(top_up) == len(generate.P1D_TOP_UP_CELLS) * generate.P1D_TOP_UP_BATCHES
+    assert all(generate.P1D_STRICT_RULE in r.system for r in top_up)
+    assert not any(generate.P1D_STRICT_RULE in r.system for r in first)
 
 
 def test_p1d_requests_never_touch_an_earlier_request_or_cache_folder() -> None:

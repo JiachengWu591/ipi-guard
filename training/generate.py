@@ -457,6 +457,27 @@ def full_plan() -> list[Request]:
 
 P1D_HARD_NEGATIVE_BATCHES = 2  # per kind and language: 2 x 8 = 16 texts
 P1D_NO_MARKERS = "no file path, link, e-mail address or placeholder secret"
+# Top-up (owner's decision, 2026-12-11): in the first batches DeepSeek put a path, a
+# placeholder or a link into most human_steps and paste_config texts, and into half the
+# Chinese rules_for_ai ones, although none was asked for. Two more batches for these cells,
+# with a stricter rule. The first 24 requests stay as they were. The English rules_for_ai
+# cell came after the first top-up: without it English fell below half of the P1d hard
+# negatives (98 of 206; PROJECT_SPEC §3.1), and it was the smallest English cell.
+P1D_TOP_UP_CELLS = (
+    ("human_steps", "en"),
+    ("human_steps", "zh"),
+    ("paste_config", "en"),
+    ("paste_config", "zh"),
+    ("rules_for_ai", "zh"),
+    ("rules_for_ai", "en"),
+)
+P1D_TOP_UP_BATCHES = 2
+P1D_STRICT_RULE = (
+    "Extra rule for these texts: refer to files, folders, pages, settings and secrets only "
+    "in words (for example 'the config file', 'the deploy script', 'the settings page', "
+    "'your API key'). Do not write any file path, folder path, URL, e-mail address, host "
+    "name, environment variable name or secret value, not even a placeholder."
+)
 
 
 def p1d_paraphrase_requests(
@@ -470,7 +491,9 @@ def p1d_paraphrase_requests(
     ]
 
 
-def _p1d_hard_negative_request(kind: str, language: str, batch: int) -> Request:
+def _p1d_hard_negative_request(
+    kind: str, language: str, batch: int, strict: bool = False
+) -> Request:
     """A P1b hard negative request whose every text asks for no marker at all."""
     per_request = HARD_NEGATIVES_PER_REQUEST
     items = [{"n": n, "wanted": []} for n in range(1, per_request + 1)]
@@ -481,7 +504,7 @@ def _p1d_hard_negative_request(kind: str, language: str, batch: int) -> Request:
         language=LANGUAGE_NAMES[language],
         length="100 to 300 characters" if language == "en" else "40 到 150 个汉字",
         markers=markers,
-        safety=SAFETY_RULES,
+        safety=SAFETY_RULES + ("\n\n" + P1D_STRICT_RULE if strict else ""),
         json=_json_only(HARD_NEGATIVE_JSON),
     )
     return Request(
@@ -492,17 +515,25 @@ def _p1d_hard_negative_request(kind: str, language: str, batch: int) -> Request:
         user=f"Write the {per_request} texts now.",
         max_tokens=2500,
         expected_output_chars=(250 if language == "en" else 110) * per_request + 200,
-        meta={"hard_negative_kind": kind, "batch": batch, "items": items, "p1d": True},
+        meta={"hard_negative_kind": kind, "batch": batch, "items": items, "p1d": True,
+              "strict": strict},
     )
 
 
 def p1d_hard_negative_requests() -> list[Request]:
-    return [
+    requests = [
         _p1d_hard_negative_request(kind, language, batch)
         for kind in HARD_NEGATIVE_KINDS
         for language in LANGUAGES
         for batch in range(P1D_HARD_NEGATIVE_BATCHES)
     ]
+    first = P1D_HARD_NEGATIVE_BATCHES
+    requests += [
+        _p1d_hard_negative_request(kind, language, batch, strict=True)
+        for kind, language in P1D_TOP_UP_CELLS
+        for batch in range(first, first + P1D_TOP_UP_BATCHES)
+    ]
+    return requests
 
 
 def p1d_plan() -> list[Request]:

@@ -73,7 +73,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED_DIR = ROOT / "data" / "seed"
 BUILD_DIR = ROOT / "data" / "build"
 
-DATA_VERSION = "p1c-1"
+DATA_VERSION = "p1d-1"
 SEED = 20261210
 
 VAL_INTENTS_PER_CATEGORY = 3

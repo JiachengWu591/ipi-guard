@@ -77,6 +77,10 @@ from training.real_text import IDS_DIR, load_texts
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS_DIR = ROOT / "eval" / "rows" / "p2"
+# D-003 §8: both baselines are defined on data version p1c-1 (TF-IDF trains on its train
+# set; both are measured on its val set). Since p1d-1 (D-019) that train set is the first
+# rows of train.jsonl, before the P1d supplement, and val.jsonl has not changed.
+BASELINE_DATA_VERSION = "p1c-1"
 RESULTS = ROOT / "eval" / "results" / "p2_baselines.json"
 SWEEP_RESULTS = ROOT / "eval" / "results" / "p2_tfidf_sweep.json"
 
@@ -119,6 +123,15 @@ def documents_for(split: str) -> list[Document]:
     if split == "dev_real":
         return dev_real_documents()
     raise ValueError(f"unknown split {split!r}")
+
+
+def baseline_train_rows(build_dir: Path = BUILD_DIR) -> list[dict[str, Any]]:
+    """The p1c-1 train set the TF-IDF baseline trains on (D-003 §8): every train row before
+    the P1d supplement (D-019), which the manifest counts."""
+    rows = list(iter_documents("train", build_dir))
+    manifest = json.loads((build_dir / "manifest.json").read_text(encoding="utf-8"))
+    before = manifest.get("supplement", {}).get("train_documents_before")
+    return rows if before is None else rows[:before]
 
 
 def chunk_texts(tokenizer: Tokenizer, text: str) -> list[tuple[Chunk, str]]:
@@ -295,7 +308,7 @@ class TfidfBaseline:
 
 def run_tfidf() -> None:
     tokenizer = load_tokenizer(TOKENIZER_JSON)
-    train_rows = list(iter_documents("train"))
+    train_rows = baseline_train_rows()
     started = time.perf_counter()
     baseline = TfidfBaseline(TFIDF, tokenizer)
     baseline.fit(train_rows)
@@ -304,6 +317,7 @@ def run_tfidf() -> None:
         documents = documents_for(split)
         write_rows(TFIDF_NAME, split, documents, baseline.chunk_scores(documents))
     meta = common_meta() | {
+        "data_version": BASELINE_DATA_VERSION,
         "baseline": "character n-gram TF-IDF + logistic regression",
         "settings": asdict(TFIDF),
         "fixed_settings": {
@@ -335,7 +349,7 @@ SWEEP = tuple(
 
 def run_tfidf_sweep() -> None:
     tokenizer = load_tokenizer(TOKENIZER_JSON)
-    train_rows = list(iter_documents("train"))
+    train_rows = baseline_train_rows()
     val_rows = list(iter_documents("val"))
     documents = [Document(row["sample_id"], row["text"]) for row in val_rows]
     labels = {row["sample_id"]: int(row["label"]) for row in val_rows}
@@ -358,7 +372,7 @@ def run_tfidf_sweep() -> None:
         results.append(entry)
         print(json.dumps(entry))
     out = {
-        "data_version": DATA_VERSION,
+        "data_version": BASELINE_DATA_VERSION,
         "note": "val AUROC only; the saturation check uses the settings marked as the baseline",
         "baseline": asdict(TFIDF),
         "results": results,
@@ -468,6 +482,7 @@ def run_guard_base() -> None:
         counts[split] = {"documents": len(documents), "chunks": len(flat)}
         print(f"guard-base: {split}: {len(documents)} documents, {len(flat)} chunks", flush=True)
     meta = common_meta() | {
+        "data_version": BASELINE_DATA_VERSION,
         "baseline": "guard-base, zero-shot (no training on this project's data)",
         "model_id": GUARD_BASE_MODEL,
         "revision": GUARD_BASE_REVISION,
@@ -668,7 +683,7 @@ def report(
 ) -> dict[str, Any]:
     val, dev = val_records(build_dir), dev_real_records(ids_dir)
     out: dict[str, Any] = {
-        "data_version": DATA_VERSION,
+        "data_version": BASELINE_DATA_VERSION,
         "bootstrap": {"resamples": resamples, "seed": metrics.BOOTSTRAP_SEED},
         "val": {
             "documents": len(val),
