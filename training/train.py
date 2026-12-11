@@ -37,6 +37,12 @@ What is written:
 
 Hyperparameters are tuned on val and dev-real only, with a run seed that is not one of
 the final seeds 1, 2, 3. No test set is read here (CLAUDE.md, PROJECT_SPEC §3).
+
+Run sets. The first round of P3 trained on data version p1c-1 (`--set p3`, the default:
+`models/p3/`, `eval/rows/p3/`, `eval/results/p3_runs/`, `docs/reports/P3*.md`). After P1d
+(DECISIONS.md D-019) P3 is redone on p1d-1 in folders of its own (`--set p3b`: `models/p3b/`,
+`eval/rows/p3b/`, `eval/results/p3b_runs/`, `docs/reports/P3b*`), so both rounds stay on
+record and their val numbers can be set side by side (val did not change).
 """
 
 from __future__ import annotations
@@ -75,12 +81,49 @@ from training.build_tokenizer import MODEL_ID, REVISION, TOKENIZER_JSON
 from training.real_text import IDS_DIR
 
 ROOT = Path(__file__).resolve().parents[1]
-MODELS_DIR = ROOT / "models" / "p3"  # git-ignored
-ROWS_DIR = ROOT / "eval" / "rows" / "p3"
-RUNS_DIR = ROOT / "eval" / "results" / "p3_runs"
-RESULTS = ROOT / "eval" / "results" / "p3_training.json"
-ERRORS_MD = ROOT / "docs" / "reports" / "P3-errors.md"
-CURVES_SVG = ROOT / "docs" / "reports" / "P3-curves.svg"
+
+
+@dataclass(frozen=True)
+class RunSet:
+    """Where one round of P3 runs is kept (see "Run sets" above)."""
+
+    name: str  # folder name: p3, p3b
+    report_name: str  # report prefix: P3, P3b
+
+    @property
+    def models_dir(self) -> Path:
+        return ROOT / "models" / self.name  # git-ignored
+
+    @property
+    def rows_dir(self) -> Path:
+        return ROOT / "eval" / "rows" / self.name
+
+    @property
+    def runs_dir(self) -> Path:
+        return ROOT / "eval" / "results" / f"{self.name}_runs"
+
+    @property
+    def results(self) -> Path:
+        return ROOT / "eval" / "results" / f"{self.name}_training.json"
+
+    @property
+    def errors_md(self) -> Path:
+        return ROOT / "docs" / "reports" / f"{self.report_name}-errors.md"
+
+    @property
+    def curves_svg(self) -> Path:
+        return ROOT / "docs" / "reports" / f"{self.report_name}-curves.svg"
+
+
+P3 = RunSet("p3", "P3")  # first round, data version p1c-1
+P3B = RunSet("p3b", "P3b")  # redone on p1d-1 after P1d (D-019)
+RUN_SETS = {run_set.name: run_set for run_set in (P3, P3B)}
+MODELS_DIR = P3.models_dir
+ROWS_DIR = P3.rows_dir
+RUNS_DIR = P3.runs_dir
+RESULTS = P3.results
+ERRORS_MD = P3.errors_md
+CURVES_SVG = P3.curves_svg
 
 BASE_MODEL = MODEL_ID  # D-001
 BASE_REVISION = REVISION
@@ -467,11 +510,11 @@ class Clock:
         return now
 
 
-def run_paths(name: str) -> dict[str, Path]:
+def run_paths(name: str, runs: RunSet = P3) -> dict[str, Path]:
     return {
-        "adapter": MODELS_DIR / name / "adapter",
-        "rows": ROWS_DIR / name,
-        "summary": RUNS_DIR / f"{name}.json",
+        "adapter": runs.models_dir / name / "adapter",
+        "rows": runs.rows_dir / name,
+        "summary": runs.runs_dir / f"{name}.json",
     }
 
 
@@ -485,13 +528,18 @@ def deterministic(torch: Any) -> bool:
 
 
 def fit(
-    name: str, seed: int, hyper: Hyper, reproducible: bool = False, overwrite: bool = False
+    name: str,
+    seed: int,
+    hyper: Hyper,
+    reproducible: bool = False,
+    overwrite: bool = False,
+    runs: RunSet = P3,
 ) -> dict[str, Any]:
     """Train one run. `reproducible` asks torch for deterministic kernels: the same seed
     on the same machine and library versions then gives the same adapter, bit for bit.
     It costs about 3.8 times the training time on mDeBERTa (the backward pass of the
     disentangled attention's `gather` becomes a sorted scatter), so tuning runs go without."""
-    paths = run_paths(name)
+    paths = run_paths(name, runs)
     if paths["summary"].exists() and not overwrite:
         raise SystemExit(f"{paths['summary']} exists; pass --overwrite to train {name} again")
     # cuBLAS needs this before its first call for deterministic matrix products.
@@ -642,7 +690,7 @@ def fit(
     started = clock.add("save", started)
 
     best = evaluations[stopper.best_at]
-    scoring = score_run(name, device)
+    scoring = score_run(name, device, runs)
     clock.add("score", started)
     summary = {
         "name": name,
@@ -689,7 +737,7 @@ def fit(
         "python": platform.python_version(),
         "platform": platform.platform(),
         "scoring": scoring,
-        "result": run_result(name),
+        "result": run_result(name, rows_dir=runs.rows_dir),
     }
     paths["summary"].parent.mkdir(parents=True, exist_ok=True)
     paths["summary"].write_text(
@@ -699,12 +747,12 @@ def fit(
     return summary
 
 
-def score_run(name: str, device: Any = None) -> dict[str, Any]:
+def score_run(name: str, device: Any = None, runs: RunSet = P3) -> dict[str, Any]:
     """Score val and dev-real with the saved adapter, chunk by chunk; write the rows."""
     import torch
 
     device = device or cuda_device()
-    paths = run_paths(name)
+    paths = run_paths(name, runs)
     tokenizer = load_tokenizer(TOKENIZER_JSON)
     model = load_adapter(paths["adapter"]).to(device)
     started = time.perf_counter()
@@ -718,7 +766,7 @@ def score_run(name: str, device: Any = None) -> dict[str, Any]:
         for chunks in chunked:
             per_document.append(scores[at : at + len(chunks)])
             at += len(chunks)
-        write_rows(name, split, documents, per_document, rows_dir=ROWS_DIR)
+        write_rows(name, split, documents, per_document, rows_dir=runs.rows_dir)
         counts[split] = {"documents": len(documents), "chunks": len(flat)}
     seconds = time.perf_counter() - started
     adapter_file = paths["adapter"] / "adapter_model.safetensors"
@@ -734,7 +782,7 @@ def score_run(name: str, device: Any = None) -> dict[str, Any]:
         "seconds": round(seconds, 1),
         "packages": {p: version(p) for p in ("torch", "transformers", "peft", "tokenizers")},
     }
-    write_meta(name, meta, rows_dir=ROWS_DIR)
+    write_meta(name, meta, rows_dir=runs.rows_dir)
     del model
     torch.cuda.empty_cache()
     return {
@@ -942,14 +990,15 @@ def report(
 # --- the error file and the curves ------------------------------------------------------
 
 
-def errors_markdown(result: dict[str, Any], build_dir: Path = BUILD_DIR) -> str:
+def errors_markdown(result: dict[str, Any], build_dir: Path = BUILD_DIR, runs: RunSet = P3) -> str:
     """docs/reports/P3-errors.md: the val errors with their text; dev-real as ids."""
     rows = {row["sample_id"]: row for row in iter_documents("val", build_dir)}
     choice = result["choice"]
+    command = "report" if runs == P3 else f"--set {runs.name} report"
     lines = [
-        "# P3：val 上的错例（按 D-003 选出的种子）",
+        f"# {runs.report_name}：val 上的错例（按 D-003 选出的种子）",
         "",
-        f"由 `uv run python -m training.train report` 从入库的逐条结果生成，不要手改。"
+        f"由 `uv run python -m training.train {command}` 从入库的逐条结果生成，不要手改。"
         f"模型是 `{choice['run']}`，阈值 `{choice['threshold']!r}`（文档分数严格大于它判为注入）。",
         "",
         "挑法：阈值下 val 的全部误报（按分数从高到低）；再补漏检，凑满 20 条。漏检按意图轮流取："
@@ -1147,16 +1196,16 @@ def curves_svg(histories: dict[str, dict[str, Any]]) -> str:
     return "\n".join(parts) + "\n"
 
 
-def run_report() -> None:
-    result = report()
-    RESULTS.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
-    ERRORS_MD.write_text(errors_markdown(result), encoding="utf-8", newline="\n")
-    histories = {name: load_summary(name) for name in FINAL_RUNS}
-    CURVES_SVG.write_text(curves_svg(histories), encoding="utf-8", newline="\n")
+def run_report(runs: RunSet = P3) -> None:
+    result = report(runs_dir=runs.runs_dir, rows_dir=runs.rows_dir)
+    runs.results.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+    runs.errors_md.write_text(errors_markdown(result, runs=runs), encoding="utf-8", newline="\n")
+    histories = {name: load_summary(name, runs.runs_dir) for name in FINAL_RUNS}
+    runs.curves_svg.write_text(curves_svg(histories), encoding="utf-8", newline="\n")
     for name, entry in result["seeds"].items():
         print(name, json.dumps(entry["result"]["headline"]))
     print("choice:", json.dumps(result["choice"]))
-    print(f"wrote {RESULTS}, {ERRORS_MD}, {CURVES_SVG}")
+    print(f"wrote {runs.results}, {runs.errors_md}, {runs.curves_svg}")
 
 
 # --- command line -----------------------------------------------------------------------
@@ -1176,6 +1225,13 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    parser.add_argument(
+        "--set",
+        dest="run_set",
+        choices=sorted(RUN_SETS),
+        default=P3.name,
+        help="which round of P3 runs: p3 (data p1c-1) or p3b (redone on p1d-1)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     fit_parser = sub.add_parser("fit", help="train one run, save the adapter, score it")
     fit_parser.add_argument("--name", required=True)
@@ -1190,13 +1246,14 @@ def main() -> None:
     score_parser.add_argument("--name", required=True)
     sub.add_parser("report", help="every number from the committed rows")
     args = parser.parse_args()
+    runs = RUN_SETS[args.run_set]
     if args.command == "fit":
-        fit(args.name, args.seed, hyper_from(args), args.reproducible, args.overwrite)
+        fit(args.name, args.seed, hyper_from(args), args.reproducible, args.overwrite, runs)
     elif args.command == "score":
-        score_run(args.name)
-        print(json.dumps(run_result(args.name)["headline"]))
+        score_run(args.name, runs=runs)
+        print(json.dumps(run_result(args.name, rows_dir=runs.rows_dir)["headline"]))
     else:
-        run_report()
+        run_report(runs)
 
 
 if __name__ == "__main__":
