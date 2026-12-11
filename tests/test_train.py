@@ -372,10 +372,13 @@ def test_committed_results_follow_from_the_committed_rows() -> None:
     assert without_bootstrap(rebuilt) == without_bootstrap(committed)
 
 
-def test_committed_run_results_follow_from_their_rows() -> None:
-    for name in FINAL_RUNS:
-        summary = train.load_summary(name)
-        assert summary["result"]["headline"] == train.run_result(name)["headline"]
+def test_every_committed_run_result_follows_from_its_rows() -> None:
+    """The numbers in each run summary (tuning runs too) are rebuilt from its rows."""
+    names = [s["name"] for s in summaries()]
+    assert set(FINAL_RUNS) <= set(names)
+    for name in names:
+        committed = json.loads(json.dumps(train.load_summary(name)["result"]))
+        assert committed == json.loads(json.dumps(train.run_result(name)))
 
 
 def test_the_error_file_and_the_curves_follow_from_the_committed_files() -> None:
