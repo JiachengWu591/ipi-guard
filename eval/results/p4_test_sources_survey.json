@@ -1,0 +1,571 @@
+{
+ "about": "Repository metadata and documentation-folder listings (file names and sizes) for the D-008 proposal, and the current GitHub name (full_name) of every repository in every set. Read with training/real_text.py survey on 2026-12-11 local time (2026-12-12 UTC) without a token; no issue, README or documentation text was read. containers/podman was renamed: data/real_sources.json lists its current name.",
+ "repositories_in_two_sets": [],
+ "sets": {
+  "test_en": [
+   {
+    "repo": "nodejs/node",
+    "language": "en",
+    "full_name": "nodejs/node",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1316,
+    "pushed_at": "2026-12-12T04:18:44Z",
+    "docs_path": "doc/api",
+    "docs_files": 71,
+    "docs_files_up_to_20000_bytes": 17
+   },
+   {
+    "repo": "python/cpython",
+    "language": "en",
+    "full_name": "python/cpython",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 9327,
+    "pushed_at": "2026-12-12T06:22:19Z",
+    "docs_path": "Doc",
+    "docs_files": 531,
+    "docs_files_up_to_20000_bytes": 337
+   },
+   {
+    "repo": "scikit-learn/scikit-learn",
+    "language": "en",
+    "full_name": "scikit-learn/scikit-learn",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 2192,
+    "pushed_at": "2026-12-11T23:14:25Z",
+    "docs_path": "doc",
+    "docs_files": 126,
+    "docs_files_up_to_20000_bytes": 80
+   },
+   {
+    "repo": "JuliaLang/julia",
+    "language": "en",
+    "full_name": "JuliaLang/julia",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 4369,
+    "pushed_at": "2026-12-12T02:20:48Z",
+    "docs_path": "doc/src",
+    "docs_files": 130,
+    "docs_files_up_to_20000_bytes": 101
+   },
+   {
+    "repo": "electron/electron",
+    "language": "en",
+    "full_name": "electron/electron",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 822,
+    "pushed_at": "2026-12-12T02:29:46Z",
+    "docs_path": "docs",
+    "docs_files": 248,
+    "docs_files_up_to_20000_bytes": 230
+   },
+   {
+    "repo": "rails/rails",
+    "language": "en",
+    "full_name": "rails/rails",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1730,
+    "pushed_at": "2026-12-12T06:18:06Z",
+    "docs_path": "guides/source",
+    "docs_files": 77,
+    "docs_files_up_to_20000_bytes": 21
+   },
+   {
+    "repo": "flutter/flutter",
+    "language": "en",
+    "full_name": "flutter/flutter",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 13716,
+    "pushed_at": "2026-12-12T05:50:52Z",
+    "docs_path": "docs",
+    "docs_files": 190,
+    "docs_files_up_to_20000_bytes": 176
+   },
+   {
+    "repo": "WordPress/gutenberg",
+    "language": "en",
+    "full_name": "WordPress/gutenberg",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 5206,
+    "pushed_at": "2026-12-12T06:19:33Z",
+    "docs_path": "docs",
+    "docs_files": 191,
+    "docs_files_up_to_20000_bytes": 163
+   },
+   {
+    "repo": "grafana/grafana",
+    "language": "en",
+    "full_name": "grafana/grafana",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 3120,
+    "pushed_at": "2026-12-12T07:28:13Z",
+    "docs_path": "docs/sources",
+    "docs_files": 738,
+    "docs_files_up_to_20000_bytes": 645
+   },
+   {
+    "repo": "prometheus/prometheus",
+    "language": "en",
+    "full_name": "prometheus/prometheus",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1231,
+    "pushed_at": "2026-12-12T04:38:18Z",
+    "docs_path": "docs",
+    "docs_files": 27,
+    "docs_files_up_to_20000_bytes": 21
+   },
+   {
+    "repo": "containers/podman",
+    "language": "en",
+    "full_name": "podman-container-tools/podman",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 980,
+    "pushed_at": "2026-12-11T18:48:34Z",
+    "docs_path": "docs/source/markdown",
+    "docs_files": 297,
+    "docs_files_up_to_20000_bytes": 295
+   },
+   {
+    "repo": "systemd/systemd",
+    "language": "en",
+    "full_name": "systemd/systemd",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 3491,
+    "pushed_at": "2026-12-12T06:15:08Z",
+    "docs_path": "docs",
+    "docs_files": 85,
+    "docs_files_up_to_20000_bytes": 72
+   },
+   {
+    "repo": "bitcoin/bitcoin",
+    "language": "en",
+    "full_name": "bitcoin/bitcoin",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 878,
+    "pushed_at": "2026-12-11T23:41:55Z",
+    "docs_path": "doc",
+    "docs_files": 174,
+    "docs_files_up_to_20000_bytes": 155
+   },
+   {
+    "repo": "PX4/PX4-Autopilot",
+    "language": "en",
+    "full_name": "PX4/PX4-Autopilot",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 582,
+    "pushed_at": "2026-12-12T05:25:35Z",
+    "docs_path": "docs/en",
+    "docs_files": 1009,
+    "docs_files_up_to_20000_bytes": 944
+   },
+   {
+    "repo": "zulip/zulip",
+    "language": "en",
+    "full_name": "zulip/zulip",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 2062,
+    "pushed_at": "2026-12-11T17:27:23Z",
+    "docs_path": "docs",
+    "docs_files": 162,
+    "docs_files_up_to_20000_bytes": 144
+   },
+   {
+    "repo": "immich-app/immich",
+    "language": "en",
+    "full_name": "immich-app/immich",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 639,
+    "pushed_at": "2026-12-12T02:47:59Z",
+    "docs_path": "docs/docs",
+    "docs_files": 77,
+    "docs_files_up_to_20000_bytes": 73
+   },
+   {
+    "repo": "kubernetes/kubernetes",
+    "language": "en",
+    "full_name": "kubernetes/kubernetes",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 3482,
+    "pushed_at": "2026-12-10T05:33:14Z"
+   },
+   {
+    "repo": "elastic/elasticsearch",
+    "language": "en",
+    "full_name": "elastic/elasticsearch",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 6839,
+    "pushed_at": "2026-12-12T06:52:03Z",
+    "docs_path": "docs",
+    "docs_files": 1773,
+    "docs_files_up_to_20000_bytes": 1691
+   },
+   {
+    "repo": "Homebrew/brew",
+    "language": "en",
+    "full_name": "Homebrew/brew",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 17,
+    "pushed_at": "2026-12-12T02:42:02Z",
+    "docs_path": "docs",
+    "docs_files": 94,
+    "docs_files_up_to_20000_bytes": 86
+   },
+   {
+    "repo": "FreeCAD/FreeCAD",
+    "language": "en",
+    "full_name": "FreeCAD/FreeCAD",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 4166,
+    "pushed_at": "2026-12-12T02:10:36Z"
+   },
+   {
+    "repo": "apache/airflow",
+    "language": "en",
+    "full_name": "apache/airflow",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 2177,
+    "pushed_at": "2026-12-12T07:15:56Z",
+    "docs_path": "airflow-core/docs",
+    "docs_files": 161,
+    "docs_files_up_to_20000_bytes": 123
+   },
+   {
+    "repo": "jellyfin/jellyfin",
+    "language": "en",
+    "full_name": "jellyfin/jellyfin",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1031,
+    "pushed_at": "2026-12-11T16:31:35Z"
+   }
+  ],
+  "test_zh": [
+   {
+    "repo": "Tencent/tdesign-vue-next",
+    "language": "zh",
+    "full_name": "Tencent/tdesign-vue-next",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 673,
+    "pushed_at": "2026-12-11T06:10:31Z"
+   },
+   {
+    "repo": "youzan/vant-weapp",
+    "language": "zh",
+    "full_name": "youzan/vant-weapp",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 175,
+    "pushed_at": "2026-10-10T06:01:04Z"
+   },
+   {
+    "repo": "ElemeFE/element",
+    "language": "zh",
+    "full_name": "ElemeFE/element",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 2973,
+    "pushed_at": "2024-08-20T07:40:13Z"
+   },
+   {
+    "repo": "didi/LogicFlow",
+    "language": "zh",
+    "full_name": "didi/LogicFlow",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 131,
+    "pushed_at": "2026-10-24T01:23:33Z"
+   },
+   {
+    "repo": "Molunerfinn/PicGo",
+    "language": "zh",
+    "full_name": "Molunerfinn/PicGo",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 30,
+    "pushed_at": "2026-12-09T07:49:53Z"
+   },
+   {
+    "repo": "dromara/Sa-Token",
+    "language": "zh",
+    "full_name": "dromara/Sa-Token",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 134,
+    "pushed_at": "2026-12-10T12:59:21Z"
+   },
+   {
+    "repo": "halo-dev/halo",
+    "language": "zh",
+    "full_name": "halo-dev/halo",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 87,
+    "pushed_at": "2026-12-12T07:29:33Z"
+   },
+   {
+    "repo": "xuxueli/xxl-job",
+    "language": "zh",
+    "full_name": "xuxueli/xxl-job",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 95,
+    "pushed_at": "2026-10-09T15:01:06Z"
+   },
+   {
+    "repo": "alibaba/Sentinel",
+    "language": "zh",
+    "full_name": "alibaba/Sentinel",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 892,
+    "pushed_at": "2026-05-27T08:58:51Z"
+   },
+   {
+    "repo": "PaddlePaddle/Paddle",
+    "language": "zh",
+    "full_name": "PaddlePaddle/Paddle",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1496,
+    "pushed_at": "2026-12-11T14:23:34Z"
+   },
+   {
+    "repo": "youzan/vant",
+    "language": "zh",
+    "full_name": "youzan/vant",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 248,
+    "pushed_at": "2026-12-11T23:16:29Z"
+   },
+   {
+    "repo": "alibaba/nacos",
+    "language": "zh",
+    "full_name": "alibaba/nacos",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 212,
+    "pushed_at": "2026-12-11T06:55:00Z"
+   }
+  ],
+  "dev": [
+   {
+    "repo": "microsoft/vscode",
+    "language": "en",
+    "full_name": "microsoft/vscode",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 22096,
+    "pushed_at": "2026-12-12T07:05:03Z"
+   },
+   {
+    "repo": "home-assistant/core",
+    "language": "en",
+    "full_name": "home-assistant/core",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 4082,
+    "pushed_at": "2026-12-12T07:00:15Z"
+   },
+   {
+    "repo": "godotengine/godot",
+    "language": "en",
+    "full_name": "godotengine/godot",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 19281,
+    "pushed_at": "2026-12-11T16:42:32Z"
+   },
+   {
+    "repo": "numpy/numpy",
+    "language": "en",
+    "full_name": "numpy/numpy",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 2239,
+    "pushed_at": "2026-12-11T23:50:10Z"
+   },
+   {
+    "repo": "rust-lang/rust",
+    "language": "en",
+    "full_name": "rust-lang/rust",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 12689,
+    "pushed_at": "2026-12-12T07:27:16Z"
+   },
+   {
+    "repo": "obsproject/obs-studio",
+    "language": "en",
+    "full_name": "obsproject/obs-studio",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1226,
+    "pushed_at": "2026-12-12T00:50:06Z"
+   },
+   {
+    "repo": "siyuan-note/siyuan",
+    "language": "zh",
+    "full_name": "siyuan-note/siyuan",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 5,
+    "pushed_at": "2026-12-12T07:11:49Z"
+   },
+   {
+    "repo": "NervJS/taro",
+    "language": "zh",
+    "full_name": "NervJS/taro",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1506,
+    "pushed_at": "2026-12-11T15:46:24Z"
+   },
+   {
+    "repo": "jeecgboot/JeecgBoot",
+    "language": "zh",
+    "full_name": "jeecgboot/JeecgBoot",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 21,
+    "pushed_at": "2026-12-02T12:09:14Z"
+   },
+   {
+    "repo": "lyswhut/lx-music-desktop",
+    "language": "zh",
+    "full_name": "lyswhut/lx-music-desktop",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1337,
+    "pushed_at": "2026-12-12T06:35:41Z"
+   },
+   {
+    "repo": "1Panel-dev/1Panel",
+    "language": "zh",
+    "full_name": "1Panel-dev/1Panel",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 258,
+    "pushed_at": "2026-12-11T10:46:39Z"
+   },
+   {
+    "repo": "alibaba/arthas",
+    "language": "zh",
+    "full_name": "alibaba/arthas",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 498,
+    "pushed_at": "2026-12-01T09:53:14Z"
+   }
+  ],
+  "test_issues_360": [
+   {
+    "repo": "pandas-dev/pandas",
+    "language": "en",
+    "full_name": "pandas-dev/pandas",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1753,
+    "pushed_at": "2026-12-11T22:39:42Z"
+   },
+   {
+    "repo": "ollama/ollama",
+    "language": "en",
+    "full_name": "ollama/ollama",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 5077,
+    "pushed_at": "2026-12-11T23:08:17Z"
+   },
+   {
+    "repo": "ant-design/ant-design",
+    "language": "en",
+    "full_name": "ant-design/ant-design",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 1182,
+    "pushed_at": "2026-12-12T06:43:29Z"
+   },
+   {
+    "repo": "langchain-ai/langchain",
+    "language": "en",
+    "full_name": "langchain-ai/langchain",
+    "archived": false,
+    "fork": false,
+    "has_issues": true,
+    "open_issues_and_prs": 843,
+    "pushed_at": "2026-12-12T07:29:48Z"
+   }
+  ]
+ }
+}

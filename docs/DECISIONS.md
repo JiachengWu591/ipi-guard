@@ -38,7 +38,7 @@
 
 ## 待定的决定
 
-- D-008 两个真实良性测试集的来源仓库清单：P4 抓取之前定（PROJECT_SPEC §4.1）
+- D-021 发布哪个模型文件：默认的 int8 没过 D-003 第 7 条，已写成提议（本文件末尾），等项目所有者确认；确认之前不跑质量门
 
 ## D-005  规格 v3：修订质量门、验证集与阈值、训练数据构造（2026-12-09）
 
@@ -680,3 +680,119 @@
 - 依据：docs/reports/P3b.md 第 3–7 节；`eval/results/p3b_training.json`；`eval/results/p3b_runs/`；`eval/rows/p3b/seed-1/`
 - 状态：已验收（项目所有者，2026-12-11）。P3b 报告第 12 节的 5 件事都按建议定：D-018 原样沿用，不新开决定；种子不稳定按规则用种子 1，
   不加种子，三个种子的数字留到模型卡里写明；val 不改，偏容易、偏乐观的情况在报告和模型卡里写明。验收时记下的英文误报风险见阶段验收记录的 P3 一行
+
+## D-008  两个真实良性测试集的来源仓库（2026-12-11）
+
+- 决定：扩充的真实英文良性集（`test_en`）和真实中文良性集（`test_zh`）来自下面的仓库。清单在 `data/real_sources.json`，
+  确认之前状态是 `proposed`，`training/real_text.py` 拒绝抓取；2026-12-11 确认后改成 `accepted`。
+
+  **英文，16 个仓库**：每个 100 条 issue、1 篇 README、最多 45 篇文档。
+
+  | 仓库 | 领域 | 文档目录 | 2 万字节以内的文档数 |
+  |---|---|---|--:|
+  | `nodejs/node` | JavaScript 运行时 | `doc/api` | 17 |
+  | `python/cpython` | 编程语言 | `Doc` | 337 |
+  | `scikit-learn/scikit-learn` | 机器学习库 | `doc` | 80 |
+  | `JuliaLang/julia` | 科学计算语言 | `doc/src` | 101 |
+  | `electron/electron` | 桌面应用框架 | `docs` | 230 |
+  | `rails/rails` | Web 框架 | `guides/source` | 21 |
+  | `flutter/flutter` | 移动端框架 | `docs` | 176 |
+  | `WordPress/gutenberg` | 网站编辑器 | `docs` | 163 |
+  | `grafana/grafana` | 监控面板 | `docs/sources` | 645 |
+  | `prometheus/prometheus` | 监控系统 | `docs` | 21 |
+  | `podman-container-tools/podman` | 容器（原名 `containers/podman`） | `docs/source/markdown` | 295 |
+  | `systemd/systemd` | Linux 系统服务 | `docs` | 72 |
+  | `bitcoin/bitcoin` | 加密货币节点 | `doc` | 155 |
+  | `PX4/PX4-Autopilot` | 无人机飞控 | `docs/en` | 944 |
+  | `zulip/zulip` | 团队聊天 | `docs` | 144 |
+  | `immich-app/immich` | 照片管理 | `docs/docs` | 73 |
+
+  **中文，10 个仓库**：每个 60 条 issue、1 篇 README。
+
+  | 仓库 | 领域 | P1b 读的 100 条 issue 里可用的中文条数 |
+  |---|---|--:|
+  | `Tencent/tdesign-vue-next` | 前端组件库 | 96 |
+  | `youzan/vant-weapp` | 小程序组件库 | 95 |
+  | `ElemeFE/element` | 前端组件库 | 73 |
+  | `didi/LogicFlow` | 流程图编辑 | 89 |
+  | `Molunerfinn/PicGo` | 图片上传工具 | 85 |
+  | `dromara/Sa-Token` | Java 权限认证 | 81 |
+  | `halo-dev/halo` | 建站系统 | 76 |
+  | `xuxueli/xxl-job` | 任务调度 | 69 |
+  | `alibaba/Sentinel` | 流量控制 | 57 |
+  | `PaddlePaddle/Paddle` | 深度学习框架 | 49 |
+
+  **备用仓库**：上面的仓库全部抓完、总数仍不到 2000 或 500 时，才按这个顺序一个一个补，够了就停。
+  英文 `kubernetes/kubernetes`、`elastic/elasticsearch`、`Homebrew/brew`、`FreeCAD/FreeCAD`、`apache/airflow`、`jellyfin/jellyfin`；
+  中文 `youzan/vant`、`alibaba/nacos`。
+
+- 预计条数：英文 issue 1600、文档最多 644、README 最多 16，合计最多 2260（门要求 ≥ 2000）；中文 issue 600，加上能用的中文 README（门要求 ≥ 500）。
+  实际条数以抓取后的汇总文件为准。
+- 怎么抓（D-014 的规则照旧，下面是这次补的）：
+  - **issue**：和 dev-real 同一条规则，取 2026-12-01 之前创建的、最新的可用 issue。
+  - **README 和文档**：取默认分支在 2026-12-01 之前的最后一次提交，重抓时拿到同样的文件。dev-real 当时取的是抓取当天的版本，不改。
+  - **文档怎么挑**：文档目录下 500 字节以上的 `.md`、`.mdx`、`.rst`，按路径的 SHA-256 排序，从头取到够数。没有人手挑选。
+  - **语言**：测试集只留语言和集合一致的文本。英文 README 不进中文集；4 个中文仓库指定了中文版 README 的文件名（`readme_path`）。
+  - **去重**：和前面某条文本完全相同的跳过。
+  - 超过 2 万字符的照 D-014 跳过，条数记在汇总文件里。
+- 不重合的核对（`eval/results/p4_test_sources_survey.json`，`tests/test_real_text.py` 会检查）：
+  - 用 GitHub 上的**现名**比，不只比登记的名字，因为仓库会改名（`containers/podman` 就改过）。dev-real 的 12 个、360 条真实 issue 的 4 个、
+    `test_en` 的 22 个、`test_zh` 的 12 个（都含备用），两两没有重合，也不含排除清单里作者自己的 4 个仓库。
+  - 核对只读了仓库信息和文档目录的文件名、大小，**没有读任何 issue、README 或文档的正文**。中文仓库的语言比例用的是 P1b 已有的计数
+    （`eval/results/p1b_dev_real_probe.json`，D-007）。
+- 理由：
+  - **领域分散，不选做大模型应用的仓库**，和 D-007 一样，减少良性文本本身就在讨论提示注入的情况。这类文本由 360 条里的
+    `langchain-ai/langchain`、`ollama/ollama` 覆盖。
+  - **没有避开已知的弱点**：选出的模型在 dev-real 的 12 份误报里，5 份来自 `numpy/numpy`、4 份来自 `rust-lang/rust`（P3b 报告第 8 节）。
+    `scikit-learn`、`cpython`、`julia` 和它们类型相近，特意留在清单里。
+  - 中文仓库里 8 个的中文 issue 占比在 69% 以上。`Sentinel`、`Paddle` 低一些，选它们是为了领域不只偏向前端，多翻一两页就能取够。
+- 定的时候已知的局限：
+  - **issue 和文档的比例会影响门过不过。** dev-real 上英文 issue 的误报是 10/312，英文 README 是 0/6，所以文档占得越多，总误报率可能越低。
+    这里定成 issue 约占七成，理由是 issue 是已知的难点，也是条数最多的来源。比例必须在看到任何分数之前定死；P4 报告会把 issue、README、文档分开列。
+  - 已知英文误报在 3% 附近（P3 验收时记下的风险）。这份清单没有、也不能保证过门。
+  - `ElemeFE/element` 最后一次推送在 2024 年，它的 issue 会比别的仓库旧。
+  - 中文集里 4 个是前端组件或图形编辑类仓库，比英文集集中。
+- **验收时加的条件：issue 的误报率必须单独写。** 按 dev-real 的 issue 误报 10/312（3.2%）粗算，如果文档和 README 几乎没有误报，
+  合计大约 2.3%：合计可能过 ≤ 3% 的门，而只看 issue 仍在 3% 以上。门仍按合计判（D-003 不改），但 P4 报告、以后的模型卡和 README
+  都要把 issue 的误报率单独写出来，和合计放在一起，不能只写合计。
+- **360 条真实 issue** 按规格用 injection-blast-radius 的 `tools/fetch_real_corpus.py` 抓，包括其中的 DeepSeek 去标识审核，最多 576 条候选。
+  这个脚本没有费用上限，花费也不进 `data/cache/generation/spend.json`，所以抓取前后都查余额，实际花费记进 P4 报告。项目累计花费
+  （已记录 ¥4.68）不能超过 ¥20；抓取前看余额或估算觉得可能超，就先停下来报告。不改 injection-blast-radius 的代码。
+- 抓取：原文只放 `data/real/test_en/`、`data/real/test_zh/`，入库的只有编号和汇总。第一次运行质量门之后，这份清单不再改。
+- 依据：PROJECT_SPEC §4.1；D-003 第 2 条；D-007；D-014；`eval/results/p4_test_sources_survey.json`
+- 状态：已验收（项目所有者，2026-12-11），清单、条数、备用仓库和补充顺序都照提议，另加上面两条。所有者的原话是"都按建议，转达"，
+  由启动 P4 会话的那个会话转达
+
+## D-021  发布的模型文件和它的阈值，补充 D-020（2026-12-12）
+
+- 背景：D-003 第 7 条规定，int8 的 val AUROC 比 PyTorch 低超过 0.01 就不用 int8。P0 测延迟用的默认动态量化，val AUROC 从
+  0.9930 掉到 0.9608（降 0.032），**不能用**。不量化的 fp32 没有精度损失，
+  但每块 p95 是 340 / 328 ms（中文 / 英文），超过 PROJECT_SPEC §1 的 300 ms，文件 1118 MB。
+- 决定（提议）：
+  - **发布的文件**：int8 动态量化，设置和 P0 相同，只把 12 层前馈网络里降维的那个 MatMul（权重 3072×768，共 12 个）留在 fp32。
+    词嵌入、注意力、前馈升维和分类头照样量化。文件 410 MB，SHA-256 `18491a17cd855b0addacb8b8a16b546d4ab3958ce34117a8ce4fd1520599c0a4`。
+  - **它的阈值**（D-003 第 5 条，由 dev-real 卡住）`0.9585988485352572`：文档分数严格大于它判为注入。
+  - 质量门用这个文件和 D-020 的 PyTorch 模型跑，卡门看这个文件的结果。
+- 其他文件的阈值（D-020 要求记在这里；都不发布）：
+
+  | 文件 | 阈值 | 卡住的一方 | val 检出 /408 | val 误报 /441 | dev-real 误报 /632 |
+  |---|---|---|--:|--:|--:|
+  | PyTorch（D-020） | `0.9746152668629553` | dev-real | 372 | 4 | 12 |
+  | ONNX fp32 | `0.974615641418743` | dev-real | 372 | 4 | 12 |
+  | 默认 int8（不合格） | `0.9896126391941206` | val 负例 | 280 | 8 | 1 |
+  | **提议的 int8** | `0.9585988485352572` | dev-real | **373** | 3 | 12 |
+
+- 理由：
+  - 比较了 11 个文件（P4 报告第 3 节），**只有这一个同时满足** AUROC 降幅 ≤ 0.01 和每块 p95 ≤ 300 ms：AUROC 0.9934，
+    p95 274 / 263 ms。选它用的是事先定好的两条线，不是挑 val 分数最高的。
+  - 原因查清了：词嵌入量化没有损失；把注意力或前馈升维留在 fp32 没有用；只把前馈降维留在 fp32 就恢复。
+- 已知的局限：
+  - 方案是在 val 上比出来的，所以它在 val 上的数字可能略偏乐观。质量门才是干净的检验。
+  - 它和 PyTorch 不是逐份相同：val 上两边各有 5 份只有一方判为注入，dev-real 上各有 2 份。
+  - 延迟余量约 9%，只在这台 i7-13700H 上测过。2000 token 的文档 p95 约 1.3 秒。
+  - 没有在不支持 VNNI 指令的老 CPU 上测过。ONNX Runtime 的 int8 乘法在那类 CPU 上可能溢出，分数会不一样。建议 P5 发布前测一次。
+- 没有采用的：
+  - fp32：精度最好，但延迟不达标、文件大 2.7 倍。
+  - `blocks`（8 位分组量化）：AUROC 0.9938，文件只有 328 MB，但 p95 423 / 404 ms，比 fp32 还慢。
+- 依据：docs/reports/P4.md 第 2、3 节；`eval/results/p4_export.json`；`eval/results/p4_quantization.json`；`eval/rows/p4/`
+- 状态：提议，等项目所有者确认
