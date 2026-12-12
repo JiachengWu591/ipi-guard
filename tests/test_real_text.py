@@ -19,7 +19,9 @@ from training.real_text import (
     detect_language,
     fetch_set,
     load_registry,
+    make_get_json,
     parse_registry,
+    resumable,
     select_issue,
     survey,
     write_set,
@@ -324,6 +326,45 @@ def test_a_reserve_counts_as_owned_by_its_set() -> None:
     raw["sets"]["test_en"]["reserves"] = [_repo("A/B")]
     with pytest.raises(RegistryError, match="two sets"):
         parse_registry(raw)
+
+
+def test_a_broken_fetch_does_not_ask_for_the_same_page_twice(tmp_path: Path) -> None:
+    asked: list[str] = []
+
+    def get(url: str) -> Any:
+        asked.append(url)
+        if url == "bad":
+            raise FetchError("broken off")
+        return {"url": url, "text": "正文"}
+
+    kept = resumable(get, tmp_path / "answers")
+    assert kept("a") == kept("a") == {"url": "a", "text": "正文"}
+    for _ in range(2):
+        with pytest.raises(FetchError):
+            kept("bad")  # an error is never kept as an answer
+    assert asked == ["a", "bad", "bad"]
+
+
+def test_a_read_that_times_out_is_sent_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Response:
+        def __init__(self, fails: bool) -> None:
+            self.fails = fails
+
+        def __enter__(self) -> Response:
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            if self.fails:
+                raise TimeoutError("The read operation timed out")
+            return b'{"ok": 1}'
+
+    answers = [Response(True), Response(False)]
+    monkeypatch.setattr("urllib.request.urlopen", lambda *_, **__: answers.pop(0))
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    assert make_get_json(None)("https://example.invalid/x") == {"ok": 1}
 
 
 def test_survey_reads_metadata_only() -> None:

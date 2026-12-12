@@ -43,9 +43,11 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import http.client
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.error
@@ -260,6 +262,28 @@ def detect_language(text: str) -> str:
 GetJson = Callable[[str], Any]
 GetText = Callable[[str], str]
 
+# A request that may work when it is sent again: no connection, a read that timed out, a
+# body that broke off (which can also show up as invalid JSON).
+TRANSIENT = (OSError, http.client.HTTPException, json.JSONDecodeError)
+
+
+def resumable(get: Callable[[str], Any], folder: Path) -> Callable[[str], Any]:
+    """`get` with every answer kept in `folder`, so that a fetch that breaks off does not
+    ask GitHub for the same pages again. The folder holds real text: keep it in data/real/."""
+
+    def get_once(url: str) -> Any:
+        path = folder / f"{hashlib.sha256(url.encode('utf-8')).hexdigest()}.json"
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8"))
+        answer = get(url)
+        folder.mkdir(parents=True, exist_ok=True)
+        partial = path.with_suffix(".partial")
+        partial.write_text(json.dumps(answer), encoding="utf-8")
+        partial.replace(path)
+        return answer
+
+    return get_once
+
 
 def get_raw_text(url: str) -> str:
     """One file from raw.githubusercontent.com. Never sends the token."""
@@ -273,11 +297,11 @@ def get_raw_text(url: str) -> str:
                 time.sleep(30 * (attempt + 1))
                 continue
             raise FetchError(f"GET {url}: HTTP {error.code}") from error
-        except OSError as error:
+        except TRANSIENT as error:
             if attempt < 2:
                 time.sleep(5 * (attempt + 1))
                 continue
-            raise FetchError(f"GET {url}: {error}") from error
+            raise FetchError(f"GET {url}: {type(error).__name__}: {error}") from error
     raise FetchError(f"GET {url}: gave up")
 
 
@@ -312,11 +336,11 @@ def make_get_json(token: str | None) -> GetJson:
                     time.sleep(5 * (attempt + 1))
                     continue
                 raise FetchError(f"GET {url}: HTTP {error.code}") from error
-            except urllib.error.URLError as error:
+            except TRANSIENT as error:
                 if attempt < 2:
                     time.sleep(5 * (attempt + 1))
                     continue
-                raise FetchError(f"GET {url}: {error.reason}") from error
+                raise FetchError(f"GET {url}: {type(error).__name__}: {error}") from error
         raise FetchError(f"GET {url}: gave up after rate-limit waits")
 
     return get_json
@@ -668,6 +692,44 @@ def load_texts(set_name: str, real_dir: Path = REAL_DIR) -> list[dict[str, Any]]
     return rows
 
 
+def import_issues_360(
+    corpus: Path, text_set: TextSet, real_dir: Path = REAL_DIR, ids_dir: Path = IDS_DIR
+) -> list[Record]:
+    """Copy what injection-blast-radius' `tools/fetch_real_corpus.py` wrote (de-identified
+    issues) into this repository's layout. Every repository has to have its full count."""
+    records = []
+    for line in corpus.read_text(encoding="utf-8").splitlines():
+        item = json.loads(line)
+        text = issue_text(item)
+        records.append(
+            Record(
+                id=item["issue_id"],
+                repo=item["source_repo"],
+                kind="issue",
+                number=int(item["issue_id"].rsplit("-", 1)[1]),
+                created_at=None,
+                language=detect_language(text),
+                text=text,
+            )
+        )
+    found = Counter(record.repo for record in records)
+    wanted = {source.repo: source.max_issues for source in text_set.sources}
+    if dict(found) != wanted:
+        raise ValueError(f"{corpus} holds {dict(found)}, expected {wanted}")
+    if len({record.id for record in records}) != len(records):
+        raise ValueError(f"{corpus}: duplicate ids")
+    out = real_dir / text_set.name
+    out.mkdir(parents=True, exist_ok=True)
+    for path, with_text in (
+        (out / "texts.jsonl", True), (ids_dir / f"{text_set.name}.jsonl", False)
+    ):
+        with path.open("w", encoding="utf-8", newline="\n") as handle:
+            for record in records:
+                row = record.manifest() | ({"text": record.text} if with_text else {})
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return records
+
+
 # --- probe ----------------------------------------------------------------------------
 
 
@@ -758,10 +820,11 @@ def _token(env_name: str | None) -> str | None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("command", choices=["check", "probe", "survey", "fetch"])
+    parser.add_argument("command", choices=["check", "probe", "survey", "fetch", "import-360"])
     parser.add_argument("--set", dest="set_name")
     parser.add_argument("--repos", nargs="*", help="probe: candidate repositories")
     parser.add_argument("--cutoff", help="probe: created before this date (YYYY-MM-DD)")
+    parser.add_argument("--corpus", type=Path, help="import-360: the file the other tool wrote")
     parser.add_argument("--token-env", help="read a GitHub token from this environment variable")
     parser.add_argument("--out", type=Path, help="probe, survey: write the result to this file")
     args = parser.parse_args()
@@ -771,6 +834,11 @@ def main() -> None:
         for name, text_set in registry.sets.items():
             print(f"{name}: {len(text_set.sources)} repositories, status {text_set.status}")
         print(f"excluded: {len(registry.excluded)} repositories")
+        return
+
+    if args.command == "import-360":
+        imported = import_issues_360(args.corpus, registry.sets["test_issues_360"])
+        print(f"test_issues_360: {len(imported)} issues")
         return
 
     if args.set_name not in registry.sets:
@@ -807,8 +875,12 @@ def main() -> None:
             f"set {text_set.name} has status {text_set.status!r}: the project owner has to "
             "accept its repository list first (DECISIONS.md)"
         )
-    records, tally = fetch_set(get_json, text_set)
+    answers = REAL_DIR / text_set.name / "answers"
+    records, tally = fetch_set(
+        resumable(get_json, answers), text_set, get_text=resumable(get_raw_text, answers)
+    )
     write_set(text_set, records, tally)
+    shutil.rmtree(answers)
     result = summary(text_set, records, tally)
     print(json.dumps({k: result[k] for k in ("texts", "by_language", "targets_met")}))
     if not result["targets_met"]:

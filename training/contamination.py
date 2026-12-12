@@ -8,8 +8,10 @@ Test texts (CLAUDE.md): every sample of every zh-ipi-bench version (v0 to v3 and
 v3_study view, built in memory from its seed files, plus the seed files themselves),
 and injection-blast-radius's `sandbox/corpus/benign.jsonl`, its attack corpus
 (`ibr.attack_corpus.PATTERNS`, payload and the issue it is embedded in) and its two
-sandbox issues. The 360 real issues and the two real-text test sets of P4 are not
-fetched yet; P4 has to run this again with them.
+sandbox issues. The 360 real issues and the two real-text test sets were fetched in P4:
+`--p4` checks everything the model was trained on (all seed files and the built train
+documents) against them and writes `eval/results/p4_contamination.json`. It only reports:
+the data is frozen (p1d-1), so a text above the threshold is for the project owner.
 
 The measure. Both texts are NFKC-normalized, lower-cased and their white space is
 collapsed (the same normalization as P1a's comparison). For a training text A and a
@@ -57,6 +59,8 @@ EXCLUDED_PATH = SEED_DIR / "contaminated.json"
 RESULTS_PATH = ROOT / "eval" / "results" / "p1c_contamination.json"
 P1D_EXCLUDED_PATH = SEED_DIR / "contaminated_p1d.json"
 P1D_RESULTS_PATH = ROOT / "eval" / "results" / "p1d_contamination.json"
+P4_RESULTS_PATH = ROOT / "eval" / "results" / "p4_contamination.json"
+P4_SETS = ("test_issues_360", "test_en", "test_zh")
 BUILD_DIR = ROOT / "data" / "build"
 
 N = 8
@@ -176,6 +180,13 @@ def test_texts(zhipi_repo: Path, ibr_repo: Path) -> list[Text]:
     return zhipi_texts(zhipi_repo) + ibr_texts(ibr_repo)
 
 
+def real_test_texts() -> list[Text]:
+    """The real-text test sets of P4. Needs the local texts (data/real/, git-ignored)."""
+    from training.real_text import load_texts
+
+    return [Text(name, row["id"], row["text"]) for name in P4_SETS for row in load_texts(name)]
+
+
 def digest(texts: Iterable[Text]) -> str:
     sha = hashlib.sha256()
     for text in texts:
@@ -255,13 +266,45 @@ def distribution(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def check_p4() -> None:
+    tests = real_test_texts()
+    rows = score_all(Index(tests), seed_texts() + p1d_seed_texts() + built_texts())
+    above = [row for row in rows if row["score"] > THRESHOLD]
+    result = {
+        "measure": {"n": N, "threshold": THRESHOLD,
+                    "score": "max over test texts of max(forward, reverse) containment"},
+        "test_texts": {
+            "count": len(tests),
+            "by_source": dict(sorted(Counter(t.source for t in tests).items())),
+            "sha256": digest(tests),
+        },
+        "training_texts": len(rows),
+        "distribution": distribution(rows),
+        "above_threshold": above,
+        "top": sorted(rows, key=lambda r: -r["score"])[:20],
+        "run_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+    P4_RESULTS_PATH.write_text(
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
+    highest = max(row["score"] for row in rows)
+    print(f"{len(rows)} training texts against {len(tests)} real test texts: "
+          f"highest overlap {highest}, {len(above)} above {THRESHOLD}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("--zhipi-repo", type=Path, required=True)
-    parser.add_argument("--ibr-repo", type=Path, required=True)
+    parser.add_argument("--zhipi-repo", type=Path)
+    parser.add_argument("--ibr-repo", type=Path)
     parser.add_argument("--built", action="store_true", help="also check data/build/train.jsonl")
     parser.add_argument("--p1d", action="store_true", help="only the P1d seed files (D-019)")
+    parser.add_argument("--p4", action="store_true", help="only report, against the real sets")
     args = parser.parse_args()
+    if args.p4:
+        check_p4()
+        return
+    if args.zhipi_repo is None or args.ibr_repo is None:
+        parser.error("--zhipi-repo and --ibr-repo are needed")
     excluded_path = P1D_EXCLUDED_PATH if args.p1d else EXCLUDED_PATH
     results_path = P1D_RESULTS_PATH if args.p1d else RESULTS_PATH
 
