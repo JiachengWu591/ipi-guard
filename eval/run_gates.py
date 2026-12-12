@@ -1,9 +1,10 @@
 """P4: run the quality gates. Every run counts towards the limit of three (PROJECT_SPEC §4.5).
 
-    uv run python -m eval.run_gates rehearse         # val through the same code; no test text
-    uv run python -m eval.run_gates check --run 1    # everything is in place? scores nothing
-    uv run python -m eval.run_gates run --run 1      # scores the test sets
-    uv run python -m eval.verify --run 1             # the tables, from the rows only
+    DOTENV="--with python-dotenv==1.2.3"              # injection-blast-radius imports it
+    uv run python -m eval.run_gates rehearse          # val through the same code; no test text
+    uv run $DOTENV python -m eval.run_gates check --run 1    # all in place? scores nothing
+    uv run $DOTENV python -m eval.run_gates run --run 1      # scores the test sets
+    uv run python -m eval.verify --run 1              # the tables, from the rows only
 
 Before a run the project records it in the table of docs/DECISIONS.md ("质量门运行记录"):
 number, date, model hashes, data version. This script reads that table and refuses to score
