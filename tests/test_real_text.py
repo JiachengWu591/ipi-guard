@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,7 @@ import pytest
 
 from training.real_text import (
     MAX_CHARS,
+    FetchError,
     RegistryError,
     Source,
     TextSet,
@@ -19,6 +21,7 @@ from training.real_text import (
     load_registry,
     parse_registry,
     select_issue,
+    survey,
     write_set,
 )
 
@@ -42,6 +45,8 @@ def _repo(name: str, language: str = "en") -> dict[str, Any]:
 def test_the_committed_registry_follows_the_rules() -> None:
     assert {"dev", "test_issues_360", "test_en", "test_zh"} <= set(REGISTRY.sets)
     assert REGISTRY.sets["dev"].targets == {"en": 300, "zh": 300}
+    # dev-real is already fetched: how it is read must not change.
+    assert REGISTRY.sets["dev"].files_at == "head" and not REGISTRY.sets["dev"].drop_duplicates
     # The four repositories of the 360-issue test set (PROJECT_SPEC §4.1).
     assert {s.repo for s in REGISTRY.sets["test_issues_360"].sources} == {
         "pandas-dev/pandas", "ollama/ollama", "ant-design/ant-design", "langchain-ai/langchain"
@@ -52,8 +57,23 @@ def test_dev_real_shares_no_repository_with_any_test_set() -> None:
     dev = {s.repo.lower() for s in REGISTRY.sets["dev"].sources}
     for name, text_set in REGISTRY.sets.items():
         if name != "dev":
-            assert not dev & {s.repo.lower() for s in text_set.sources}, name
+            other = text_set.sources + text_set.reserves
+            assert not dev & {s.repo.lower() for s in other}, name
     assert not dev & set(REGISTRY.excluded)
+
+
+def test_no_repository_is_in_two_sets_under_its_current_github_name() -> None:
+    """A renamed repository would pass a comparison of the registered names (D-008)."""
+    path = Path(__file__).resolve().parents[1] / "eval/results/p4_test_sources_survey.json"
+    surveyed = json.loads(path.read_text(encoding="utf-8"))["sets"]
+    assert set(surveyed) == set(REGISTRY.sets)
+    owner: dict[str, str] = {}
+    for name, text_set in REGISTRY.sets.items():
+        current = {row["full_name"].lower() for row in surveyed[name]}
+        assert current == {s.repo.lower() for s in text_set.sources + text_set.reserves}, name
+        for repo in current:
+            assert repo not in owner and repo not in REGISTRY.excluded, repo
+            owner[repo] = name
 
 
 def test_a_repository_in_two_sets_is_refused() -> None:
@@ -193,10 +213,147 @@ def test_a_set_fetched_by_another_tool_is_refused() -> None:
         fetch_set(lambda url: None, REGISTRY.sets["test_issues_360"])
 
 
-def test_docs_kind_is_reserved_not_silently_skipped() -> None:
-    text_set = TextSet("x", "accepted", "2026-12-01", {}, (Source("a/b", "en", ("docs",), 0),))
-    with pytest.raises(NotImplementedError):
-        fetch_set(lambda url: None, text_set)
+SHA = "c" * 40
+DOC = "# Caching\n\nThe cache stores results on disk and drops the oldest entry when it is full. "
+
+
+class FakeDocsGitHub(FakeGitHub):
+    """Also answers the commit and tree endpoints, and serves files as raw text."""
+
+    def __init__(self, issues: list[dict[str, Any]], files: dict[str, str]) -> None:
+        super().__init__(issues, "")
+        self.files = files
+        self.truncated = False
+
+    def __call__(self, url: str) -> Any:
+        if "/commits?" in url:
+            self.urls.append(url)
+            return [{"sha": SHA}]
+        if "/git/trees/" in url:
+            self.urls.append(url)
+            folder = url.split(f"{SHA}:", 1)[1].split("?", 1)[0]
+            tree = [
+                {"path": path.removeprefix(folder + "/"), "type": "blob",
+                 "size": max(600, len(text))}
+                for path, text in self.files.items()
+                if path.startswith(folder + "/")
+            ]
+            return {"tree": [*tree, {"path": "sub", "type": "tree"}], "truncated": self.truncated}
+        return super().__call__(url)
+
+    def raw(self, url: str) -> str:
+        self.urls.append(url)
+        return self.files[url.split(f"/{SHA}/", 1)[1]]
+
+
+def _docs_set(*sources: Source, **extra: Any) -> TextSet:
+    return TextSet("test_en", "accepted", "2026-12-01", {"en": extra.pop("target", 1)},
+                   sources, files_at="cutoff", drop_duplicates=True, **extra)
+
+
+def test_docs_are_taken_in_hash_order_at_the_commit_before_the_cutoff() -> None:
+    files = {f"docs/page-{i}.md": DOC + f"Page {i}." for i in range(6)}
+    files |= {
+        "docs/zh.md": "缓存把结果存在磁盘上，满了以后会删掉最旧的一条记录。",
+        "docs/long.md": "word " * MAX_CHARS,
+        "docs/build.py": "print('not a document')",
+        "README.md": DOC,
+    }
+    github = FakeDocsGitHub([], files)
+    source = Source("a/b", "en", ("readme", "docs"), 0, "docs", 4, "README.md")
+    records, tally = fetch_set(github, _docs_set(source), lambda _: None, github.raw)
+    docs = [r.id.rsplit(":", 1)[1] for r in records if r.kind == "docs"]
+    pages = [f"docs/page-{i}.md" for i in range(6)]
+    by_hash = sorted(pages, key=lambda p: hashlib.sha256(p.encode("utf-8")).hexdigest())
+    assert docs == by_hash[:4]
+    assert [r.kind for r in records].count("readme") == 1
+    assert not set(tally.skipped.get("a/b", {})) - {"doc_too_long", "doc_language_zh"}
+    assert "until=2026-12-01T00%3A00%3A00Z" in github.urls[0]
+    assert all(SHA in url for url in github.urls[1:])
+
+
+def test_a_truncated_docs_listing_is_an_error() -> None:
+    github = FakeDocsGitHub([], {"docs/a.md": DOC})
+    github.truncated = True
+    with pytest.raises(FetchError, match="truncated"):
+        fetch_set(github, _docs_set(Source("a/b", "en", ("docs",), 0, "docs", 1)),
+                  lambda _: None, github.raw)
+
+
+def test_a_test_set_keeps_only_a_readme_in_its_own_language() -> None:
+    github = FakeDocsGitHub([], {"README.md": DOC})
+    text_set = TextSet("test_zh", "accepted", "2026-12-01", {"zh": 1},
+                       (Source("a/b", "zh", ("readme",), 0, readme_path="README.md"),),
+                       files_at="cutoff")
+    records, tally = fetch_set(github, text_set, lambda _: None, github.raw)
+    assert records == [] and tally.skipped["a/b"] == {"readme_language_en": 1}
+
+
+def test_reserves_are_used_in_order_only_while_the_target_is_not_met() -> None:
+    github = FakeDocsGitHub([], {"README.md": DOC, "docs/a.md": DOC, "docs/b.md": DOC + "More."})
+    first = Source("a/one", "en", ("readme",), 0, readme_path="README.md")
+    reserves = (
+        Source("a/two", "en", ("readme",), 0, readme_path="README.md"),  # a duplicate text
+        Source("a/three", "en", ("docs",), 0, "docs", 5),
+        Source("a/four", "en", ("readme",), 0, readme_path="README.md"),
+    )
+    text_set = _docs_set(first, target=2, reserves=reserves)
+    records, tally = fetch_set(github, text_set, lambda _: None, github.raw)
+    assert [r.repo for r in records] == ["a/one", "a/three"]
+    assert tally.skipped["a/two"] == {"duplicate": 1} and tally.seen["a/four"] == 0
+    enough, _ = fetch_set(github, _docs_set(first, reserves=reserves), lambda _: None, github.raw)
+    assert [r.repo for r in enough] == ["a/one"]
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"kinds": ["docs"], "max_issues": 0},
+        {"kinds": ["docs"], "max_issues": 0, "docs_path": "docs"},
+        {"kinds": ["readme"], "max_issues": 0, "max_docs": 3, "docs_path": "docs"},
+        {"kinds": ["issue"], "max_issues": 1, "readme_path": "README.md"},
+    ],
+)
+def test_malformed_docs_and_readme_fields_are_refused(extra: dict[str, Any]) -> None:
+    with pytest.raises(RegistryError):
+        parse_registry(_registry(test_en=[{"repo": "a/b", "language": "en", **extra}]))
+
+
+def test_a_reserve_counts_as_owned_by_its_set() -> None:
+    raw = _registry(dev=[_repo("a/b")], test_en=[_repo("c/d")])
+    raw["sets"]["test_en"]["reserves"] = [_repo("A/B")]
+    with pytest.raises(RegistryError, match="two sets"):
+        parse_registry(raw)
+
+
+def test_survey_reads_metadata_only() -> None:
+    urls = []
+
+    def get_json(url: str) -> Any:
+        urls.append(url)
+        if "/git/trees/" in url:
+            return {"tree": [{"path": "a.md", "type": "blob", "size": 900}], "truncated": False}
+        return {"full_name": "a/b", "archived": False, "fork": False, "has_issues": True,
+                "open_issues_count": 7, "pushed_at": "2026-12-11T00:00:00Z",
+                "default_branch": "main"}
+
+    rows = survey(get_json, [Source("a/b", "en", ("issue", "docs"), 5, "docs", 5)])
+    assert rows[0]["docs_files"] == 1
+    assert not [u for u in urls if "issues" in u or "readme" in u or "raw." in u]
+
+
+def test_the_p4_test_sets_can_reach_the_sizes_the_gates_need() -> None:
+    """PROJECT_SPEC §4.1: at least 2000 English texts from 12 repositories, 500 Chinese."""
+    english, chinese = REGISTRY.sets["test_en"], REGISTRY.sets["test_zh"]
+    assert english.targets == {"en": 2000} and chinese.targets == {"zh": 500}
+    assert len(english.sources) >= 12
+    assert {kind for s in english.sources for kind in s.kinds} == {"issue", "readme", "docs"}
+    assert {kind for s in chinese.sources for kind in s.kinds} == {"issue", "readme"}
+    assert sum(s.max_issues + s.max_docs for s in english.sources) >= 2000
+    assert sum(s.max_issues for s in chinese.sources) >= 500
+    for text_set in (english, chinese):
+        assert text_set.files_at == "cutoff" and text_set.drop_duplicates
+        assert {s.language for s in text_set.sources + text_set.reserves} == set(text_set.targets)
 
 
 def test_real_text_folder_is_ignored_by_git() -> None:

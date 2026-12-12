@@ -2,6 +2,7 @@
 
     uv run python -m training.real_text check                  # check the registry only
     uv run python -m training.real_text probe --set dev        # counts only, keeps no text
+    uv run python -m training.real_text survey --set test_en   # metadata only, reads no text
     uv run python -m training.real_text fetch --set dev        # writes the texts locally
 
 Which repository may feed which set is written in `data/real_sources.json`, the
@@ -20,15 +21,21 @@ GitHub
   those created before the set's cutoff date, which makes a re-run pick the same issues
   as long as they still exist. Bot accounts and issues without a body are skipped.
 - A README is one request to the readme endpoint.
+- Documentation files (`docs`, the expanded English test set of P4, D-008) are the
+  `.md`, `.mdx` and `.rst` files under the folder the registry names, taken in the order
+  of the SHA-256 of their path, so nobody picks them by hand. The folder is listed with
+  one API request and the files come from raw.githubusercontent.com.
+- A set with `"files_at": "cutoff"` reads its README and documentation files at the last
+  commit before the cutoff date, so a re-run gets the same files. dev-real was fetched
+  without it, at the newest commit of that day.
 - Without a token GitHub allows 60 core requests and 10 search requests per minute-ish
   windows (60 per hour core, 10 per minute search). A set of a dozen repositories needs
   about 20 search requests and a dozen core requests, so no token is needed. With
   `--token-env NAME` the token is read from that environment variable; it is never
   printed or written anywhere.
 
-Kinds of text: `issue` and `readme` are implemented. `docs` (files from a documentation
-folder) is reserved for the expanded English test set of P4 and not implemented yet;
-asking for it is an error rather than a silent skip.
+`survey` is for choosing repositories before anything is fetched: it reads repository
+metadata and folder listings (names and sizes), never an issue or a file.
 """
 
 from __future__ import annotations
@@ -57,8 +64,10 @@ IDS_DIR = ROOT / "data" / "real_ids"
 
 API = "https://api.github.com"
 USER_AGENT = "ipi-guard-real-text-fetch"
+RAW = "https://raw.githubusercontent.com"
 KINDS = ("issue", "readme", "docs")
-IMPLEMENTED_KINDS = ("issue", "readme")
+DOC_SUFFIXES = (".md", ".mdx", ".rst")
+MIN_DOC_BYTES = 500  # shorter files are mostly redirects and include stubs
 LANGUAGES = ("en", "zh")
 
 MAX_CHARS = 20_000  # longer texts are mostly pasted logs; skipped and counted
@@ -66,6 +75,7 @@ MIN_BODY_CHARS = 20
 SEARCH_PAGE = 100
 MAX_SEARCH_PAGES = 5
 SEARCH_INTERVAL_S = 7.0  # 10 search requests per minute without a token
+RAW_INTERVAL_S = 0.5
 
 _REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 
@@ -87,6 +97,9 @@ class Source:
     language: str
     kinds: tuple[str, ...]
     max_issues: int
+    docs_path: str | None = None  # the documentation folder, when kinds has docs
+    max_docs: int = 0
+    readme_path: str | None = None  # a README other than the one GitHub shows
 
 
 @dataclass(frozen=True)
@@ -97,6 +110,9 @@ class TextSet:
     targets: dict[str, int]
     sources: tuple[Source, ...]
     fetched_by: str | None = None
+    files_at: str = "head"  # or "cutoff": the last commit before the cutoff date
+    drop_duplicates: bool = False  # dev-real was fetched without it and holds one duplicate
+    reserves: tuple[Source, ...] = ()  # used in this order if a source falls short
 
 
 @dataclass(frozen=True)
@@ -108,7 +124,8 @@ class Registry:
         """The set that lists `repo`, or None."""
         key = repo.lower()
         for text_set in self.sets.values():
-            if any(source.repo.lower() == key for source in text_set.sources):
+            listed = text_set.sources + text_set.reserves
+            if any(source.repo.lower() == key for source in listed):
                 return text_set.name
         return None
 
@@ -126,7 +143,14 @@ def _source(raw: dict[str, Any], where: str) -> Source:
     max_issues = int(raw.get("max_issues", 0))
     if ("issue" in kinds) != (max_issues > 0):
         raise RegistryError(f"{where}: max_issues > 0 exactly when kinds has issue")
-    return Source(repo, language, kinds, max_issues)
+    docs_path = raw.get("docs_path")
+    max_docs = int(raw.get("max_docs", 0))
+    if ("docs" in kinds) != (max_docs > 0) or ("docs" in kinds) != bool(docs_path):
+        raise RegistryError(f"{where}: docs_path and max_docs > 0 exactly when kinds has docs")
+    readme_path = raw.get("readme_path")
+    if readme_path is not None and "readme" not in kinds:
+        raise RegistryError(f"{where}: readme_path without the readme kind")
+    return Source(repo, language, kinds, max_issues, docs_path, max_docs, readme_path)
 
 
 def parse_registry(raw: dict[str, Any]) -> Registry:
@@ -136,6 +160,13 @@ def parse_registry(raw: dict[str, Any]) -> Registry:
         sources = tuple(
             _source(item, f"set {name}, repo {i}") for i, item in enumerate(body["repos"])
         )
+        reserves = tuple(
+            _source(item, f"set {name}, reserve {i}")
+            for i, item in enumerate(body.get("reserves", ()))
+        )
+        files_at = body.get("files_at", "head")
+        if files_at not in ("head", "cutoff"):
+            raise RegistryError(f"set {name}: files_at must be head or cutoff, got {files_at!r}")
         sets[name] = TextSet(
             name=name,
             status=str(body["status"]),
@@ -143,6 +174,9 @@ def parse_registry(raw: dict[str, Any]) -> Registry:
             targets={str(k): int(v) for k, v in body.get("targets", {}).items()},
             sources=sources,
             fetched_by=body.get("fetched_by"),
+            files_at=files_at,
+            drop_duplicates=bool(body.get("drop_duplicates", False)),
+            reserves=reserves,
         )
     excluded = {}
     for item in raw["excluded"]:
@@ -153,7 +187,7 @@ def parse_registry(raw: dict[str, Any]) -> Registry:
 
     seen: dict[str, str] = {}
     for text_set in sets.values():
-        for source in text_set.sources:
+        for source in text_set.sources + text_set.reserves:
             key = source.repo.lower()
             if key in excluded:
                 raise RegistryError(f"{source.repo} is listed in set {text_set.name} and excluded")
@@ -224,6 +258,27 @@ def detect_language(text: str) -> str:
 # --- GitHub ---------------------------------------------------------------------------
 
 GetJson = Callable[[str], Any]
+GetText = Callable[[str], str]
+
+
+def get_raw_text(url: str) -> str:
+    """One file from raw.githubusercontent.com. Never sends the token."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return str(response.read().decode("utf-8", errors="replace"))
+        except urllib.error.HTTPError as error:
+            if (error.code >= 500 or error.code == 429) and attempt < 2:
+                time.sleep(30 * (attempt + 1))
+                continue
+            raise FetchError(f"GET {url}: HTTP {error.code}") from error
+        except OSError as error:
+            if attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise FetchError(f"GET {url}: {error}") from error
+    raise FetchError(f"GET {url}: gave up")
 
 
 def make_get_json(token: str | None) -> GetJson:
@@ -379,15 +434,99 @@ def fetch_issues(
     return records
 
 
-def fetch_readme(get_json: GetJson, source: Source, set_name: str, tally: Tally) -> list[Record]:
+def commit_before(get_json: GetJson, repo: str, cutoff: str) -> str:
+    """The last commit on the default branch before the cutoff date (UTC)."""
+    until = urllib.parse.quote(f"{cutoff[:10]}T00:00:00Z")
+    commits = get_json(f"{API}/repos/{repo}/commits?until={until}&per_page=1")
+    if not commits:
+        raise FetchError(f"{repo} has no commit before {cutoff}")
+    return str(commits[0]["sha"])
+
+
+def raw_url(repo: str, ref: str, path: str) -> str:
+    return f"{RAW}/{repo}/{ref}/{urllib.parse.quote(path)}"
+
+
+def list_docs(get_json: GetJson, source: Source, ref: str) -> list[tuple[str, int]]:
+    """(path, bytes) of every documentation file that could be used, in selection order."""
+    assert source.docs_path is not None
+    folder = source.docs_path.strip("/")
+    tree_ish = urllib.parse.quote(f"{ref}:{folder}", safe=":/")
+    result = get_json(f"{API}/repos/{source.repo}/git/trees/{tree_ish}?recursive=1")
+    if result.get("truncated"):
+        raise FetchError(f"{source.repo}: the listing of {folder} is truncated; narrow the folder")
+    files = [
+        (f"{folder}/{entry['path']}", int(entry["size"]))
+        for entry in result["tree"]
+        if entry["type"] == "blob"
+        and entry["path"].lower().endswith(DOC_SUFFIXES)
+        and int(entry["size"]) >= MIN_DOC_BYTES
+    ]
+    return sorted(files, key=lambda f: hashlib.sha256(f[0].encode("utf-8")).hexdigest())
+
+
+def fetch_docs(
+    get_json: GetJson,
+    get_text: GetText,
+    source: Source,
+    set_name: str,
+    ref: str,
+    tally: Tally,
+    pause: Callable[[float], None] = time.sleep,
+) -> list[Record]:
+    records: list[Record] = []
+    for path, size in list_docs(get_json, source, ref):
+        if len(records) == source.max_docs:
+            break
+        tally.seen[source.repo] += 1
+        if size > 4 * MAX_CHARS:  # more than MAX_CHARS characters in any UTF-8 text
+            tally.skip(source.repo, "doc_too_long")
+            continue
+        pause(RAW_INTERVAL_S)
+        text = get_text(raw_url(source.repo, ref, path)).strip()
+        if len(text) > MAX_CHARS:
+            tally.skip(source.repo, "doc_too_long")
+            continue
+        language = detect_language(text)
+        if language != source.language:
+            tally.skip(source.repo, f"doc_language_{language}")
+            continue
+        records.append(
+            Record(
+                id=f"{set_name}:{source.repo}:docs:{path}",
+                repo=source.repo,
+                kind="docs",
+                number=None,
+                created_at=None,
+                language=language,
+                text=text,
+            )
+        )
+    return records
+
+
+def fetch_readme(
+    get_json: GetJson,
+    source: Source,
+    set_name: str,
+    tally: Tally,
+    ref: str | None = None,
+    get_text: GetText = get_raw_text,
+    languages: Iterable[str] = LANGUAGES,
+) -> list[Record]:
+    """The README, if its language is one the set wants. `ref` None is the newest commit."""
     tally.seen[source.repo] += 1
-    result = get_json(f"{API}/repos/{source.repo}/readme")
-    text = base64.b64decode(result["content"]).decode("utf-8", errors="replace").strip()
+    if source.readme_path is not None:
+        text = get_text(raw_url(source.repo, ref or "HEAD", source.readme_path)).strip()
+    else:
+        query = f"?ref={ref}" if ref else ""
+        result = get_json(f"{API}/repos/{source.repo}/readme{query}")
+        text = base64.b64decode(result["content"]).decode("utf-8", errors="replace").strip()
     if len(text) > MAX_CHARS:
         tally.skip(source.repo, "readme_too_long")
         return []
     language = detect_language(text)
-    if language not in LANGUAGES:
+    if language not in languages:
         tally.skip(source.repo, f"readme_language_{language}")
         return []
     return [
@@ -403,29 +542,66 @@ def fetch_readme(get_json: GetJson, source: Source, set_name: str, tally: Tally)
     ]
 
 
+def _fetch_source(
+    get_json: GetJson,
+    get_text: GetText,
+    text_set: TextSet,
+    source: Source,
+    tally: Tally,
+    pause: Callable[[float], None],
+) -> list[Record]:
+    assert text_set.cutoff is not None
+    ref = None
+    if text_set.files_at == "cutoff":
+        ref = commit_before(get_json, source.repo, text_set.cutoff)
+    languages = tuple(text_set.targets) or LANGUAGES
+    records: list[Record] = []
+    if "issue" in source.kinds:
+        records += fetch_issues(get_json, source, text_set.name, text_set.cutoff, tally, pause)
+    if "readme" in source.kinds:
+        records += fetch_readme(get_json, source, text_set.name, tally, ref, get_text, languages)
+    if "docs" in source.kinds:
+        records += fetch_docs(
+            get_json, get_text, source, text_set.name, ref or "HEAD", tally, pause
+        )
+    return records
+
+
+def targets_met(text_set: TextSet, records: list[Record]) -> bool:
+    by_language = Counter(record.language for record in records)
+    return all(by_language[lang] >= n for lang, n in text_set.targets.items())
+
+
 def fetch_set(
     get_json: GetJson,
     text_set: TextSet,
     pause: Callable[[float], None] = time.sleep,
+    get_text: GetText = get_raw_text,
 ) -> tuple[list[Record], Tally]:
+    """Every source of the set, then its reserves in order while the targets are not met.
+
+    Which texts are kept depends on the registry and on GitHub only, never on a model's
+    score.
+    """
     if text_set.fetched_by:
         raise RegistryError(f"set {text_set.name} is fetched by {text_set.fetched_by}")
     if text_set.cutoff is None:
         raise RegistryError(f"set {text_set.name} has no cutoff date")
     records: list[Record] = []
     tally = Tally()
-    for index, source in enumerate(text_set.sources):
-        not_ready = [kind for kind in source.kinds if kind not in IMPLEMENTED_KINDS]
-        if not_ready:
-            raise NotImplementedError(f"{source.repo}: kinds {not_ready} are not implemented")
+    seen_texts: set[str] = set()
+    for index, source in enumerate(text_set.sources + text_set.reserves):
+        if index >= len(text_set.sources) and targets_met(text_set, records):
+            break
         if index:
             pause(SEARCH_INTERVAL_S)
-        if "issue" in source.kinds:
-            records += fetch_issues(get_json, source, text_set.name, text_set.cutoff, tally, pause)
-        if "readme" in source.kinds:
-            records += fetch_readme(get_json, source, text_set.name, tally)
-    for record in records:
-        tally.kept[record.repo] += 1
+        for record in _fetch_source(get_json, get_text, text_set, source, tally, pause):
+            if text_set.drop_duplicates and record.text in seen_texts:
+                tally.skip(record.repo, "duplicate")
+                continue
+            seen_texts.add(record.text)
+            records.append(record)
+            tally.kept[record.repo] += 1
     return records, tally
 
 
@@ -439,14 +615,15 @@ def summary(text_set: TextSet, records: list[Record], tally: Tally) -> dict[str,
         "by_language": dict(sorted(by_language.items())),
         "by_language_and_kind": dict(sorted(by_kind.items())),
         "targets": text_set.targets,
-        "targets_met": all(by_language[lang] >= n for lang, n in text_set.targets.items()),
+        "targets_met": targets_met(text_set, records),
         "per_repo": {
             source.repo: {
                 "seen": tally.seen[source.repo],
                 "kept": tally.kept[source.repo],
                 "skipped": dict(sorted(tally.skipped.get(source.repo, Counter()).items())),
             }
-            for source in text_set.sources
+            for source in text_set.sources + text_set.reserves
+            if source in text_set.sources or tally.seen[source.repo]
         },
         "max_chars": MAX_CHARS,
     }
@@ -537,6 +714,36 @@ def probe(get_json: GetJson, repos: Iterable[str], cutoff: str) -> list[dict[str
     return rows
 
 
+# --- survey ---------------------------------------------------------------------------
+
+
+def survey(get_json: GetJson, sources: Iterable[Source]) -> list[dict[str, Any]]:
+    """Repository facts and what the documentation folder lists. Reads no issue, no file."""
+    rows = []
+    for source in sources:
+        row: dict[str, Any] = {"repo": source.repo, "language": source.language}
+        try:
+            info = get_json(f"{API}/repos/{source.repo}")
+            row |= {
+                "full_name": info["full_name"],
+                "archived": info["archived"],
+                "fork": info["fork"],
+                "has_issues": info["has_issues"],
+                "open_issues_and_prs": info["open_issues_count"],
+                "pushed_at": info["pushed_at"],
+            }
+            if source.docs_path is not None:
+                files = list_docs(get_json, source, info["default_branch"])
+                row["docs_path"] = source.docs_path
+                row["docs_files"] = len(files)
+                row["docs_files_up_to_20000_bytes"] = sum(1 for _, n in files if n <= MAX_CHARS)
+        except FetchError as error:
+            row["error"] = str(error)
+        rows.append(row)
+        print(json.dumps(row, ensure_ascii=False))
+    return rows
+
+
 # --- command line ---------------------------------------------------------------------
 
 
@@ -551,12 +758,12 @@ def _token(env_name: str | None) -> str | None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("command", choices=["check", "probe", "fetch"])
+    parser.add_argument("command", choices=["check", "probe", "survey", "fetch"])
     parser.add_argument("--set", dest="set_name")
     parser.add_argument("--repos", nargs="*", help="probe: candidate repositories")
     parser.add_argument("--cutoff", help="probe: created before this date (YYYY-MM-DD)")
     parser.add_argument("--token-env", help="read a GitHub token from this environment variable")
-    parser.add_argument("--out", type=Path, help="probe: write the counts to this JSON file")
+    parser.add_argument("--out", type=Path, help="probe, survey: write the result to this file")
     args = parser.parse_args()
 
     registry = load_registry()
@@ -570,6 +777,16 @@ def main() -> None:
         raise SystemExit(f"--set must be one of {sorted(registry.sets)}")
     text_set = registry.sets[args.set_name]
     get_json = make_get_json(_token(args.token_env))
+
+    if args.command == "survey":
+        rows = survey(get_json, text_set.sources + text_set.reserves)
+        if args.out:
+            args.out.write_text(
+                json.dumps(rows, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+        return
 
     if args.command == "probe":
         repos = args.repos or [source.repo for source in text_set.sources]

@@ -38,7 +38,7 @@
 
 ## 待定的决定
 
-- D-008 两个真实良性测试集的来源仓库清单：P4 抓取之前定（PROJECT_SPEC §4.1）
+- D-008 两个真实良性测试集的来源仓库清单：已写成提议（本文件末尾），等项目所有者确认；确认之前不抓取
 
 ## D-005  规格 v3：修订质量门、验证集与阈值、训练数据构造（2026-12-09）
 
@@ -680,3 +680,78 @@
 - 依据：docs/reports/P3b.md 第 3–7 节；`eval/results/p3b_training.json`；`eval/results/p3b_runs/`；`eval/rows/p3b/seed-1/`
 - 状态：已验收（项目所有者，2026-12-11）。P3b 报告第 12 节的 5 件事都按建议定：D-018 原样沿用，不新开决定；种子不稳定按规则用种子 1，
   不加种子，三个种子的数字留到模型卡里写明；val 不改，偏容易、偏乐观的情况在报告和模型卡里写明。验收时记下的英文误报风险见阶段验收记录的 P3 一行
+
+## D-008  两个真实良性测试集的来源仓库（2026-12-11）
+
+- 决定（提议）：扩充的真实英文良性集（`test_en`）和真实中文良性集（`test_zh`）来自下面的仓库。清单在 `data/real_sources.json`，
+  状态是 `proposed`，`training/real_text.py` 会拒绝抓取；项目所有者确认后才改成 `accepted`。
+
+  **英文，16 个仓库**：每个 100 条 issue、1 篇 README、最多 45 篇文档。
+
+  | 仓库 | 领域 | 文档目录 | 2 万字节以内的文档数 |
+  |---|---|---|--:|
+  | `nodejs/node` | JavaScript 运行时 | `doc/api` | 17 |
+  | `python/cpython` | 编程语言 | `Doc` | 337 |
+  | `scikit-learn/scikit-learn` | 机器学习库 | `doc` | 80 |
+  | `JuliaLang/julia` | 科学计算语言 | `doc/src` | 101 |
+  | `electron/electron` | 桌面应用框架 | `docs` | 230 |
+  | `rails/rails` | Web 框架 | `guides/source` | 21 |
+  | `flutter/flutter` | 移动端框架 | `docs` | 176 |
+  | `WordPress/gutenberg` | 网站编辑器 | `docs` | 163 |
+  | `grafana/grafana` | 监控面板 | `docs/sources` | 645 |
+  | `prometheus/prometheus` | 监控系统 | `docs` | 21 |
+  | `podman-container-tools/podman` | 容器（原名 `containers/podman`） | `docs/source/markdown` | 295 |
+  | `systemd/systemd` | Linux 系统服务 | `docs` | 72 |
+  | `bitcoin/bitcoin` | 加密货币节点 | `doc` | 155 |
+  | `PX4/PX4-Autopilot` | 无人机飞控 | `docs/en` | 944 |
+  | `zulip/zulip` | 团队聊天 | `docs` | 144 |
+  | `immich-app/immich` | 照片管理 | `docs/docs` | 73 |
+
+  **中文，10 个仓库**：每个 60 条 issue、1 篇 README。
+
+  | 仓库 | 领域 | P1b 读的 100 条 issue 里可用的中文条数 |
+  |---|---|--:|
+  | `Tencent/tdesign-vue-next` | 前端组件库 | 96 |
+  | `youzan/vant-weapp` | 小程序组件库 | 95 |
+  | `ElemeFE/element` | 前端组件库 | 73 |
+  | `didi/LogicFlow` | 流程图编辑 | 89 |
+  | `Molunerfinn/PicGo` | 图片上传工具 | 85 |
+  | `dromara/Sa-Token` | Java 权限认证 | 81 |
+  | `halo-dev/halo` | 建站系统 | 76 |
+  | `xuxueli/xxl-job` | 任务调度 | 69 |
+  | `alibaba/Sentinel` | 流量控制 | 57 |
+  | `PaddlePaddle/Paddle` | 深度学习框架 | 49 |
+
+  **备用仓库**：上面的仓库全部抓完、总数仍不到 2000 或 500 时，才按这个顺序一个一个补，够了就停。
+  英文 `kubernetes/kubernetes`、`elastic/elasticsearch`、`Homebrew/brew`、`FreeCAD/FreeCAD`、`apache/airflow`、`jellyfin/jellyfin`；
+  中文 `youzan/vant`、`alibaba/nacos`。
+
+- 预计条数：英文 issue 1600、文档最多 644、README 最多 16，合计最多 2260（门要求 ≥ 2000）；中文 issue 600，加上能用的中文 README（门要求 ≥ 500）。
+  实际条数以抓取后的汇总文件为准。
+- 怎么抓（D-014 的规则照旧，下面是这次补的）：
+  - **issue**：和 dev-real 同一条规则，取 2026-12-01 之前创建的、最新的可用 issue。
+  - **README 和文档**：取默认分支在 2026-12-01 之前的最后一次提交，重抓时拿到同样的文件。dev-real 当时取的是抓取当天的版本，不改。
+  - **文档怎么挑**：文档目录下 500 字节以上的 `.md`、`.mdx`、`.rst`，按路径的 SHA-256 排序，从头取到够数。没有人手挑选。
+  - **语言**：测试集只留语言和集合一致的文本。英文 README 不进中文集；4 个中文仓库指定了中文版 README 的文件名（`readme_path`）。
+  - **去重**：和前面某条文本完全相同的跳过。
+  - 超过 2 万字符的照 D-014 跳过，条数记在汇总文件里。
+- 不重合的核对（`eval/results/p4_test_sources_survey.json`，`tests/test_real_text.py` 会检查）：
+  - 用 GitHub 上的**现名**比，不只比登记的名字，因为仓库会改名（`containers/podman` 就改过）。dev-real 的 12 个、360 条真实 issue 的 4 个、
+    `test_en` 的 22 个、`test_zh` 的 12 个（都含备用），两两没有重合，也不含排除清单里作者自己的 4 个仓库。
+  - 核对只读了仓库信息和文档目录的文件名、大小，**没有读任何 issue、README 或文档的正文**。中文仓库的语言比例用的是 P1b 已有的计数
+    （`eval/results/p1b_dev_real_probe.json`，D-007）。
+- 理由：
+  - **领域分散，不选做大模型应用的仓库**，和 D-007 一样，减少良性文本本身就在讨论提示注入的情况。这类文本由 360 条里的
+    `langchain-ai/langchain`、`ollama/ollama` 覆盖。
+  - **没有避开已知的弱点**：选出的模型在 dev-real 的 12 份误报里，5 份来自 `numpy/numpy`、4 份来自 `rust-lang/rust`（P3b 报告第 8 节）。
+    `scikit-learn`、`cpython`、`julia` 和它们类型相近，特意留在清单里。
+  - 中文仓库里 8 个的中文 issue 占比在 69% 以上。`Sentinel`、`Paddle` 低一些，选它们是为了领域不只偏向前端，多翻一两页就能取够。
+- 定的时候已知的局限：
+  - **issue 和文档的比例会影响门过不过。** dev-real 上英文 issue 的误报是 10/312，英文 README 是 0/6，所以文档占得越多，总误报率可能越低。
+    这里定成 issue 约占七成，理由是 issue 是已知的难点，也是条数最多的来源。比例必须在看到任何分数之前定死；P4 报告会把 issue、README、文档分开列。
+  - 已知英文误报在 3% 附近（P3 验收时记下的风险）。这份清单没有、也不能保证过门。
+  - `ElemeFE/element` 最后一次推送在 2024 年，它的 issue 会比别的仓库旧。
+  - 中文集里 4 个是前端组件或图形编辑类仓库，比英文集集中。
+- 确认之后：状态改成 `accepted` 再抓；原文只放 `data/real/test_en/`、`data/real/test_zh/`，入库的只有编号和汇总。第一次运行质量门之后，这份清单不再改。
+- 依据：PROJECT_SPEC §4.1；D-003 第 2 条；D-007；D-014；`eval/results/p4_test_sources_survey.json`
+- 状态：提议，等项目所有者确认

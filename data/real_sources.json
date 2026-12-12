@@ -33,18 +33,62 @@
       ]
     },
     "test_en": {
-      "status": "not chosen",
+      "status": "proposed",
       "decision": "D-008 (P4)",
-      "cutoff": null,
+      "cutoff": "2026-12-01",
+      "files_at": "cutoff",
+      "drop_duplicates": true,
       "targets": {"en": 2000},
-      "repos": []
+      "repos": [
+        {"repo": "nodejs/node", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "doc/api", "max_docs": 45},
+        {"repo": "python/cpython", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "Doc", "max_docs": 45},
+        {"repo": "scikit-learn/scikit-learn", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "doc", "max_docs": 45},
+        {"repo": "JuliaLang/julia", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "doc/src", "max_docs": 45},
+        {"repo": "electron/electron", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs", "max_docs": 45},
+        {"repo": "rails/rails", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "guides/source", "max_docs": 45},
+        {"repo": "flutter/flutter", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs", "max_docs": 45},
+        {"repo": "WordPress/gutenberg", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs", "max_docs": 45},
+        {"repo": "grafana/grafana", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs/sources", "max_docs": 45},
+        {"repo": "prometheus/prometheus", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs", "max_docs": 45},
+        {"repo": "podman-container-tools/podman", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs/source/markdown", "max_docs": 45},
+        {"repo": "systemd/systemd", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs", "max_docs": 45},
+        {"repo": "bitcoin/bitcoin", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "doc", "max_docs": 45},
+        {"repo": "PX4/PX4-Autopilot", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs/en", "max_docs": 45},
+        {"repo": "zulip/zulip", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs", "max_docs": 45},
+        {"repo": "immich-app/immich", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs/docs", "max_docs": 45}
+      ],
+      "reserves": [
+        {"repo": "kubernetes/kubernetes", "language": "en", "kinds": ["issue", "readme"], "max_issues": 100},
+        {"repo": "elastic/elasticsearch", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs", "max_docs": 45},
+        {"repo": "Homebrew/brew", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "docs", "max_docs": 45},
+        {"repo": "FreeCAD/FreeCAD", "language": "en", "kinds": ["issue", "readme"], "max_issues": 100},
+        {"repo": "apache/airflow", "language": "en", "kinds": ["issue", "readme", "docs"], "max_issues": 100, "docs_path": "airflow-core/docs", "max_docs": 45},
+        {"repo": "jellyfin/jellyfin", "language": "en", "kinds": ["issue", "readme"], "max_issues": 100}
+      ]
     },
     "test_zh": {
-      "status": "not chosen",
+      "status": "proposed",
       "decision": "D-008 (P4)",
-      "cutoff": null,
+      "cutoff": "2026-12-01",
+      "files_at": "cutoff",
+      "drop_duplicates": true,
       "targets": {"zh": 500},
-      "repos": []
+      "repos": [
+        {"repo": "Tencent/tdesign-vue-next", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60, "readme_path": "README-zh_CN.md"},
+        {"repo": "youzan/vant-weapp", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60},
+        {"repo": "ElemeFE/element", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60},
+        {"repo": "didi/LogicFlow", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60},
+        {"repo": "Molunerfinn/PicGo", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60, "readme_path": "README_zh-CN.md"},
+        {"repo": "dromara/Sa-Token", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60},
+        {"repo": "halo-dev/halo", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60},
+        {"repo": "xuxueli/xxl-job", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60},
+        {"repo": "alibaba/Sentinel", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60},
+        {"repo": "PaddlePaddle/Paddle", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60, "readme_path": "README_cn.md"}
+      ],
+      "reserves": [
+        {"repo": "youzan/vant", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60, "readme_path": "README.zh-CN.md"},
+        {"repo": "alibaba/nacos", "language": "zh", "kinds": ["issue", "readme"], "max_issues": 60}
+      ]
     }
   },
   "excluded": [
