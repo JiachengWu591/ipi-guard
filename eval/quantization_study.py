@@ -7,10 +7,10 @@
 The int8 file made with ONNX Runtime's default dynamic quantization (the setting P0 timed)
 loses more than 0.01 of val AUROC, so D-003 §7 forbids it. This script measures other ways
 to quantize the same fp32 file. It decides nothing: which file ships is for the project
-owner (DECISIONS.md). Each round of variants was listed here before any of it was measured:
-round 1 asked which part of the model loses the accuracy, round 2 whether leaving one kind
-of layer in fp32 (or 4-bit blocks) keeps both the accuracy and the speed. All of them are
-measured on val and dev-real only. No test set is read (CLAUDE.md).
+owner, who chose `ffn_down_fp32` (DECISIONS.md D-021). Each round of variants was listed here
+before any of it was measured: round 1 asked which part of the model loses the accuracy, round
+2 whether leaving one kind of layer in fp32 (or 4-bit blocks) keeps both the accuracy and the
+speed. All of them are measured on val and dev-real only. No test set is read (CLAUDE.md).
 
 Rows (ids and scores) go to `eval/rows/p4/quantization/<variant>/`, timings and file sizes
 to `eval/results/p4_quantization_timing.json`, the summary to
@@ -39,6 +39,7 @@ from training.export_onnx import (
     compare,
     document_chunk_scores,
     file_hashes,
+    matmuls_with_weights,
     model_files,
 )
 from training.export_onnx import ROWS_DIR as P4_ROWS
@@ -87,16 +88,7 @@ def all_but(shape: tuple[int, int], expected: int) -> Builder:
     """The default setting, but the MatMuls with weights of this shape stay in fp32."""
 
     def build(target: Path) -> None:
-        import onnx
-
-        graph = onnx.load(str(FP32_ONNX), load_external_data=False).graph
-        weights = {i.name for i in graph.initializer if tuple(i.dims) == shape}
-        names = [
-            n.name for n in graph.node if n.op_type == "MatMul" and weights & set(n.input)
-        ]
-        if len(names) != expected:
-            raise RuntimeError(f"{len(names)} MatMuls with weights {shape}, expected {expected}")
-        dynamic(nodes_to_exclude=names)(target)
+        dynamic(nodes_to_exclude=matmuls_with_weights(shape, expected))(target)
 
     return build
 

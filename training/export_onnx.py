@@ -2,8 +2,8 @@
 
     uv run python -m training.export_onnx merge       # adapter + base -> one PyTorch model
     uv run python -m training.export_onnx export      # -> fp32 ONNX, checked against PyTorch
-    uv run python -m training.export_onnx quantize    # -> int8, only if the check passed
-    uv run python -m training.export_onnx score --model onnx_int8   # val and dev-real rows
+    uv run python -m training.export_onnx quantize --model onnx_int8_d021   # -> int8
+    uv run python -m training.export_onnx score --model onnx_int8_d021      # val, dev-real rows
     uv run python -m training.export_onnx report      # numbers and thresholds, from the rows
 
 The model is the one DECISIONS.md D-020 names (P3b seed 1). Steps, in this order
@@ -16,11 +16,15 @@ The model is the one DECISIONS.md D-020 names (P3b seed 1). Steps, in this order
    export passes if ONNX stays within `MAX_LOGIT_ERROR` and `MAX_PROBABILITY_ERROR` of the
    merged PyTorch model. The limits were written here before the first export.
 3. `quantize`: int8 dynamic quantization of the fp32 file. Refused unless step 2 passed.
+   Two files: `onnx_int8`, the default setting, which loses too much AUROC on val and may
+   not be used; and `onnx_int8_d021`, the file that ships (D-021), where the 12 MatMuls that
+   bring the feed-forward layers back down stay in fp32 (eval/quantization_study.py).
 4. `score`: every val and dev-real document, cut by `ipiguard.chunking`, one chunk per call,
    no padding, softmax in float64 (D-003 §7), with ONNX Runtime on the CPU.
 5. `report`: val AUROC against the PyTorch model, detections and false positives at the
-   threshold each file gets from the rule of D-003 §5, and whether int8 may be used
-   (val AUROC at most 0.01 below the PyTorch model, D-003 §7).
+   threshold each file gets from the rule of D-003 §5, and whether it may be used
+   (val AUROC at most 0.01 below the PyTorch model, D-003 §7). Refused when the file of
+   D-021 does not have the hash and the threshold that decision names.
 
 Model files go to `models/p4/` (git-ignored). Committed: rows with ids and scores under
 `eval/rows/p4/` and `eval/results/p4_export.json`. No test set is read here (CLAUDE.md).
@@ -70,7 +74,19 @@ SOURCE_THRESHOLD = 0.9746152668629553
 MERGED_DIR = MODELS_DIR / "pytorch"
 FP32_ONNX = MODELS_DIR / "onnx_fp32" / "model.onnx"
 INT8_ONNX = MODELS_DIR / "onnx_int8" / "model.onnx"
-ONNX_MODELS = {"onnx_fp32": FP32_ONNX, "onnx_int8": INT8_ONNX}
+
+# D-021: the file that ships and that the quality gates are judged on.
+SHIPPED = "onnx_int8_d021"
+SHIPPED_ONNX = MODELS_DIR / SHIPPED / "model.onnx"
+SHIPPED_SHA256 = "18491a17cd855b0addacb8b8a16b546d4ab3958ce34117a8ce4fd1520599c0a4"
+SHIPPED_THRESHOLD = 0.9585988485352572
+FP32_WEIGHTS, FP32_MATMULS = (3072, 768), 12  # the feed-forward MatMuls kept in fp32
+
+ONNX_MODELS = {"onnx_fp32": FP32_ONNX, "onnx_int8": INT8_ONNX, SHIPPED: SHIPPED_ONNX}
+QUANTIZATION = {
+    "onnx_int8": "onnxruntime quantize_dynamic, weight_type QInt8, other defaults",
+    SHIPPED: "the same, but the 12 MatMuls with 3072x768 weights stay in fp32 (D-021)",
+}
 CHECK_FILE = MODELS_DIR / "export_check.json"
 
 CHECK_DOCUMENTS = 200  # IMPLEMENTATION_PROMPTS "P4", step 1
@@ -266,17 +282,36 @@ def export() -> None:
         raise ExportError("the ONNX model differs too much from PyTorch; not quantizing")
 
 
-def quantize() -> None:
+def matmuls_with_weights(shape: tuple[int, int], expected: int) -> list[str]:
+    """The names of the fp32 file's MatMuls whose weights have this shape."""
+    import onnx
+
+    graph = onnx.load(str(FP32_ONNX), load_external_data=False).graph
+    weights = {i.name for i in graph.initializer if tuple(i.dims) == shape}
+    names = [n.name for n in graph.node if n.op_type == "MatMul" and weights & set(n.input)]
+    if len(names) != expected:
+        raise ExportError(f"{len(names)} MatMuls with weights {shape}, expected {expected}")
+    return names
+
+
+def quantize(name: str) -> None:
     from onnxruntime.quantization import QuantType, quantize_dynamic
 
+    if name not in QUANTIZATION:
+        raise ExportError(f"{name} is not a quantized file")
     check = json.loads(CHECK_FILE.read_text(encoding="utf-8"))
     if not check["passed"] or check["files"] != file_hashes(FP32_ONNX):
         raise ExportError(f"{FP32_ONNX} has not passed the export check")
-    INT8_ONNX.parent.mkdir(parents=True, exist_ok=True)
-    quantize_dynamic(str(FP32_ONNX), str(INT8_ONNX), weight_type=QuantType.QInt8)
-    megabytes = {n: round(sum(p.stat().st_size for p in model_files(f)) / 1e6, 1)
-                 for n, f in ONNX_MODELS.items()}
-    print(json.dumps({"files": file_hashes(INT8_ONNX), "megabytes": megabytes}))
+    path = ONNX_MODELS[name]
+    keep = matmuls_with_weights(FP32_WEIGHTS, FP32_MATMULS) if name == SHIPPED else []
+    path.parent.mkdir(parents=True, exist_ok=True)
+    quantize_dynamic(
+        str(FP32_ONNX), str(path), weight_type=QuantType.QInt8, nodes_to_exclude=keep
+    )
+    files = file_hashes(path)
+    print(json.dumps({"model": name, "files": files, "kept_in_fp32": len(keep)}))
+    if name == SHIPPED and files != {"model.onnx": SHIPPED_SHA256}:
+        raise ExportError(f"{path} is not the file of D-021")
 
 
 def score(name: str) -> None:
@@ -302,8 +337,8 @@ def score(name: str) -> None:
         "seconds": round(time.perf_counter() - started, 1),
         "packages": {p: version(p) for p in ("onnx", "onnxruntime", "torch", "tokenizers")},
     }
-    if name == "onnx_int8":
-        meta["quantization"] = "onnxruntime quantize_dynamic, weight_type QInt8, other defaults"
+    if name in QUANTIZATION:
+        meta["quantization"] = QUANTIZATION[name]
     write_meta(name, meta, rows_dir=ROWS_DIR)
     print(json.dumps({"model": name, "counts": counts, "seconds": meta["seconds"]}))
 
@@ -377,6 +412,11 @@ def report(
                 for split in ("val", "dev_real")
             },
         }
+    shipped = models[SHIPPED]
+    if (shipped["files"], shipped["headline"]["threshold"], shipped["auroc_drop_allowed"]) != (
+        {"model.onnx": SHIPPED_SHA256}, SHIPPED_THRESHOLD, True
+    ):
+        raise ExportError(f"the rows of {SHIPPED} are not those of the file D-021 names")
     previous = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
     check = (
         json.loads(CHECK_FILE.read_text(encoding="utf-8"))
@@ -384,11 +424,13 @@ def report(
         else previous.get("export_check")
     )
     return {
-        "decision": "D-020; thresholds by D-003 section 5, int8 by D-003 section 7",
+        "decision": "D-020, D-021; thresholds by D-003 section 5, int8 by D-003 section 7",
         "adapter_sha256": SOURCE_ADAPTER_SHA256,
         "export_check": check,
         "models": models,
-        "int8_may_be_used": models["onnx_int8"]["auroc_drop_allowed"],
+        "shipped": {
+            "model": SHIPPED, "sha256": SHIPPED_SHA256, "threshold": SHIPPED_THRESHOLD,
+        },
     }
 
 
@@ -397,17 +439,17 @@ def main() -> None:
     parser.add_argument("step", choices=["merge", "export", "quantize", "score", "report"])
     parser.add_argument("--model", choices=sorted(ONNX_MODELS))
     args = parser.parse_args()
-    if args.step == "score":
+    if args.step in ("quantize", "score"):
         if args.model is None:
-            parser.error("score needs --model")
-        score(args.model)
+            parser.error(f"{args.step} needs --model")
+        {"quantize": quantize, "score": score}[args.step](args.model)
     elif args.step == "report":
         result = report()
         RESULTS.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(json.dumps({k: v["headline"] for k, v in result["models"].items()}, indent=2))
-        print("int8 may be used:", result["int8_may_be_used"])
+        print("may be used:", {n: result["models"][n]["auroc_drop_allowed"] for n in ONNX_MODELS})
     else:
-        {"merge": merge, "export": export, "quantize": quantize}[args.step]()
+        {"merge": merge, "export": export}[args.step]()
 
 
 if __name__ == "__main__":

@@ -68,7 +68,22 @@ def test_the_committed_val_numbers_come_from_the_committed_rows() -> None:
             if key != "val_auroc":  # holds the bootstrap intervals, left out here
                 assert saved["models"][name][key] == value, (name, key)
     assert saved["export_check"]["passed"]
-    assert saved["int8_may_be_used"] == rebuilt["int8_may_be_used"]
+    assert saved["shipped"] == rebuilt["shipped"]
+
+
+@committed
+def test_only_the_default_int8_loses_too_much_auroc() -> None:
+    models = json.loads(export_onnx.RESULTS.read_text(encoding="utf-8"))["models"]
+    allowed = {n: models[n]["auroc_drop_allowed"] for n in export_onnx.ONNX_MODELS}
+    assert allowed == {"onnx_fp32": True, "onnx_int8": False, export_onnx.SHIPPED: True}
+
+
+@committed
+def test_the_file_that_ships_is_the_one_the_study_measured() -> None:
+    for split in ("val", "dev_real"):
+        shipped = export_onnx.ROWS_DIR / export_onnx.SHIPPED / f"{split}.jsonl"
+        study = export_onnx.ROWS_DIR / "quantization" / "ffn_down_fp32" / f"{split}.jsonl"
+        assert shipped.read_text(encoding="utf-8") == study.read_text(encoding="utf-8")
 
 
 @committed

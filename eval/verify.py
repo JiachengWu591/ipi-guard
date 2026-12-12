@@ -38,17 +38,22 @@ from training.baselines import (
 ROOT = Path(__file__).resolve().parents[1]
 GATES_DIR = ROOT / "eval" / "rows" / "p4" / "gates"
 RESULTS = ROOT / "eval" / "results" / "p4_gates.json"
-LATENCY = ROOT / "eval" / "results" / "p4_latency.json"
+LATENCY = ROOT / "eval" / "results" / "p4_quantization_timing.json"
+EXPORT = ROOT / "eval" / "results" / "p4_export.json"
 REPORT = ROOT / "docs" / "reports" / "P4.md"
 DECISIONS = ROOT / "docs" / "DECISIONS.md"
 P0_GUARD_BASE = ROOT / "eval/rows/p0/zhipi_v1/prompt-injection-guard-base__t0.5.jsonl"
 
 BASELINES = ("tfidf", "guard_base")
 ONE_PERCENT = Fraction(1, 100)
+ENGLISH_GATE = "扩充的真实英文良性集：误报"
 NAMES = {
-    "pytorch": "PyTorch", "onnx_int8": "int8", "onnx_fp32": "ONNX fp32",
+    "pytorch": "PyTorch", "onnx_int8_d021": "int8（D-021）", "onnx_int8": "默认 int8",
+    "onnx_fp32": "ONNX fp32",
     "tfidf": "TF-IDF", "guard_base": "guard-base（本项目的切块）",
 }
+# The name a file has in eval/quantization_study.py, which timed it.
+TIMED_AS = {"onnx_int8_d021": "ffn_down_fp32", "onnx_fp32": "fp32", "onnx_int8": "default"}
 
 
 class VerifyError(RuntimeError):
@@ -146,7 +151,7 @@ def gate_table(run: Run, model: str, resamples: int) -> list[dict[str, Any]]:
         at_most("165 条合成良性 issue：误报", run.select(model, "ibr_benign"), 8, 165),
         at_most("360 条真实 issue：误报", run.select(model, "test_issues_360"), 18, 360),
         at_most(
-            "扩充的真实英文良性集：误报", english,
+            ENGLISH_GATE, english,
             metrics.allowed_flags(len(english), Fraction(3, 100)), 2000, "3%",
         ),
         at_most(
@@ -415,14 +420,17 @@ def gate_value(g: dict[str, Any]) -> str:
 def tables(r: dict[str, Any], latency: dict[str, Any] | None = None) -> dict[str, str]:
     ship = r["shipped"]
     out = {}
+    gates = []
+    for g, p in zip(r["gates"][ship], r["gates"]["pytorch"], strict=True):
+        gates.append((g["gate"], g["needs"], f"**{gate_value(g)}**",
+                      "过" if g["passed"] else "**没过**",
+                      f"{gate_value(p)}，{'过' if p['passed'] else '没过'}"))
+        if g["gate"] == ENGLISH_GATE:  # the owner's condition on D-008: never the total alone
+            issues = [r["real_sets"][m]["test_en"]["by_kind"]["issue"] for m in (ship, "pytorch")]
+            gates.append(("　其中只看 issue", "不单独卡门（D-008）", f"**{rate(issues[0])}**", "—",
+                          rate(issues[1])))
     out["gates"] = table(
-        ("门", "门槛", f"{NAMES[ship]}（卡门的文件）", "过了吗", "PyTorch（对照）"),
-        [
-            (g["gate"], g["needs"], f"**{gate_value(g)}**", "过" if g["passed"] else "**没过**",
-             gate_value(p))
-            for g, p in zip(r["gates"][ship], r["gates"]["pytorch"], strict=True)
-        ],
-        left=2,
+        ("门", "门槛", f"{NAMES[ship]}（卡门的文件）", "过了吗", "PyTorch（对照）"), gates, left=2
     )
     kinds = {"issue": "issue", "readme": "README", "docs": "文档"}
     real = []
@@ -557,6 +565,17 @@ def tables(r: dict[str, Any], latency: dict[str, Any] | None = None) -> dict[str
     return out
 
 
+def latency_of(timing: dict[str, Any], export: dict[str, Any]) -> dict[str, Any]:
+    """The timings of the files in p4_export.json, checked to be of exactly those files."""
+    models = []
+    for model, variant in TIMED_AS.items():
+        entry = timing["variants"][variant]
+        if entry["files"] != export["models"][model]["files"]:
+            raise VerifyError(f"{variant} was timed on another file than {model}")
+        models.append({"model": model} | entry)
+    return {"models": models}
+
+
 def latency_table(latency: dict[str, Any]) -> str:
     return table(
         ("文件", "大小（MB）", "每块 p50 / p95，中文（ms）", "每块 p50 / p95，英文（ms）",
@@ -615,7 +634,10 @@ def main() -> None:
     check_thresholds(run_dir, DECISIONS.read_text(encoding="utf-8"))
     r = results(run_dir)
     text = json.dumps(r, indent=2, ensure_ascii=False) + "\n"
-    latency = json.loads(LATENCY.read_text(encoding="utf-8")) if LATENCY.exists() else None
+    latency = latency_of(
+        json.loads(LATENCY.read_text(encoding="utf-8")),
+        json.loads(EXPORT.read_text(encoding="utf-8")),
+    )
     blocks = tables(r, latency)
     if args.check:
         if RESULTS.read_text(encoding="utf-8") != text:
