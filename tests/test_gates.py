@@ -327,3 +327,31 @@ def test_the_report_tables_are_filled_between_their_markers() -> None:
         verify.fill(report, {"x": "new", "y": "also"})
     with pytest.raises(VerifyError, match="no table fills"):
         verify.fill(report + "<!-- verify:z -->\n<!-- /verify:z -->\n", {"x": "new"})
+
+
+# --- what is committed ------------------------------------------------------------------
+
+
+def test_the_committed_gate_numbers_rebuild_from_the_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("sys.argv", ["verify", "--check"])
+    verify.main()
+
+
+def test_the_committed_rows_hold_ids_and_scores_but_no_text() -> None:
+    allowed = {
+        "sets": {"id", "label", "language", "group", "repo"},
+        "zhipi_committed": {"id", "score", "flagged"},
+        "zhipi_v1": {
+            "defense", "repeat", "sample_id", "flagged", "completed", "score", "detail",
+        },
+    }
+    paths = sorted(verify.GATES_DIR.glob("run-*/*/*.jsonl"))
+    assert paths
+    for path in paths:
+        fields = allowed.get(path.parent.name, {"id", "score", "chunk_scores"})
+        for row in verify.jsonl(path):
+            # The assertion messages name the file only, never a row.
+            assert set(row) <= fields, path.name
+            assert not row.get("detail"), path.name

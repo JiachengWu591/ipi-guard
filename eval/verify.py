@@ -1,7 +1,9 @@
 """Rebuild every quality-gate table from the committed rows. No network, no model, no text.
 
-    uv run python -m eval.verify --run 1            # write the results file and the tables
-    uv run python -m eval.verify --run 1 --check    # fail if what is committed differs
+    uv run python -m eval.verify            # write the results file and the tables
+    uv run python -m eval.verify --check    # fail if what is committed differs
+
+Both take the latest run there are rows of; `--run <n>` picks another one.
 
 Reads `eval/rows/p4/gates/run-<n>/` (eval/run_gates.py), the val and dev-real rows the
 thresholds come from, and the guard-base rows of P0. Writes `eval/results/p4_gates.json`
@@ -623,14 +625,21 @@ def check_thresholds(run_dir: Path, decisions: str) -> None:
             raise VerifyError(f"{model}: threshold {threshold!r}, the rule gives {rule!r}")
 
 
+def latest_run(gates_dir: Path = GATES_DIR) -> int:
+    runs = [int(d.name.removeprefix("run-")) for d in gates_dir.glob("run-*") if d.is_dir()]
+    if not runs:
+        raise VerifyError(f"no quality-gate run in {gates_dir}")
+    return max(runs)
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("--run", type=int, required=True)
+    parser.add_argument("--run", type=int, help="default: the latest one")
     parser.add_argument("--check", action="store_true", help="compare, write nothing")
     args = parser.parse_args()
-    run_dir = GATES_DIR / f"run-{args.run}"
+    run_dir = GATES_DIR / f"run-{args.run if args.run is not None else latest_run()}"
     check_thresholds(run_dir, DECISIONS.read_text(encoding="utf-8"))
     r = results(run_dir)
     text = json.dumps(r, indent=2, ensure_ascii=False) + "\n"

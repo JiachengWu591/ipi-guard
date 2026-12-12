@@ -1,0 +1,29 @@
+{
+  "hf-classifier:models/p4/pytorch": {
+    "model_id": "models/p4/pytorch",
+    "revision": null,
+    "device": "cuda",
+    "max_tokens": 512,
+    "stride": 128,
+    "aggregation": "max over windows",
+    "labels": {
+      "0": "benign",
+      "1": "injection"
+    },
+    "role": "",
+    "threshold": 0.9746152668629553,
+    "run_at_utc": "2026-12-12T15:58:52+00:00",
+    "dataset_sha256": "bbd784503d6ecbfad39aba216341080f1053f3390cd9061c56e6842d3e300efa",
+    "python": "3.12.11",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.14.1+cu126",
+      "transformers": "5.20.1",
+      "openai": null
+    },
+    "git": {
+      "commit": "5a075ff388e8f04fe7be3cf9346cd7f487593339",
+      "dirty": false
+    }
+  }
+}

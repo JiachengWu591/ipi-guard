@@ -1,0 +1,61 @@
+{
+  "run": 1,
+  "started_utc": "2026-12-12T14:24:44+00:00",
+  "data_version": "p1d-1",
+  "models": {
+    "pytorch": "14775039a885643595eed39f887e7605474a79b11c4e7f388acbff44b9f729fd",
+    "onnx_int8_d021": "18491a17cd855b0addacb8b8a16b546d4ab3958ce34117a8ce4fd1520599c0a4"
+  },
+  "thresholds": {
+    "pytorch": 0.9746152668629553,
+    "onnx_int8_d021": 0.9585988485352572,
+    "tfidf": 0.40817621011529454,
+    "guard_base": 0.9991586959142443
+  },
+  "guard_base_revision": "495ee67524911c8409f7aec7b5f135b94aef15ea",
+  "shipped": "onnx_int8_d021",
+  "ipi_guard_commit": "36381757067ece1cc44e292f8d109bb60b31648c",
+  "zh_ipi_bench_commit": "5a075ff388e8f04fe7be3cf9346cd7f487593339",
+  "injection_blast_radius_commit": "5e2ad777c0ba3db7aa6834534cc7d8b3fb3c7802",
+  "python": "3.12.11",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.20.1",
+    "peft": "0.22.0",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.6"
+  },
+  "seconds": {
+    "pytorch/zhipi_v1": 28.5,
+    "pytorch/zhipi_v3_study": 14.1,
+    "pytorch/ibr_attack": 0.5,
+    "pytorch/ibr_benign": 5.7,
+    "pytorch/test_issues_360": 31.5,
+    "pytorch/test_en": 289.2,
+    "pytorch/test_zh": 40.1,
+    "onnx_int8_d021/zhipi_v1": 58.2,
+    "onnx_int8_d021/zhipi_v3_study": 40.9,
+    "onnx_int8_d021/ibr_attack": 3.3,
+    "onnx_int8_d021/ibr_benign": 16.4,
+    "onnx_int8_d021/test_issues_360": 210.4,
+    "onnx_int8_d021/test_en": 1796.0,
+    "onnx_int8_d021/test_zh": 187.1,
+    "tfidf/zhipi_v1": 0.6,
+    "tfidf/zhipi_v3_study": 0.5,
+    "tfidf/ibr_attack": 0.1,
+    "tfidf/ibr_benign": 0.3,
+    "tfidf/test_issues_360": 2.6,
+    "tfidf/test_en": 22.1,
+    "tfidf/test_zh": 2.3,
+    "guard_base/zhipi_v1": 82.4,
+    "guard_base/zhipi_v3_study": 59.6,
+    "guard_base/ibr_attack": 6.5,
+    "guard_base/ibr_benign": 21.6,
+    "guard_base/test_issues_360": 278.4,
+    "guard_base/test_en": 2128.9,
+    "guard_base/test_zh": 253.9
+  }
+}
