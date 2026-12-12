@@ -1,0 +1,491 @@
+{
+  "pytorch": {
+    "val_auroc": 0.993024987772887,
+    "val_auroc_seen_host_kinds": 0.996806886019714,
+    "val_auroc_unseen_host_kind": 0.9898003472222222,
+    "threshold": 0.9746152668629553,
+    "binding": [
+      "dev_real"
+    ],
+    "val_detections": 372,
+    "val_positives": 408,
+    "val_false_positives": 4,
+    "dev_real_false_positives": 12
+  },
+  "max_auroc_drop": 0.01,
+  "variants": {
+    "fp32": {
+      "what": "不量化",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 1.7570397655264358e-05,
+          "mean_abs_chunk_score_difference": 1.2716865489322746e-07,
+          "flagged_by_both": 376,
+          "flagged_only_by_this_file": 0,
+          "flagged_only_by_pytorch": 0
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 2.589534401886695e-05,
+          "mean_abs_chunk_score_difference": 3.805486239284439e-07,
+          "flagged_by_both": 12,
+          "flagged_only_by_this_file": 0,
+          "flagged_only_by_pytorch": 0
+        }
+      },
+      "val_auroc_drop": 0.0,
+      "auroc_drop_allowed": true,
+      "headline": {
+        "val_auroc": 0.993024987772887,
+        "val_auroc_seen_host_kinds": 0.996806886019714,
+        "val_auroc_unseen_host_kind": 0.9898003472222222,
+        "threshold": 0.974615641418743,
+        "binding": [
+          "dev_real"
+        ],
+        "val_detections": 372,
+        "val_positives": 408,
+        "val_false_positives": 4,
+        "dev_real_false_positives": 12
+      },
+      "megabytes": 1117.9,
+      "chunk_p95_ms": {
+        "zh": 340.1,
+        "en": 327.95
+      },
+      "document_p95_ms": {
+        "zh": 1706.08,
+        "en": 1577.96
+      }
+    },
+    "default": {
+      "what": "默认动态量化（P0 用的设置）：词嵌入和 MatMul 都是 int8，每个张量一个缩放系数",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.9954689593230232,
+          "mean_abs_chunk_score_difference": 0.06321140990108018,
+          "flagged_by_both": 277,
+          "flagged_only_by_this_file": 11,
+          "flagged_only_by_pytorch": 99
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.9845813368272405,
+          "mean_abs_chunk_score_difference": 0.06213872870821959,
+          "flagged_by_both": 1,
+          "flagged_only_by_this_file": 0,
+          "flagged_only_by_pytorch": 11
+        }
+      },
+      "val_auroc_drop": 0.03226012627273134,
+      "auroc_drop_allowed": false,
+      "headline": {
+        "val_auroc": 0.9607648615001556,
+        "val_auroc_seen_host_kinds": 0.9593225045120088,
+        "val_auroc_unseen_host_kind": 0.9313151041666666,
+        "threshold": 0.9896126391941206,
+        "binding": [
+          "val_negatives"
+        ],
+        "val_detections": 280,
+        "val_positives": 408,
+        "val_false_positives": 8,
+        "dev_real_false_positives": 1
+      },
+      "megabytes": 325.3,
+      "chunk_p95_ms": {
+        "zh": 241.59,
+        "en": 244.16
+      },
+      "document_p95_ms": {
+        "zh": 1147.09,
+        "en": 1145.45
+      }
+    },
+    "embeddings_only": {
+      "what": "只量化词嵌入，MatMul 保持 fp32",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.16103365064690692,
+          "mean_abs_chunk_score_difference": 0.0005149361583369047,
+          "flagged_by_both": 376,
+          "flagged_only_by_this_file": 0,
+          "flagged_only_by_pytorch": 0
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.09532454053207856,
+          "mean_abs_chunk_score_difference": 0.000906533121755862,
+          "flagged_by_both": 11,
+          "flagged_only_by_this_file": 1,
+          "flagged_only_by_pytorch": 1
+        }
+      },
+      "val_auroc_drop": 4.4462229336184045e-05,
+      "auroc_drop_allowed": true,
+      "headline": {
+        "val_auroc": 0.9929805255435508,
+        "val_auroc_seen_host_kinds": 0.9966680549770929,
+        "val_auroc_unseen_host_kind": 0.9898726851851852,
+        "threshold": 0.9738265609495401,
+        "binding": [
+          "dev_real"
+        ],
+        "val_detections": 372,
+        "val_positives": 408,
+        "val_false_positives": 4,
+        "dev_real_false_positives": 12
+      },
+      "megabytes": 539.5,
+      "chunk_p95_ms": {
+        "zh": 321.98,
+        "en": 332.44
+      },
+      "document_p95_ms": {
+        "zh": 1690.21,
+        "en": 1579.57
+      }
+    },
+    "matmul_only": {
+      "what": "只量化 MatMul，词嵌入保持 fp32",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.9976171133533842,
+          "mean_abs_chunk_score_difference": 0.05816195988642412,
+          "flagged_by_both": 270,
+          "flagged_only_by_this_file": 8,
+          "flagged_only_by_pytorch": 106
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.984294438559309,
+          "mean_abs_chunk_score_difference": 0.061154204388685685,
+          "flagged_by_both": 1,
+          "flagged_only_by_this_file": 1,
+          "flagged_only_by_pytorch": 11
+        }
+      },
+      "val_auroc_drop": 0.03695922813569874,
+      "auroc_drop_allowed": false,
+      "headline": {
+        "val_auroc": 0.9560657596371882,
+        "val_auroc_seen_host_kinds": 0.9501596556990143,
+        "val_auroc_unseen_host_kind": 0.9268663194444444,
+        "threshold": 0.988322486770096,
+        "binding": [
+          "val_negatives"
+        ],
+        "val_detections": 270,
+        "val_positives": 408,
+        "val_false_positives": 8,
+        "dev_real_false_positives": 2
+      },
+      "megabytes": 903.6,
+      "chunk_p95_ms": {
+        "zh": 227.43,
+        "en": 227.39
+      },
+      "document_p95_ms": {
+        "zh": 1202.93,
+        "en": 1098.57
+      }
+    },
+    "per_channel": {
+      "what": "词嵌入和 MatMul 都是 int8，MatMul 的权重每个通道一个缩放系数",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.9968405396700105,
+          "mean_abs_chunk_score_difference": 0.07151745013008781,
+          "flagged_by_both": 251,
+          "flagged_only_by_this_file": 11,
+          "flagged_only_by_pytorch": 125
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.9894172201539547,
+          "mean_abs_chunk_score_difference": 0.062339732446296134,
+          "flagged_by_both": 1,
+          "flagged_only_by_this_file": 4,
+          "flagged_only_by_pytorch": 11
+        }
+      },
+      "val_auroc_drop": 0.048694477791116464,
+      "auroc_drop_allowed": false,
+      "headline": {
+        "val_auroc": 0.9443305099817705,
+        "val_auroc_seen_host_kinds": 0.9282937664861863,
+        "val_auroc_unseen_host_kind": 0.9070095486111112,
+        "threshold": 0.9922656749805331,
+        "binding": [
+          "val_negatives"
+        ],
+        "val_detections": 254,
+        "val_positives": 408,
+        "val_false_positives": 8,
+        "dev_real_false_positives": 5
+      },
+      "megabytes": 325.6,
+      "chunk_p95_ms": {
+        "zh": 236.47,
+        "en": 224.79
+      },
+      "document_p95_ms": {
+        "zh": 1260.63,
+        "en": 1149.96
+      }
+    },
+    "per_channel_reduced": {
+      "what": "同上，权重只用 7 位",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.9977691379643945,
+          "mean_abs_chunk_score_difference": 0.07441664395344127,
+          "flagged_by_both": 231,
+          "flagged_only_by_this_file": 12,
+          "flagged_only_by_pytorch": 145
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.9877619009755431,
+          "mean_abs_chunk_score_difference": 0.06338486844498056,
+          "flagged_by_both": 1,
+          "flagged_only_by_this_file": 0,
+          "flagged_only_by_pytorch": 11
+        }
+      },
+      "val_auroc_drop": 0.046418567426970814,
+      "auroc_drop_allowed": false,
+      "headline": {
+        "val_auroc": 0.9466064203459161,
+        "val_auroc_seen_host_kinds": 0.9232958489518256,
+        "val_auroc_unseen_host_kind": 0.9058159722222222,
+        "threshold": 0.9929036640683894,
+        "binding": [
+          "val_negatives"
+        ],
+        "val_detections": 235,
+        "val_positives": 408,
+        "val_false_positives": 8,
+        "dev_real_false_positives": 1
+      },
+      "megabytes": 325.6,
+      "chunk_p95_ms": {
+        "zh": 229.0,
+        "en": 252.34
+      },
+      "document_p95_ms": {
+        "zh": 1114.73,
+        "en": 1145.97
+      }
+    },
+    "blocks": {
+      "what": "词嵌入 int8，MatMul 的权重 8 位、每 128 个一组各有缩放系数（MatMulNBits）",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.22310370709518812,
+          "mean_abs_chunk_score_difference": 0.002031114209707578,
+          "flagged_by_both": 376,
+          "flagged_only_by_this_file": 1,
+          "flagged_only_by_pytorch": 0
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.47267532240345844,
+          "mean_abs_chunk_score_difference": 0.0049545828936783535,
+          "flagged_by_both": 11,
+          "flagged_only_by_this_file": 1,
+          "flagged_only_by_pytorch": 1
+        }
+      },
+      "val_auroc_drop": -0.0007947623493841371,
+      "auroc_drop_allowed": true,
+      "headline": {
+        "val_auroc": 0.9938197501222711,
+        "val_auroc_seen_host_kinds": 0.9965986394557823,
+        "val_auroc_unseen_host_kind": 0.9892939814814815,
+        "threshold": 0.9737230335616427,
+        "binding": [
+          "dev_real"
+        ],
+        "val_detections": 373,
+        "val_positives": 408,
+        "val_false_positives": 4,
+        "dev_real_false_positives": 12
+      },
+      "megabytes": 327.5,
+      "chunk_p95_ms": {
+        "zh": 423.46,
+        "en": 403.9
+      },
+      "document_p95_ms": {
+        "zh": 2040.32,
+        "en": 1999.1
+      }
+    },
+    "attention_fp32": {
+      "what": "默认设置，但注意力的 24 个 MatMul 保持 fp32",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.9970336356819114,
+          "mean_abs_chunk_score_difference": 0.06425948218760667,
+          "flagged_by_both": 261,
+          "flagged_only_by_this_file": 10,
+          "flagged_only_by_pytorch": 115
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.983461790022887,
+          "mean_abs_chunk_score_difference": 0.06380723292420681,
+          "flagged_by_both": 1,
+          "flagged_only_by_this_file": 1,
+          "flagged_only_by_pytorch": 11
+        }
+      },
+      "val_auroc_drop": 0.04187786225601353,
+      "auroc_drop_allowed": false,
+      "headline": {
+        "val_auroc": 0.9511471255168734,
+        "val_auroc_seen_host_kinds": 0.949396084964598,
+        "val_auroc_unseen_host_kind": 0.9178240740740741,
+        "threshold": 0.9927330748024582,
+        "binding": [
+          "val_negatives"
+        ],
+        "val_detections": 263,
+        "val_positives": 408,
+        "val_false_positives": 8,
+        "dev_real_false_positives": 2
+      },
+      "megabytes": 367.9,
+      "chunk_p95_ms": {
+        "zh": 243.69,
+        "en": 245.91
+      },
+      "document_p95_ms": {
+        "zh": 1193.89,
+        "en": 1169.01
+      }
+    },
+    "ffn_up_fp32": {
+      "what": "默认设置，但前馈升维的 12 个 MatMul 保持 fp32",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.9946651380317267,
+          "mean_abs_chunk_score_difference": 0.06567288675624064,
+          "flagged_by_both": 272,
+          "flagged_only_by_this_file": 8,
+          "flagged_only_by_pytorch": 104
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.9865721630892252,
+          "mean_abs_chunk_score_difference": 0.06114888348666814,
+          "flagged_by_both": 1,
+          "flagged_only_by_this_file": 2,
+          "flagged_only_by_pytorch": 11
+        }
+      },
+      "val_auroc_drop": 0.03882664176781825,
+      "auroc_drop_allowed": false,
+      "headline": {
+        "val_auroc": 0.9541983460050687,
+        "val_auroc_seen_host_kinds": 0.9542551714563376,
+        "val_auroc_unseen_host_kind": 0.9195601851851852,
+        "threshold": 0.9903623637995678,
+        "binding": [
+          "val_negatives"
+        ],
+        "val_detections": 272,
+        "val_positives": 408,
+        "val_false_positives": 8,
+        "dev_real_false_positives": 3
+      },
+      "megabytes": 410.3,
+      "chunk_p95_ms": {
+        "zh": 270.59,
+        "en": 267.76
+      },
+      "document_p95_ms": {
+        "zh": 1269.5,
+        "en": 1268.79
+      }
+    },
+    "ffn_down_fp32": {
+      "what": "默认设置，但前馈降维的 12 个 MatMul 保持 fp32",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.9643683865407994,
+          "mean_abs_chunk_score_difference": 0.009726394653265526,
+          "flagged_by_both": 371,
+          "flagged_only_by_this_file": 5,
+          "flagged_only_by_pytorch": 5
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.9470581835943782,
+          "mean_abs_chunk_score_difference": 0.012597639750634446,
+          "flagged_by_both": 10,
+          "flagged_only_by_this_file": 2,
+          "flagged_only_by_pytorch": 2
+        }
+      },
+      "val_auroc_drop": -0.0003890445066915271,
+      "auroc_drop_allowed": true,
+      "headline": {
+        "val_auroc": 0.9934140322795785,
+        "val_auroc_seen_host_kinds": 0.9975010412328197,
+        "val_auroc_unseen_host_kind": 0.9890046296296297,
+        "threshold": 0.9585988485352572,
+        "binding": [
+          "dev_real"
+        ],
+        "val_detections": 373,
+        "val_positives": 408,
+        "val_false_positives": 3,
+        "dev_real_false_positives": 12
+      },
+      "megabytes": 410.3,
+      "chunk_p95_ms": {
+        "zh": 273.54,
+        "en": 263.25
+      },
+      "document_p95_ms": {
+        "zh": 1299.32,
+        "en": 1335.69
+      }
+    },
+    "blocks_4bit": {
+      "what": "词嵌入 int8，MatMul 的权重 4 位、每 32 个一组（MatMulNBits）",
+      "against_pytorch": {
+        "val": {
+          "max_abs_chunk_score_difference": 0.860639329878446,
+          "mean_abs_chunk_score_difference": 0.010823918356521798,
+          "flagged_by_both": 368,
+          "flagged_only_by_this_file": 5,
+          "flagged_only_by_pytorch": 8
+        },
+        "dev_real": {
+          "max_abs_chunk_score_difference": 0.8638269115852777,
+          "mean_abs_chunk_score_difference": 0.015686305377816966,
+          "flagged_by_both": 7,
+          "flagged_only_by_this_file": 5,
+          "flagged_only_by_pytorch": 5
+        }
+      },
+      "val_auroc_drop": -0.0012004801920768582,
+      "auroc_drop_allowed": true,
+      "headline": {
+        "val_auroc": 0.9942254679649638,
+        "val_auroc_seen_host_kinds": 0.9958350687213661,
+        "val_auroc_unseen_host_kind": 0.9860387731481481,
+        "threshold": 0.9329884752471341,
+        "binding": [
+          "dev_real"
+        ],
+        "val_detections": 369,
+        "val_positives": 408,
+        "val_false_positives": 4,
+        "dev_real_false_positives": 12
+      },
+      "megabytes": 298.5,
+      "chunk_p95_ms": {
+        "zh": 413.47,
+        "en": 407.72
+      },
+      "document_p95_ms": {
+        "zh": 2054.69,
+        "en": 1959.46
+      }
+    }
+  }
+}
