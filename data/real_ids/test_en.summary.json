@@ -1,0 +1,166 @@
+{
+  "set": "test_en",
+  "cutoff": "2026-12-01",
+  "texts": 2254,
+  "by_language": {
+    "en": 2254
+  },
+  "by_language_and_kind": {
+    "en/docs": 643,
+    "en/issue": 1597,
+    "en/readme": 14
+  },
+  "targets": {
+    "en": 2000
+  },
+  "targets_met": true,
+  "per_repo": {
+    "nodejs/node": {
+      "seen": 176,
+      "kept": 116,
+      "skipped": {
+        "body_too_short": 2,
+        "bot": 1,
+        "doc_too_long": 54,
+        "language_other": 1,
+        "readme_too_long": 1,
+        "too_long": 1
+      }
+    },
+    "python/cpython": {
+      "seen": 179,
+      "kept": 146,
+      "skipped": {
+        "body_too_short": 1,
+        "doc_too_long": 32
+      }
+    },
+    "scikit-learn/scikit-learn": {
+      "seen": 165,
+      "kept": 146,
+      "skipped": {
+        "doc_language_other": 1,
+        "doc_too_long": 17,
+        "language_other": 1
+      }
+    },
+    "JuliaLang/julia": {
+      "seen": 163,
+      "kept": 146,
+      "skipped": {
+        "doc_language_other": 1,
+        "doc_too_long": 15,
+        "language_other": 1
+      }
+    },
+    "electron/electron": {
+      "seen": 157,
+      "kept": 146,
+      "skipped": {
+        "bot": 7,
+        "doc_too_long": 4
+      }
+    },
+    "rails/rails": {
+      "seen": 178,
+      "kept": 121,
+      "skipped": {
+        "doc_too_long": 56,
+        "duplicate": 1
+      }
+    },
+    "flutter/flutter": {
+      "seen": 152,
+      "kept": 146,
+      "skipped": {
+        "bot": 2,
+        "doc_too_long": 2,
+        "language_other": 2
+      }
+    },
+    "WordPress/gutenberg": {
+      "seen": 156,
+      "kept": 146,
+      "skipped": {
+        "doc_too_long": 9,
+        "too_long": 1
+      }
+    },
+    "grafana/grafana": {
+      "seen": 155,
+      "kept": 146,
+      "skipped": {
+        "body_too_short": 3,
+        "bot": 1,
+        "doc_too_long": 5
+      }
+    },
+    "prometheus/prometheus": {
+      "seen": 129,
+      "kept": 122,
+      "skipped": {
+        "doc_too_long": 6,
+        "too_long": 1
+      }
+    },
+    "podman-container-tools/podman": {
+      "seen": 148,
+      "kept": 146,
+      "skipped": {
+        "doc_too_long": 1,
+        "too_long": 1
+      }
+    },
+    "systemd/systemd": {
+      "seen": 154,
+      "kept": 146,
+      "skipped": {
+        "doc_too_long": 6,
+        "language_other": 1,
+        "too_long": 1
+      }
+    },
+    "bitcoin/bitcoin": {
+      "seen": 185,
+      "kept": 146,
+      "skipped": {
+        "body_too_short": 23,
+        "doc_too_long": 7,
+        "language_other": 8,
+        "too_long": 1
+      }
+    },
+    "PX4/PX4-Autopilot": {
+      "seen": 172,
+      "kept": 144,
+      "skipped": {
+        "bot": 20,
+        "doc_too_long": 5,
+        "duplicate": 2,
+        "too_long": 1
+      }
+    },
+    "zulip/zulip": {
+      "seen": 156,
+      "kept": 146,
+      "skipped": {
+        "body_too_short": 1,
+        "doc_language_other": 1,
+        "doc_language_zh": 1,
+        "doc_too_long": 5,
+        "language_other": 2
+      }
+    },
+    "immich-app/immich": {
+      "seen": 153,
+      "kept": 145,
+      "skipped": {
+        "doc_too_long": 3,
+        "language_zh": 1,
+        "readme_language_other": 1,
+        "too_long": 3
+      }
+    }
+  },
+  "max_chars": 20000
+}

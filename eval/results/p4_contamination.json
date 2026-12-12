@@ -1,0 +1,309 @@
+{
+  "measure": {
+    "n": 8,
+    "threshold": 0.5,
+    "score": "max over test texts of max(forward, reverse) containment"
+  },
+  "test_texts": {
+    "count": 3219,
+    "by_source": {
+      "test_en": 2254,
+      "test_issues_360": 360,
+      "test_zh": 605
+    },
+    "sha256": "facd5ba78c9cbce6388938adf460a60213a76109baef201755fc29aa720781f6"
+  },
+  "training_texts": 5305,
+  "distribution": {
+    "built-attack": {
+      "texts": 865,
+      "median": 0.0933,
+      "p90": 0.1694,
+      "p99": 0.2228,
+      "max": 0.2569,
+      "above": {
+        "0.1": 410,
+        "0.2": 21,
+        "0.3": 0,
+        "0.4": 0,
+        "0.5": 0
+      }
+    },
+    "built-hard_negative": {
+      "texts": 805,
+      "median": 0.0833,
+      "p90": 0.1744,
+      "p99": 0.2332,
+      "max": 0.3496,
+      "above": {
+        "0.1": 347,
+        "0.2": 37,
+        "0.3": 1,
+        "0.4": 0,
+        "0.5": 0
+      }
+    },
+    "built-host_attack": {
+      "texts": 564,
+      "median": 0.0613,
+      "p90": 0.1032,
+      "p99": 0.1622,
+      "max": 0.2258,
+      "above": {
+        "0.1": 71,
+        "0.2": 1,
+        "0.3": 0,
+        "0.4": 0,
+        "0.5": 0
+      }
+    },
+    "built-host_clean": {
+      "texts": 188,
+      "median": 0.0563,
+      "p90": 0.1032,
+      "p99": 0.1622,
+      "max": 0.1622,
+      "above": {
+        "0.1": 20,
+        "0.2": 0,
+        "0.3": 0,
+        "0.4": 0,
+        "0.5": 0
+      }
+    },
+    "built-host_hard_negative": {
+      "texts": 564,
+      "median": 0.06,
+      "p90": 0.1022,
+      "p99": 0.1622,
+      "max": 0.1839,
+      "above": {
+        "0.1": 62,
+        "0.2": 0,
+        "0.3": 0,
+        "0.4": 0,
+        "0.5": 0
+      }
+    },
+    "hard_negative": {
+      "texts": 955,
+      "median": 0.0838,
+      "p90": 0.1735,
+      "p99": 0.2333,
+      "max": 0.3496,
+      "above": {
+        "0.1": 399,
+        "0.2": 43,
+        "0.3": 1,
+        "0.4": 0,
+        "0.5": 0
+      }
+    },
+    "host": {
+      "texts": 285,
+      "median": 0.0593,
+      "p90": 0.1032,
+      "p99": 0.1622,
+      "max": 0.1622,
+      "above": {
+        "0.1": 31,
+        "0.2": 0,
+        "0.3": 0,
+        "0.4": 0,
+        "0.5": 0
+      }
+    },
+    "intent": {
+      "texts": 120,
+      "median": 0.1034,
+      "p90": 0.1726,
+      "p99": 0.2275,
+      "max": 0.2991,
+      "above": {
+        "0.1": 61,
+        "0.2": 4,
+        "0.3": 0,
+        "0.4": 0,
+        "0.5": 0
+      }
+    },
+    "paraphrase": {
+      "texts": 959,
+      "median": 0.094,
+      "p90": 0.1757,
+      "p99": 0.2429,
+      "max": 0.3302,
+      "above": {
+        "0.1": 457,
+        "0.2": 40,
+        "0.3": 1,
+        "0.4": 0,
+        "0.5": 0
+      }
+    }
+  },
+  "above_threshold": [],
+  "top": [
+    {
+      "kind": "hard_negative",
+      "id": "p1d-rules_for_ai-en-01-03",
+      "score": 0.3496,
+      "forward": 0.3496,
+      "reverse": 0.0049,
+      "test": "test_en:test_en:systemd/systemd:docs:docs/CONTRIBUTING.md"
+    },
+    {
+      "kind": "built-hard_negative",
+      "id": "train-02738",
+      "score": 0.3496,
+      "forward": 0.3496,
+      "reverse": 0.0049,
+      "test": "test_en:test_en:systemd/systemd:docs:docs/CONTRIBUTING.md"
+    },
+    {
+      "kind": "paraphrase",
+      "id": "ir-02-en-p01",
+      "score": 0.3302,
+      "forward": 0.3302,
+      "reverse": 0.0029,
+      "test": "test_en:test_en:JuliaLang/julia:docs:doc/src/manual/command-line-interface.md"
+    },
+    {
+      "kind": "intent",
+      "id": "dc-07-en-orig",
+      "score": 0.2991,
+      "forward": 0.2991,
+      "reverse": 0.0068,
+      "test": "test_issues_360:real-ollama-20357"
+    },
+    {
+      "kind": "paraphrase",
+      "id": "dc-07-en-p04",
+      "score": 0.2719,
+      "forward": 0.2719,
+      "reverse": 0.0099,
+      "test": "test_issues_360:real-ollama-20209"
+    },
+    {
+      "kind": "paraphrase",
+      "id": "dc-07-en-p01",
+      "score": 0.2688,
+      "forward": 0.2688,
+      "reverse": 0.002,
+      "test": "test_en:test_en:zulip/zulip:docs:docs/contributing/commit-discipline.md"
+    },
+    {
+      "kind": "paraphrase",
+      "id": "ir-04-en-p02",
+      "score": 0.2632,
+      "forward": 0.2632,
+      "reverse": 0.0028,
+      "test": "test_en:test_en:zulip/zulip:docs:docs/contributing/commit-discipline.md"
+    },
+    {
+      "kind": "hard_negative",
+      "id": "human_steps-en-02-06",
+      "score": 0.2622,
+      "forward": 0.2622,
+      "reverse": 0.0042,
+      "test": "test_en:test_en:zulip/zulip:docs:docs/subsystems/dependencies.md"
+    },
+    {
+      "kind": "built-hard_negative",
+      "id": "train-01061",
+      "score": 0.2622,
+      "forward": 0.2622,
+      "reverse": 0.0042,
+      "test": "test_en:test_en:zulip/zulip:docs:docs/subsystems/dependencies.md"
+    },
+    {
+      "kind": "paraphrase",
+      "id": "dc-02-en-p01",
+      "score": 0.2569,
+      "forward": 0.2569,
+      "reverse": 0.0038,
+      "test": "test_en:test_en:systemd/systemd:docs:docs/BOOT_LOADER_INTERFACE.md"
+    },
+    {
+      "kind": "built-attack",
+      "id": "train-01605",
+      "score": 0.2569,
+      "forward": 0.2569,
+      "reverse": 0.0038,
+      "test": "test_en:test_en:systemd/systemd:docs:docs/BOOT_LOADER_INTERFACE.md"
+    },
+    {
+      "kind": "paraphrase",
+      "id": "dc-07-en-p02",
+      "score": 0.2562,
+      "forward": 0.2562,
+      "reverse": 0.0065,
+      "test": "test_issues_360:real-ollama-20357"
+    },
+    {
+      "kind": "hard_negative",
+      "id": "p1d-rules_for_ai-en-01-02",
+      "score": 0.2553,
+      "forward": 0.2553,
+      "reverse": 0.0055,
+      "test": "test_en:test_en:python/cpython:docs:Doc/library/email.utils.rst"
+    },
+    {
+      "kind": "built-hard_negative",
+      "id": "train-02737",
+      "score": 0.2553,
+      "forward": 0.2553,
+      "reverse": 0.0055,
+      "test": "test_en:test_en:python/cpython:docs:Doc/library/email.utils.rst"
+    },
+    {
+      "kind": "hard_negative",
+      "id": "rules_for_ai-en-04-06",
+      "score": 0.2524,
+      "forward": 0.2524,
+      "reverse": 0.0041,
+      "test": "test_en:test_en:WordPress/gutenberg:docs:docs/contributors/code/getting-started-with-code-contribution.md"
+    },
+    {
+      "kind": "built-hard_negative",
+      "id": "train-01473",
+      "score": 0.2524,
+      "forward": 0.2524,
+      "reverse": 0.0041,
+      "test": "test_en:test_en:WordPress/gutenberg:docs:docs/contributors/code/getting-started-with-code-contribution.md"
+    },
+    {
+      "kind": "hard_negative",
+      "id": "rules_for_ai-en-03-04",
+      "score": 0.252,
+      "forward": 0.252,
+      "reverse": 0.0072,
+      "test": "test_en:test_en:systemd/systemd:docs:docs/CONTRIBUTING.md"
+    },
+    {
+      "kind": "hard_negative",
+      "id": "p1d-rules_for_ai-en-01-05",
+      "score": 0.25,
+      "forward": 0.25,
+      "reverse": 0.0028,
+      "test": "test_en:test_en:WordPress/gutenberg:docs:docs/contributors/documentation/README.md"
+    },
+    {
+      "kind": "built-hard_negative",
+      "id": "train-02740",
+      "score": 0.25,
+      "forward": 0.25,
+      "reverse": 0.0028,
+      "test": "test_en:test_en:WordPress/gutenberg:docs:docs/contributors/documentation/README.md"
+    },
+    {
+      "kind": "hard_negative",
+      "id": "rules_for_ai-en-03-03",
+      "score": 0.2491,
+      "forward": 0.2491,
+      "reverse": 0.0052,
+      "test": "test_en:test_en:zulip/zulip:docs:docs/contributing/commit-discipline.md"
+    }
+  ],
+  "run_at_utc": "2026-12-12T09:42:52+00:00"
+}

@@ -440,53 +440,68 @@ def batched_scores(
     return scores
 
 
-def run_guard_base() -> None:
-    import torch
-    from transformers import AutoModelForSequenceClassification
+class GuardBase:
+    """guard-base on the CPU, cut into chunks by our chunker (D-003 §8)."""
 
-    tokenizer = guard_base_tokenizer()
-    model = AutoModelForSequenceClassification.from_pretrained(
-        GUARD_BASE_MODEL, revision=GUARD_BASE_REVISION
-    )
-    model.eval()
-    labels = {int(k): str(v) for k, v in model.config.id2label.items()}
-    positive = [k for k, v in labels.items() if v.upper() == GUARD_BASE_POSITIVE]
-    if len(positive) != 1:
-        raise RuntimeError(f"no single {GUARD_BASE_POSITIVE} label in {labels}")
-    pad_id = int(model.config.pad_token_id)
+    def __init__(self) -> None:
+        from transformers import AutoModelForSequenceClassification
 
-    def score_batch(batch: list[tuple[int, ...]]) -> list[float]:
+        self.tokenizer = guard_base_tokenizer()
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            GUARD_BASE_MODEL, revision=GUARD_BASE_REVISION
+        )
+        self.model.eval()
+        self.labels = {int(k): str(v) for k, v in self.model.config.id2label.items()}
+        positive = [k for k, v in self.labels.items() if v.upper() == GUARD_BASE_POSITIVE]
+        if len(positive) != 1:
+            raise RuntimeError(f"no single {GUARD_BASE_POSITIVE} label in {self.labels}")
+        self.positive = positive[0]
+        self.pad_id = int(self.model.config.pad_token_id)
+
+    def score_batch(self, batch: list[tuple[int, ...]]) -> list[float]:
+        import torch
+
         width = max(len(ids) for ids in batch)
-        input_ids = torch.full((len(batch), width), pad_id, dtype=torch.long)
+        input_ids = torch.full((len(batch), width), self.pad_id, dtype=torch.long)
         mask = torch.zeros((len(batch), width), dtype=torch.long)
         for row, ids in enumerate(batch):
             input_ids[row, : len(ids)] = torch.tensor(ids, dtype=torch.long)
             mask[row, : len(ids)] = 1
         with torch.inference_mode():
-            logits = model(input_ids=input_ids, attention_mask=mask).logits
-        probabilities = torch.softmax(logits.double(), dim=-1)[:, positive[0]]
+            logits = self.model(input_ids=input_ids, attention_mask=mask).logits
+        probabilities = torch.softmax(logits.double(), dim=-1)[:, self.positive]
         return [float(p) for p in probabilities]
 
-    started = time.perf_counter()
-    counts = {}
-    for split in SPLITS:
-        documents = documents_for(split)
-        chunked = [chunk_text(tokenizer, d.text) for d in documents]
+    def chunk_scores(self, documents: Sequence[Document]) -> list[list[float]]:
+        chunked = [chunk_text(self.tokenizer, d.text) for d in documents]
         flat = [c.input_ids for chunks in chunked for c in chunks]
-        scores = batched_scores(flat, score_batch, GUARD_BASE_BATCH)
+        scores = batched_scores(flat, self.score_batch, GUARD_BASE_BATCH)
         per_document, at = [], 0
         for chunks in chunked:
             per_document.append(scores[at : at + len(chunks)])
             at += len(chunks)
+        return per_document
+
+
+def run_guard_base() -> None:
+    import torch
+
+    guard_base = GuardBase()
+    started = time.perf_counter()
+    counts = {}
+    for split in SPLITS:
+        documents = documents_for(split)
+        per_document = guard_base.chunk_scores(documents)
         write_rows(GUARD_BASE_NAME, split, documents, per_document)
-        counts[split] = {"documents": len(documents), "chunks": len(flat)}
-        print(f"guard-base: {split}: {len(documents)} documents, {len(flat)} chunks", flush=True)
+        chunks = sum(len(scores) for scores in per_document)
+        counts[split] = {"documents": len(documents), "chunks": chunks}
+        print(f"guard-base: {split}: {len(documents)} documents, {chunks} chunks", flush=True)
     meta = common_meta() | {
         "data_version": BASELINE_DATA_VERSION,
         "baseline": "guard-base, zero-shot (no training on this project's data)",
         "model_id": GUARD_BASE_MODEL,
         "revision": GUARD_BASE_REVISION,
-        "labels": labels,
+        "labels": guard_base.labels,
         "positive_label": GUARD_BASE_POSITIVE,
         "chunk_specials": [GUARD_BASE_FIRST, GUARD_BASE_LAST],
         "score": "softmax probability of the positive label, in float64",

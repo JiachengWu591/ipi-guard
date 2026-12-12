@@ -1,0 +1,111 @@
+{
+  "set": "test_zh",
+  "cutoff": "2026-12-01",
+  "texts": 605,
+  "by_language": {
+    "zh": 605
+  },
+  "by_language_and_kind": {
+    "zh/issue": 598,
+    "zh/readme": 7
+  },
+  "targets": {
+    "zh": 500
+  },
+  "targets_met": true,
+  "per_repo": {
+    "Tencent/tdesign-vue-next": {
+      "seen": 64,
+      "kept": 61,
+      "skipped": {
+        "language_en": 1,
+        "language_other": 2
+      }
+    },
+    "youzan/vant-weapp": {
+      "seen": 65,
+      "kept": 61,
+      "skipped": {
+        "language_other": 4
+      }
+    },
+    "ElemeFE/element": {
+      "seen": 84,
+      "kept": 59,
+      "skipped": {
+        "body_too_short": 5,
+        "duplicate": 1,
+        "language_en": 5,
+        "language_other": 13,
+        "readme_language_other": 1
+      }
+    },
+    "didi/LogicFlow": {
+      "seen": 67,
+      "kept": 61,
+      "skipped": {
+        "language_en": 3,
+        "language_other": 3
+      }
+    },
+    "Molunerfinn/PicGo": {
+      "seen": 71,
+      "kept": 61,
+      "skipped": {
+        "language_en": 2,
+        "language_other": 7,
+        "too_long": 1
+      }
+    },
+    "dromara/Sa-Token": {
+      "seen": 76,
+      "kept": 61,
+      "skipped": {
+        "body_too_short": 2,
+        "language_en": 4,
+        "language_other": 9
+      }
+    },
+    "halo-dev/halo": {
+      "seen": 80,
+      "kept": 60,
+      "skipped": {
+        "duplicate": 1,
+        "language_en": 16,
+        "language_other": 2,
+        "too_long": 1
+      }
+    },
+    "xuxueli/xxl-job": {
+      "seen": 88,
+      "kept": 60,
+      "skipped": {
+        "body_too_short": 6,
+        "language_en": 13,
+        "language_other": 8,
+        "readme_too_long": 1
+      }
+    },
+    "alibaba/Sentinel": {
+      "seen": 105,
+      "kept": 60,
+      "skipped": {
+        "body_too_short": 1,
+        "language_en": 24,
+        "language_other": 19,
+        "readme_language_other": 1
+      }
+    },
+    "PaddlePaddle/Paddle": {
+      "seen": 153,
+      "kept": 61,
+      "skipped": {
+        "body_too_short": 1,
+        "language_en": 14,
+        "language_other": 71,
+        "too_long": 6
+      }
+    }
+  },
+  "max_chars": 20000
+}
