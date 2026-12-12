@@ -33,8 +33,8 @@
       ]
     },
     "test_en": {
-      "status": "proposed",
-      "decision": "D-008 (P4)",
+      "status": "accepted",
+      "decision": "D-008",
       "cutoff": "2026-12-01",
       "files_at": "cutoff",
       "drop_duplicates": true,
@@ -67,8 +67,8 @@
       ]
     },
     "test_zh": {
-      "status": "proposed",
-      "decision": "D-008 (P4)",
+      "status": "accepted",
+      "decision": "D-008",
       "cutoff": "2026-12-01",
       "files_at": "cutoff",
       "drop_duplicates": true,
