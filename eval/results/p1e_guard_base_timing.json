@@ -1,0 +1,406 @@
+{
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "logical_cores": 20,
+    "physical_cores": 14,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.11",
+    "packages": {
+      "torch": "2.14.1+cu126",
+      "transformers": "5.20.1",
+      "tokenizers": "0.23.3",
+      "onnx": "1.23.2",
+      "onnxruntime": "1.32.0",
+      "numpy": "2.4.6"
+    }
+  },
+  "settings": {
+    "chunk_tokens": 512,
+    "texts": "20 val documents per language, first chunk",
+    "runs_per_language": 50,
+    "warmup_runs": 5,
+    "document_tokens": 2000,
+    "document_runs": 10,
+    "threads": "default of ONNX Runtime and of PyTorch",
+    "timed": "the model call only; tokenization is not included",
+    "max_busy_percent": 10.0
+  },
+  "timings": {
+    "pytorch_fp32": {
+      "measured_at_utc": "2026-12-12T22:14:14+00:00",
+      "cpu_busy_percent": {
+        "before": 3.5,
+        "after": 7.9
+      },
+      "megabytes": null,
+      "files": null,
+      "chunk": {
+        "zh": {
+          "runs": 50,
+          "p50_ms": 306.3,
+          "p95_ms": 313.56,
+          "mean_ms": 306.62,
+          "min_ms": 297.03,
+          "max_ms": 315.5
+        },
+        "en": {
+          "runs": 50,
+          "p50_ms": 319.04,
+          "p95_ms": 325.36,
+          "mean_ms": 319.55,
+          "min_ms": 314.99,
+          "max_ms": 327.47
+        }
+      },
+      "document": {
+        "zh": {
+          "runs": 10,
+          "p50_ms": 1546.88,
+          "p95_ms": 1558.95,
+          "mean_ms": 1546.35,
+          "min_ms": 1536.01,
+          "max_ms": 1560.28
+        },
+        "en": {
+          "runs": 10,
+          "p50_ms": 1565.89,
+          "p95_ms": 1582.43,
+          "mean_ms": 1568.75,
+          "min_ms": 1559.5,
+          "max_ms": 1585.23
+        }
+      }
+    },
+    "onnx_fp32": {
+      "measured_at_utc": "2026-12-12T22:16:06+00:00",
+      "cpu_busy_percent": {
+        "before": 4.8,
+        "after": 7.6
+      },
+      "megabytes": 1232.8,
+      "files": {
+        "model.onnx": "f20d6555b4021b86fb628dc502df9a8579379f11f8b60784ea515bde9343b207",
+        "model.onnx.data": "4047603acc7637c7d8252545964eb0bad98347ffb605840e2873e5a5ace118cf"
+      },
+      "chunk": {
+        "zh": {
+          "runs": 50,
+          "p50_ms": 400.82,
+          "p95_ms": 423.66,
+          "mean_ms": 402.47,
+          "min_ms": 381.23,
+          "max_ms": 427.58
+        },
+        "en": {
+          "runs": 50,
+          "p50_ms": 405.65,
+          "p95_ms": 416.24,
+          "mean_ms": 406.6,
+          "min_ms": 396.26,
+          "max_ms": 424.82
+        }
+      },
+      "document": {
+        "zh": {
+          "runs": 10,
+          "p50_ms": 1991.38,
+          "p95_ms": 2044.16,
+          "mean_ms": 1996.02,
+          "min_ms": 1959.64,
+          "max_ms": 2050.05
+        },
+        "en": {
+          "runs": 10,
+          "p50_ms": 1994.38,
+          "p95_ms": 2019.41,
+          "mean_ms": 1994.51,
+          "min_ms": 1972.72,
+          "max_ms": 2020.38
+        }
+      }
+    },
+    "onnx_int8": {
+      "measured_at_utc": "2026-12-12T22:17:30+00:00",
+      "cpu_busy_percent": {
+        "before": 5.5,
+        "after": 8.2
+      },
+      "megabytes": 310.2,
+      "files": {
+        "model.onnx": "815177bed2c3cf8a9ef16b02e7fb5f5c48b94a8caf78d5bdc16c2d552dbe6a3c"
+      },
+      "chunk": {
+        "zh": {
+          "runs": 50,
+          "p50_ms": 278.48,
+          "p95_ms": 289.87,
+          "mean_ms": 279.31,
+          "min_ms": 267.53,
+          "max_ms": 294.2
+        },
+        "en": {
+          "runs": 50,
+          "p50_ms": 289.03,
+          "p95_ms": 302.06,
+          "mean_ms": 289.37,
+          "min_ms": 278.64,
+          "max_ms": 305.13
+        }
+      },
+      "document": {
+        "zh": {
+          "runs": 10,
+          "p50_ms": 1398.82,
+          "p95_ms": 1415.73,
+          "mean_ms": 1400.3,
+          "min_ms": 1388.79,
+          "max_ms": 1418.78
+        },
+        "en": {
+          "runs": 10,
+          "p50_ms": 1403.23,
+          "p95_ms": 1416.95,
+          "mean_ms": 1403.73,
+          "min_ms": 1388.68,
+          "max_ms": 1418.83
+        }
+      }
+    },
+    "onnx_int8_embeddings": {
+      "measured_at_utc": "2026-12-12T22:38:42+00:00",
+      "cpu_busy_percent": {
+        "before": 7.8,
+        "after": 8.9
+      },
+      "megabytes": 643.0,
+      "files": {
+        "model.onnx": "8c49dac274f17325d080d85a64e4fda2d7041777e2b2e610d6f53b8db4de385f"
+      },
+      "chunk": {
+        "zh": {
+          "runs": 50,
+          "p50_ms": 417.73,
+          "p95_ms": 425.55,
+          "mean_ms": 417.24,
+          "min_ms": 407.36,
+          "max_ms": 432.23
+        },
+        "en": {
+          "runs": 50,
+          "p50_ms": 452.99,
+          "p95_ms": 504.9,
+          "mean_ms": 454.52,
+          "min_ms": 406.16,
+          "max_ms": 612.01
+        }
+      },
+      "document": {
+        "zh": {
+          "runs": 10,
+          "p50_ms": 2168.15,
+          "p95_ms": 2274.04,
+          "mean_ms": 2164.08,
+          "min_ms": 2055.82,
+          "max_ms": 2338.65
+        },
+        "en": {
+          "runs": 10,
+          "p50_ms": 1979.85,
+          "p95_ms": 2043.2,
+          "mean_ms": 1996.63,
+          "min_ms": 1964.63,
+          "max_ms": 2046.68
+        }
+      }
+    },
+    "onnx_int8_ffn_down_fp32": {
+      "measured_at_utc": "2026-12-12T22:40:13+00:00",
+      "cpu_busy_percent": {
+        "before": 7.3,
+        "after": 8.9
+      },
+      "megabytes": 368.6,
+      "files": {
+        "model.onnx": "453b138ee2545696b79721f8551cf7e58a6a5ec936edefd1f20202dcc9cea186"
+      },
+      "chunk": {
+        "zh": {
+          "runs": 50,
+          "p50_ms": 327.86,
+          "p95_ms": 343.36,
+          "mean_ms": 327.99,
+          "min_ms": 290.96,
+          "max_ms": 346.45
+        },
+        "en": {
+          "runs": 50,
+          "p50_ms": 312.83,
+          "p95_ms": 328.97,
+          "mean_ms": 314.25,
+          "min_ms": 301.18,
+          "max_ms": 333.89
+        }
+      },
+      "document": {
+        "zh": {
+          "runs": 10,
+          "p50_ms": 1605.05,
+          "p95_ms": 1644.84,
+          "mean_ms": 1601.14,
+          "min_ms": 1535.36,
+          "max_ms": 1650.16
+        },
+        "en": {
+          "runs": 10,
+          "p50_ms": 1571.27,
+          "p95_ms": 1608.52,
+          "mean_ms": 1565.29,
+          "min_ms": 1499.74,
+          "max_ms": 1610.5
+        }
+      }
+    },
+    "mdeberta_d021": {
+      "measured_at_utc": "2026-12-12T22:49:27+00:00",
+      "cpu_busy_percent": {
+        "before": 5.3,
+        "after": 9.6
+      },
+      "megabytes": 410.3,
+      "files": {
+        "model.onnx": "18491a17cd855b0addacb8b8a16b546d4ab3958ce34117a8ce4fd1520599c0a4"
+      },
+      "chunk": {
+        "zh": {
+          "runs": 50,
+          "p50_ms": 262.94,
+          "p95_ms": 275.16,
+          "mean_ms": 261.59,
+          "min_ms": 242.0,
+          "max_ms": 280.37
+        },
+        "en": {
+          "runs": 50,
+          "p50_ms": 266.23,
+          "p95_ms": 287.74,
+          "mean_ms": 266.95,
+          "min_ms": 247.92,
+          "max_ms": 297.47
+        }
+      },
+      "document": {
+        "zh": {
+          "runs": 10,
+          "p50_ms": 1289.42,
+          "p95_ms": 1317.83,
+          "mean_ms": 1284.9,
+          "min_ms": 1238.15,
+          "max_ms": 1333.12
+        },
+        "en": {
+          "runs": 10,
+          "p50_ms": 1289.69,
+          "p95_ms": 1310.47,
+          "mean_ms": 1284.62,
+          "min_ms": 1242.22,
+          "max_ms": 1315.87
+        }
+      }
+    },
+    "opset23_fp32": {
+      "measured_at_utc": "2026-12-12T23:56:42+00:00",
+      "cpu_busy_percent": {
+        "before": 9.2,
+        "after": 8.9
+      },
+      "megabytes": 1231.7,
+      "files": {
+        "model.onnx": "02587f8fa073ccdd5317fdab99847a64928e0831a342fadeeca66dde7082463a",
+        "model.onnx.data": "4047603acc7637c7d8252545964eb0bad98347ffb605840e2873e5a5ace118cf"
+      },
+      "chunk": {
+        "zh": {
+          "runs": 50,
+          "p50_ms": 263.98,
+          "p95_ms": 272.63,
+          "mean_ms": 263.89,
+          "min_ms": 253.9,
+          "max_ms": 282.7
+        },
+        "en": {
+          "runs": 50,
+          "p50_ms": 265.99,
+          "p95_ms": 271.37,
+          "mean_ms": 265.92,
+          "min_ms": 259.92,
+          "max_ms": 272.33
+        }
+      },
+      "document": {
+        "zh": {
+          "runs": 10,
+          "p50_ms": 1306.21,
+          "p95_ms": 1321.32,
+          "mean_ms": 1305.29,
+          "min_ms": 1284.42,
+          "max_ms": 1327.82
+        },
+        "en": {
+          "runs": 10,
+          "p50_ms": 1307.13,
+          "p95_ms": 1325.88,
+          "mean_ms": 1311.45,
+          "min_ms": 1301.52,
+          "max_ms": 1327.19
+        }
+      }
+    },
+    "opset23_int8_ffn_down_fp32": {
+      "measured_at_utc": "2026-12-13T00:07:11+00:00",
+      "cpu_busy_percent": {
+        "before": 9.6,
+        "after": 9.6
+      },
+      "megabytes": 367.4,
+      "files": {
+        "model.onnx": "caac38da875587a1583018e3f082b5616d6306ebc3a2a44f8f6ef9489456758a"
+      },
+      "chunk": {
+        "zh": {
+          "runs": 50,
+          "p50_ms": 163.34,
+          "p95_ms": 168.58,
+          "mean_ms": 163.27,
+          "min_ms": 159.66,
+          "max_ms": 175.28
+        },
+        "en": {
+          "runs": 50,
+          "p50_ms": 165.64,
+          "p95_ms": 169.94,
+          "mean_ms": 166.24,
+          "min_ms": 159.99,
+          "max_ms": 186.09
+        }
+      },
+      "document": {
+        "zh": {
+          "runs": 10,
+          "p50_ms": 804.12,
+          "p95_ms": 811.19,
+          "mean_ms": 804.54,
+          "min_ms": 796.83,
+          "max_ms": 812.44
+        },
+        "en": {
+          "runs": 10,
+          "p50_ms": 812.77,
+          "p95_ms": 818.7,
+          "mean_ms": 812.53,
+          "min_ms": 804.83,
+          "max_ms": 819.06
+        }
+      }
+    }
+  }
+}
