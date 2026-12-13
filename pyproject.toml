@@ -120,6 +120,7 @@ module = [
     "peft", "peft.*",
     "accelerate", "accelerate.*",
     "safetensors", "safetensors.*",
+    "pyarrow", "pyarrow.*",
 ]
 follow_imports = "skip"
 ignore_missing_imports = true

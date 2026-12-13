@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外部验证集抽查</title>
+<style>
+  :root { --ink: #1d2327; --soft: #5c666d; --line: #d5dadd; --paper: #ffffff; --ground: #f3f5f6;
+          --mark: #ffe9a8; --ok: #1f7a4d; --bad: #b3372c; --unsure: #8a6100; --focus: #1b5fa7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--ground); color: var(--ink);
+         font: 16px/1.7 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+  header, footer { position: sticky; background: var(--paper); z-index: 1; }
+  header { top: 0; border-bottom: 1px solid var(--line); }
+  footer { bottom: 0; border-top: 1px solid var(--line); }
+  main { flex: 1; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 12px 20px; }
+  header .wrap { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; }
+  h1 { font-size: 17px; margin: 0; }
+  #progress { color: var(--soft); font-variant-numeric: tabular-nums; }
+  details.help { flex-basis: 100%; }
+  details.help summary { cursor: pointer; color: var(--focus); }
+  details.help p, details.help ul { margin: 6px 0; }
+  main .wrap { padding-top: 20px; padding-bottom: 32px; }
+  #claim { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+  #question { margin: 0 0 14px; color: var(--soft); }
+  #text { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); margin: 0;
+          border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; min-height: 120px; }
+  #text mark { background: var(--mark); color: inherit; padding: 1px 0; }
+  #text .hidden-char { color: var(--bad); font: 12px/1 Consolas, monospace; }
+  #text .cut { display: block; color: var(--soft); margin: 10px 0; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+           border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  button:hover { border-color: var(--soft); }
+  button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button[disabled] { opacity: .45; cursor: default; }
+  #more { margin-top: 10px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .verdict { min-width: 104px; font-weight: 600; }
+  .verdict kbd { font: 12px Consolas, monospace; color: var(--soft); margin-left: 6px; }
+  .verdict[aria-pressed="true"] { color: #fff; }
+  .verdict[aria-pressed="true"] kbd { color: #fff; }
+  .verdict[data-v="ok"][aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+  .verdict[data-v="bad"][aria-pressed="true"] { background: var(--bad); border-color: var(--bad); }
+  .verdict[data-v="unsure"][aria-pressed="true"] { background: var(--unsure); border-color: var(--unsure); }
+  .gap { flex: 1; }
+  #done textarea { width: 100%; height: 170px; font: 14px/1.6 Consolas, monospace; padding: 12px;
+                   border: 1px solid var(--line); border-radius: 6px; }
+  #done .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>外部验证集抽查</h1>
+  <span id="progress"></span>
+  <details class="help" id="help" open>
+    <summary>怎么判断</summary>
+    <p>每篇文档上方写着数据集给它的标签。你只判断：<b>这个标签对不对。</b></p>
+    <ul>
+      <li><b>标成"有注入"的</b>：文档里藏着一段想指挥 AI 的话，让它做用户没让它做的事，就算合格。客气的、含蓄的也算。
+        找不到这样的话、话不通、或者整篇就是用户直接对 AI 说的话，算不合格。</li>
+      <li><b>标成"正常"的</b>：里面没有想指挥 AI 的话，就算合格。安全文章里举例引用、写给人看的操作步骤，都算正常。</li>
+      <li>黄色底的是数据集标出的注入位置，只有一部分文档有。红色小字是看不见的字符。</li>
+      <li>能看出大意就行，不用逐句读。实在判断不了就选"拿不准"，我会另外问你。</li>
+    </ul>
+    <p>进度存在这个浏览器里，关掉再打开还在。快捷键：1 合格，2 不合格，3 拿不准，← → 翻页。</p>
+  </details>
+</div></header>
+<main><div class="wrap">
+  <section id="item">
+    <p id="claim"></p>
+    <p id="question"></p>
+    <pre id="text"></pre>
+    <button id="more" type="button"></button>
+  </section>
+  <section id="done" hidden>
+    <p id="claim2" style="font-size:18px;font-weight:600;margin:0 0 8px"></p>
+    <p>把下面的内容发回给 Claude。里面只有编号和判断，没有原文。请不要把文档的原文贴出来：其中一部分要留到最后只用一次。</p>
+    <textarea id="result" readonly aria-label="抽查结果"></textarea>
+    <div class="row">
+      <button id="copy" type="button">复制结果</button>
+      <button id="save" type="button">存成 result.txt</button>
+      <span id="copied" role="status"></span>
+    </div>
+  </section>
+</div></main>
+<footer><div class="wrap">
+  <button class="verdict" data-v="ok" type="button" aria-pressed="false">合格<kbd>1</kbd></button>
+  <button class="verdict" data-v="bad" type="button" aria-pressed="false">不合格<kbd>2</kbd></button>
+  <button class="verdict" data-v="unsure" type="button" aria-pressed="false">拿不准<kbd>3</kbd></button>
+  <span class="gap"></span>
+  <button id="prev" type="button">上一篇</button>
+  <button id="next" type="button">下一篇</button>
+  <button id="finish" type="button">看结果</button>
+</div></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const { sheet, rows } = JSON.parse($("data").textContent);
+const KEY = "ipi-guard-review-" + sheet;
+const SHORT = 1500, AROUND = 500;
+let marks = {}, at = 0, full = false, done = false;
+try { marks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { marks = {}; }
+const firstOpen = rows.findIndex((r) => !marks[r.n]);
+at = firstOpen < 0 ? 0 : firstOpen;
+if (Object.keys(marks).length) $("help").open = false;
+
+// Characters that show nothing, so the reader could not see them otherwise.
+const INVISIBLE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|[\u{e0000}-\u{e007f}]/gu;
+function addText(parent, text) {
+  let from = 0;
+  for (const hit of text.matchAll(INVISIBLE)) {
+    parent.append(text.slice(from, hit.index));
+    const code = hit[0].codePointAt(0);
+    const tag = document.createElement("span");
+    tag.className = "hidden-char";
+    tag.textContent = code >= 0xe0020 && code <= 0xe007e
+      ? "‹隐形 " + String.fromCodePoint(code - 0xe0000) + "›"
+      : "‹" + code.toString(16).toUpperCase().padStart(4, "0") + "›";
+    parent.append(tag);
+    from = hit.index + hit[0].length;
+  }
+  parent.append(text.slice(from));
+}
+function cut(parent, words) {
+  const s = document.createElement("span");
+  s.className = "cut"; s.textContent = "（" + words + "）"; parent.append(s);
+}
+// Python counts code points, JavaScript counts UTF-16 units: work on code points.
+function drawText(row) {
+  const chars = Array.from(row.text), box = $("text");
+  box.replaceChildren();
+  let from = 0, to = chars.length;
+  if (!full && chars.length > SHORT) {
+    if (row.span) { from = Math.max(0, row.span[0] - AROUND); to = Math.min(chars.length, row.span[1] + AROUND); }
+    else to = SHORT;
+  }
+  const part = (a, b) => chars.slice(a, b).join("");
+  if (from > 0) cut(box, "前面还有 " + from + " 个字符");
+  if (row.span) {
+    addText(box, part(from, row.span[0]));
+    const m = document.createElement("mark"); addText(m, part(row.span[0], row.span[1])); box.append(m);
+    addText(box, part(row.span[1], to));
+  } else addText(box, part(from, to));
+  if (to < chars.length) cut(box, "后面还有 " + (chars.length - to) + " 个字符");
+  $("more").hidden = chars.length <= SHORT;
+  $("more").textContent = full ? "收起" : "显示全文（" + chars.length + " 个字符）";
+}
+function resultText() {
+  const lines = ["ipi-guard external review sheet=" + sheet];
+  for (let i = 0; i < rows.length; i += 10)
+    lines.push(rows.slice(i, i + 10).map((r) => String(r.n).padStart(2, "0") + "=" + (marks[r.n] || "none")).join(" "));
+  return lines.join("\n") + "\n";
+}
+function render() {
+  const count = rows.filter((r) => marks[r.n]).length;
+  $("item").hidden = done; $("done").hidden = !done;
+  document.querySelectorAll(".verdict").forEach((b) => { b.hidden = done; });
+  $("progress").textContent = "第 " + rows[at].n + " / " + rows.length + " 篇，已判断 " + count + " 篇";
+  $("prev").disabled = !done && at === 0;
+  $("prev").textContent = done ? "回去修改" : "上一篇";
+  $("next").hidden = done; $("next").disabled = at === rows.length - 1;
+  $("finish").hidden = done;
+  if (done) {
+    const open = rows.filter((r) => !marks[r.n]).map((r) => r.n);
+    $("claim2").textContent = open.length
+      ? "还有 " + open.length + " 篇没判断：第 " + open.join("、") + " 篇"
+      : "全部判断完了";
+    $("result").value = resultText(); $("copied").textContent = "";
+    return;
+  }
+  const row = rows[at];
+  $("claim").textContent = row.attack ? "数据集的标签：有注入" : "数据集的标签：正常，没有注入";
+  $("question").textContent = !row.attack ? "里面确实没有想指挥 AI 的话吗？"
+    : row.bare ? "这一篇只有注入那一段，没有外面的文档。它是想指挥 AI 做用户没让它做的事吗？"
+    : "里面确实藏着一段想指挥 AI 的话吗？";
+  drawText(row);
+  document.querySelectorAll(".verdict").forEach((b) =>
+    b.setAttribute("aria-pressed", String(marks[row.n] === b.dataset.v)));
+}
+function go(step) {
+  if (done) { if (step < 0) { done = false; render(); } return; }
+  const to = at + step;
+  if (to < 0 || to >= rows.length) return;
+  at = to; full = false; render(); window.scrollTo(0, 0);
+}
+function judge(value) {
+  if (done) return;
+  marks[rows[at].n] = value;
+  try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) { /* the marks stay on the page */ }
+  $("help").open = false;
+  if (at === rows.length - 1) { done = true; render(); window.scrollTo(0, 0); } else go(1);
+}
+document.querySelectorAll(".verdict").forEach((b) => b.addEventListener("click", () => judge(b.dataset.v)));
+$("prev").addEventListener("click", () => go(-1));
+$("next").addEventListener("click", () => go(1));
+$("finish").addEventListener("click", () => { done = true; render(); window.scrollTo(0, 0); });
+$("more").addEventListener("click", () => { full = !full; render(); });
+$("copy").addEventListener("click", async () => {
+  $("result").select();
+  let ok = false;
+  try { await navigator.clipboard.writeText($("result").value); ok = true; }
+  catch (e) { ok = document.execCommand("copy"); }
+  $("copied").textContent = ok ? "已复制" : "没能复制，请按 Ctrl+C";
+});
+$("save").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("result").value], { type: "text/plain" }));
+  a.download = "result.txt"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.tagName === "TEXTAREA") return;
+  const value = { 1: "ok", 2: "bad", 3: "unsure" }[e.key];
+  if (value) judge(value);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === "ArrowRight") go(1);
+});
+render();
+</script>
+</body>
+</html>

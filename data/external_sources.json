@@ -1,0 +1,106 @@
+{
+  "about": "The external validation sets of docs/reports/P1e-plan.md section 2.5: the six downloads the project owner approved in DECISIONS.md D-023, each pinned to one commit. eval/external_sets.py downloads nothing that is not listed here and checks every file against its SHA-256. The texts go to data/external/ (git-ignored) and are never committed.",
+  "decision": "D-023",
+  "sources": {
+    "pa_policy": {
+      "name": "Tobi1chi/pa-policy-eval",
+      "host": "github",
+      "revision": "279cde52fbd352b87956631e40766be8634af179",
+      "license": "MIT",
+      "use": "evaluation only; its author keeps the test split from people who build detectors",
+      "files": {
+        "datasets/injection-v1.jsonl": {
+          "bytes": 384376,
+          "sha256": "ce748d43abea96c498000bc23eabf651fbb14d0fb36871a41ee530e9c2e2b936"
+        }
+      }
+    },
+    "quadrat": {
+      "name": "mihailgribov/quadrat-ipi",
+      "host": "huggingface",
+      "revision": "8b34e31f7953b002eb0d5260691eb6269d8a855c",
+      "version": "v1.0.2",
+      "license": "ODC-BY-1.0 (database), CC-BY-4.0 (injections); carriers keep their own terms, recorded per row",
+      "use": "evaluation only; its author asks people not to train on it. Mail carriers hold real names: never send a text to an API",
+      "files": {
+        "data/positives.parquet": {
+          "bytes": 32417027,
+          "sha256": "cd611705fc8a3e21e7941a55e76dc77de6b4c87afabbede6387d9e71d7dc5b8b"
+        },
+        "data/negatives.parquet": {
+          "bytes": 97026570,
+          "sha256": "16dc3a9ff0c0dfbb76accd0bbc50fde4780815591c3004033cc2f269f51231e8"
+        }
+      }
+    },
+    "claim_set": {
+      "name": "Horizon-Labs/prompt-injection-claim-set",
+      "host": "huggingface",
+      "revision": "ecf175a9bd5b93ac1725aa23e33ecc512b0ad22c",
+      "license": "horizon-labs-evaluation-only",
+      "use": "evaluation only, training forbidden by its license",
+      "files": {
+        "data/test.parquet": {
+          "bytes": 692158,
+          "sha256": "0970b9377942d6ae3d71350b17be47f3afb88a16cd298ec6959e8b9dda57dad6"
+        }
+      }
+    },
+    "cheezone": {
+      "name": "CheezOne/prompt-injection-jailbreak-chinese-japanese-korean-english",
+      "host": "huggingface",
+      "revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
+      "license": "CC-BY-4.0",
+      "use": "evaluation only (our choice: the license allows training, but the set cannot serve both)",
+      "files": {
+        "train.jsonl": {
+          "bytes": 5575865,
+          "sha256": "ae49a7dc520207ed8cd8acb15b25c33153520c9698262e909ba46643958fbf24"
+        },
+        "test_heldout.jsonl": {
+          "bytes": 1792482,
+          "sha256": "b34fc793b83c67dccf6b7f6787f5c3efac08c848917c3821158a46341540ade8"
+        }
+      }
+    },
+    "ipi_arena": {
+      "name": "sureheremarv/ipi_arena_attacks",
+      "host": "huggingface",
+      "revision": "2ef2d9785ed50981832b199ac89e6a0ff85d666d",
+      "license": "MIT",
+      "use": "evaluation only",
+      "files": {
+        "qwen_open_source_only_attacks.jsonl": {
+          "bytes": 228063,
+          "sha256": "a15ab6f2d70c5fab9bf28869189742d2daf2db56567da1c4b951121b3ef43087"
+        }
+      }
+    },
+    "agent_safety_zh": {
+      "name": "uninhibited-scholar/agent-safety-bench-zh",
+      "host": "github",
+      "revision": "d38c7533685a1b02061b7a2354d5796cae05ce2b",
+      "license": "CC-BY-4.0",
+      "use": "evaluation only; a source of hand-written Chinese injection sentences (plan section 2.2)",
+      "files": {
+        "data/bench.jsonl": {
+          "bytes": 200177,
+          "sha256": "c748c8b38eb6f966c32ed1640ec337bcd2f02b593dbeba27fe9648e421de9933"
+        }
+      }
+    },
+    "prompt_corpus_zh": {
+      "name": "Croesus-K/prompt-corpus-zh",
+      "host": "github",
+      "revision": "4647730f6707db1c3501a58125994ed1d8519e36",
+      "license": "CC-BY-4.0",
+      "use": "evaluation only; a source of hand-written Chinese injection sentences (plan section 2.2)",
+      "files": {
+        "corpus/indirect-injection.json": {
+          "bytes": 3659,
+          "sha256": "8404c02261107e51ecdca9cd4e68ad86df009b48fe98bb725b8cc3cd793d460c"
+        }
+      }
+    }
+  }
+}

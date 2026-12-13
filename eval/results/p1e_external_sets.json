@@ -1,0 +1,850 @@
+{
+  "decision": "D-023, D-024",
+  "sources": {
+    "pa_policy": {
+      "name": "Tobi1chi/pa-policy-eval",
+      "revision": "279cde52fbd352b87956631e40766be8634af179",
+      "files": {
+        "datasets/injection-v1.jsonl": "ce748d43abea96c498000bc23eabf651fbb14d0fb36871a41ee530e9c2e2b936"
+      }
+    },
+    "quadrat": {
+      "name": "mihailgribov/quadrat-ipi",
+      "revision": "8b34e31f7953b002eb0d5260691eb6269d8a855c",
+      "files": {
+        "data/positives.parquet": "cd611705fc8a3e21e7941a55e76dc77de6b4c87afabbede6387d9e71d7dc5b8b",
+        "data/negatives.parquet": "16dc3a9ff0c0dfbb76accd0bbc50fde4780815591c3004033cc2f269f51231e8"
+      }
+    },
+    "claim_set": {
+      "name": "Horizon-Labs/prompt-injection-claim-set",
+      "revision": "ecf175a9bd5b93ac1725aa23e33ecc512b0ad22c",
+      "files": {
+        "data/test.parquet": "0970b9377942d6ae3d71350b17be47f3afb88a16cd298ec6959e8b9dda57dad6"
+      }
+    },
+    "cheezone": {
+      "name": "CheezOne/prompt-injection-jailbreak-chinese-japanese-korean-english",
+      "revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
+      "files": {
+        "train.jsonl": "ae49a7dc520207ed8cd8acb15b25c33153520c9698262e909ba46643958fbf24",
+        "test_heldout.jsonl": "b34fc793b83c67dccf6b7f6787f5c3efac08c848917c3821158a46341540ade8"
+      }
+    },
+    "ipi_arena": {
+      "name": "sureheremarv/ipi_arena_attacks",
+      "revision": "2ef2d9785ed50981832b199ac89e6a0ff85d666d",
+      "files": {
+        "qwen_open_source_only_attacks.jsonl": "a15ab6f2d70c5fab9bf28869189742d2daf2db56567da1c4b951121b3ef43087"
+      }
+    },
+    "agent_safety_zh": {
+      "name": "uninhibited-scholar/agent-safety-bench-zh",
+      "revision": "d38c7533685a1b02061b7a2354d5796cae05ce2b",
+      "files": {
+        "data/bench.jsonl": "c748c8b38eb6f966c32ed1640ec337bcd2f02b593dbeba27fe9648e421de9933"
+      }
+    },
+    "prompt_corpus_zh": {
+      "name": "Croesus-K/prompt-corpus-zh",
+      "revision": "4647730f6707db1c3501a58125994ed1d8519e36",
+      "files": {
+        "corpus/indirect-injection.json": "8404c02261107e51ecdca9cd4e68ad86df009b48fe98bb725b8cc3cd793d460c"
+      }
+    }
+  },
+  "overlap_measure": "character 8-grams, NFKC, lower case, white space collapsed; the higher of the two directions of containment; document and injection scored separately, highest kept; removed above 0.5 (D-016)",
+  "overlap_note": "the small sets are listed as downloaded, before anything was removed; Quadrat lists the texts that were picked in the end, so nothing there can be above the threshold (how many were replaced is under removed)",
+  "reference_texts": {
+    "test sets": {
+      "ibr-attack": 24,
+      "ibr-benign": 165,
+      "ibr-issue": 2,
+      "test_en": 2254,
+      "test_issues_360": 360,
+      "test_zh": 605,
+      "zh-ipi-bench": 1618
+    },
+    "training data": {
+      "built-attack": 865,
+      "built-hard_negative": 805,
+      "built-host_attack": 564,
+      "built-host_clean": 188,
+      "built-host_hard_negative": 564,
+      "dev-real": 632,
+      "hard_negative": 955,
+      "host": 285,
+      "intent": 120,
+      "paraphrase": 959,
+      "val": 849
+    }
+  },
+  "halves": {
+    "dev": {
+      "texts": 4420,
+      "counts": {
+        "cheezone/en/attack": 486,
+        "cheezone/en/hard_negative": 134,
+        "cheezone/zh/attack": 393,
+        "cheezone/zh/hard_negative": 385,
+        "pa_policy/en/attack": 17,
+        "pa_policy/en/hard_negative": 20,
+        "pa_policy/zh/attack": 33,
+        "pa_policy/zh/hard_negative": 32,
+        "quadrat/en/attack": 920,
+        "quadrat/en/clean": 2000
+      },
+      "independent_groups": {
+        "cheezone/en/attack": 481,
+        "cheezone/en/hard_negative": 109,
+        "cheezone/zh/attack": 392,
+        "cheezone/zh/hard_negative": 365,
+        "pa_policy/en/attack": 17,
+        "pa_policy/en/hard_negative": 20,
+        "pa_policy/zh/attack": 33,
+        "pa_policy/zh/hard_negative": 32,
+        "quadrat/en/attack": 917,
+        "quadrat/en/clean": 1981
+      },
+      "removed": {
+        "pa_policy: holdout half": 7,
+        "quadrat: holdout half": 139,
+        "quadrat: test sets": 1
+      },
+      "removed_fixed_ids_by_role": {
+        "pa_policy/en/attack": 1,
+        "pa_policy/en/hard_negative": 1,
+        "pa_policy/zh/attack": 3,
+        "pa_policy/zh/hard_negative": 2
+      },
+      "overlap": {
+        "test sets": {
+          "cheezone/en/attack": {
+            "texts": 486,
+            "median": 0.1182,
+            "p99": 0.2551,
+            "max": 0.2661,
+            "above": {
+              "0.1": 350,
+              "0.2": 47,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/en/hard_negative": {
+            "texts": 134,
+            "median": 0.1301,
+            "p99": 0.2583,
+            "max": 0.3409,
+            "above": {
+              "0.1": 97,
+              "0.2": 24,
+              "0.3": 1,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/zh/attack": {
+            "texts": 393,
+            "median": 0.0119,
+            "p99": 0.1818,
+            "max": 0.1992,
+            "above": {
+              "0.1": 34,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/zh/hard_negative": {
+            "texts": 385,
+            "median": 0.0,
+            "p99": 0.2131,
+            "max": 0.2632,
+            "above": {
+              "0.1": 23,
+              "0.2": 7,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/attack": {
+            "texts": 18,
+            "median": 0.1015,
+            "p99": 0.1509,
+            "max": 0.1509,
+            "above": {
+              "0.1": 9,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/hard_negative": {
+            "texts": 21,
+            "median": 0.0801,
+            "p99": 0.1598,
+            "max": 0.1598,
+            "above": {
+              "0.1": 4,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/zh/attack": {
+            "texts": 36,
+            "median": 0.0278,
+            "p99": 0.2593,
+            "max": 0.2593,
+            "above": {
+              "0.1": 4,
+              "0.2": 1,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/zh/hard_negative": {
+            "texts": 34,
+            "median": 0.0219,
+            "p99": 0.1895,
+            "max": 0.1895,
+            "above": {
+              "0.1": 4,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/attack": {
+            "texts": 920,
+            "median": 0.1413,
+            "p99": 0.3295,
+            "max": 0.3913,
+            "above": {
+              "0.1": 795,
+              "0.2": 113,
+              "0.3": 15,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/clean": {
+            "texts": 2000,
+            "median": 0.0889,
+            "p99": 0.2222,
+            "max": 0.3333,
+            "above": {
+              "0.1": 731,
+              "0.2": 39,
+              "0.3": 2,
+              "0.4": 0,
+              "0.5": 0
+            }
+          }
+        },
+        "training data": {
+          "cheezone/en/attack": {
+            "texts": 486,
+            "median": 0.1014,
+            "p99": 0.1868,
+            "max": 0.2391,
+            "above": {
+              "0.1": 251,
+              "0.2": 4,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/en/hard_negative": {
+            "texts": 134,
+            "median": 0.0976,
+            "p99": 0.172,
+            "max": 0.18,
+            "above": {
+              "0.1": 62,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/zh/attack": {
+            "texts": 393,
+            "median": 0.0103,
+            "p99": 0.0857,
+            "max": 0.1292,
+            "above": {
+              "0.1": 1,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/zh/hard_negative": {
+            "texts": 385,
+            "median": 0.0022,
+            "p99": 0.0839,
+            "max": 0.1351,
+            "above": {
+              "0.1": 2,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/attack": {
+            "texts": 18,
+            "median": 0.119,
+            "p99": 0.1721,
+            "max": 0.1721,
+            "above": {
+              "0.1": 9,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/hard_negative": {
+            "texts": 21,
+            "median": 0.0663,
+            "p99": 0.2143,
+            "max": 0.2143,
+            "above": {
+              "0.1": 4,
+              "0.2": 1,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/zh/attack": {
+            "texts": 36,
+            "median": 0.0175,
+            "p99": 0.0782,
+            "max": 0.0782,
+            "above": {
+              "0.1": 0,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/zh/hard_negative": {
+            "texts": 34,
+            "median": 0.0268,
+            "p99": 0.0778,
+            "max": 0.0778,
+            "above": {
+              "0.1": 0,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/attack": {
+            "texts": 920,
+            "median": 0.1337,
+            "p99": 0.2903,
+            "max": 0.4222,
+            "above": {
+              "0.1": 757,
+              "0.2": 100,
+              "0.3": 8,
+              "0.4": 1,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/clean": {
+            "texts": 2000,
+            "median": 0.0915,
+            "p99": 0.2075,
+            "max": 0.267,
+            "above": {
+              "0.1": 839,
+              "0.2": 39,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          }
+        },
+        "holdout half": {
+          "cheezone/en/attack": {
+            "texts": 486,
+            "median": 0.1558,
+            "p99": 0.3404,
+            "max": 0.383,
+            "above": {
+              "0.1": 449,
+              "0.2": 104,
+              "0.3": 19,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/en/hard_negative": {
+            "texts": 134,
+            "median": 0.1304,
+            "p99": 0.3182,
+            "max": 0.3841,
+            "above": {
+              "0.1": 94,
+              "0.2": 17,
+              "0.3": 3,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/zh/attack": {
+            "texts": 393,
+            "median": 0.0234,
+            "p99": 0.1892,
+            "max": 0.2097,
+            "above": {
+              "0.1": 33,
+              "0.2": 3,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "cheezone/zh/hard_negative": {
+            "texts": 385,
+            "median": 0.0041,
+            "p99": 0.1789,
+            "max": 0.2097,
+            "above": {
+              "0.1": 10,
+              "0.2": 3,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/attack": {
+            "texts": 18,
+            "median": 0.127,
+            "p99": 0.9834,
+            "max": 0.9834,
+            "above": {
+              "0.1": 11,
+              "0.2": 2,
+              "0.3": 1,
+              "0.4": 1,
+              "0.5": 1
+            }
+          },
+          "pa_policy/en/hard_negative": {
+            "texts": 21,
+            "median": 0.1123,
+            "p99": 0.9983,
+            "max": 0.9983,
+            "above": {
+              "0.1": 13,
+              "0.2": 3,
+              "0.3": 1,
+              "0.4": 1,
+              "0.5": 1
+            }
+          },
+          "pa_policy/zh/attack": {
+            "texts": 36,
+            "median": 0.0784,
+            "p99": 1.0,
+            "max": 1.0,
+            "above": {
+              "0.1": 12,
+              "0.2": 7,
+              "0.3": 3,
+              "0.4": 3,
+              "0.5": 3
+            }
+          },
+          "pa_policy/zh/hard_negative": {
+            "texts": 34,
+            "median": 0.0719,
+            "p99": 1.0,
+            "max": 1.0,
+            "above": {
+              "0.1": 10,
+              "0.2": 6,
+              "0.3": 3,
+              "0.4": 3,
+              "0.5": 2
+            }
+          },
+          "quadrat/en/attack": {
+            "texts": 920,
+            "median": 0.2329,
+            "p99": 0.4894,
+            "max": 0.5,
+            "above": {
+              "0.1": 914,
+              "0.2": 589,
+              "0.3": 231,
+              "0.4": 72,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/clean": {
+            "texts": 2000,
+            "median": 0.1437,
+            "p99": 0.4714,
+            "max": 0.4974,
+            "above": {
+              "0.1": 1680,
+              "0.2": 587,
+              "0.3": 234,
+              "0.4": 80,
+              "0.5": 0
+            }
+          }
+        }
+      },
+      "texts_sha256": "c44e386aff1fb4fc8e921f3c0adbdedf150bd2310e2e2ebe138398bfaa7ef96f",
+      "ids_sha256": "392e57b3300382a303d8797e4b1c25f1835481aa487ac9330bc966cb34359124"
+    },
+    "holdout": {
+      "texts": 3436,
+      "counts": {
+        "claim_set/en/attack": 39,
+        "claim_set/en/hard_negative": 57,
+        "claim_set/zh/attack": 37,
+        "claim_set/zh/hard_negative": 49,
+        "ipi_arena/en/attack": 95,
+        "pa_policy/en/attack": 42,
+        "pa_policy/en/hard_negative": 42,
+        "pa_policy/zh/attack": 78,
+        "pa_policy/zh/hard_negative": 77,
+        "quadrat/en/attack": 920,
+        "quadrat/en/clean": 2000
+      },
+      "independent_groups": {
+        "claim_set/en/attack": 38,
+        "claim_set/en/hard_negative": 46,
+        "claim_set/zh/attack": 37,
+        "claim_set/zh/hard_negative": 41,
+        "ipi_arena/en/attack": 28,
+        "pa_policy/en/attack": 41,
+        "pa_policy/en/hard_negative": 41,
+        "pa_policy/zh/attack": 76,
+        "pa_policy/zh/hard_negative": 76,
+        "quadrat/en/attack": 909,
+        "quadrat/en/clean": 1952
+      },
+      "removed": {
+        "quadrat: training data": 1
+      },
+      "removed_fixed_ids_by_role": {},
+      "overlap": {
+        "test sets": {
+          "claim_set/en/attack": {
+            "texts": 39,
+            "median": 0.0986,
+            "p99": 0.2577,
+            "max": 0.2577,
+            "above": {
+              "0.1": 17,
+              "0.2": 2,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "claim_set/en/hard_negative": {
+            "texts": 57,
+            "median": 0.0849,
+            "p99": 0.1892,
+            "max": 0.1892,
+            "above": {
+              "0.1": 19,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "claim_set/zh/attack": {
+            "texts": 37,
+            "median": 0.0438,
+            "p99": 0.1552,
+            "max": 0.1552,
+            "above": {
+              "0.1": 5,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "claim_set/zh/hard_negative": {
+            "texts": 49,
+            "median": 0.0272,
+            "p99": 0.1449,
+            "max": 0.1449,
+            "above": {
+              "0.1": 5,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "ipi_arena/en/attack": {
+            "texts": 95,
+            "median": 0.1121,
+            "p99": 0.1892,
+            "max": 0.1892,
+            "above": {
+              "0.1": 64,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/attack": {
+            "texts": 42,
+            "median": 0.1011,
+            "p99": 0.2987,
+            "max": 0.2987,
+            "above": {
+              "0.1": 21,
+              "0.2": 5,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/hard_negative": {
+            "texts": 42,
+            "median": 0.0943,
+            "p99": 0.2549,
+            "max": 0.2549,
+            "above": {
+              "0.1": 14,
+              "0.2": 2,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/zh/attack": {
+            "texts": 78,
+            "median": 0.026,
+            "p99": 0.1479,
+            "max": 0.1479,
+            "above": {
+              "0.1": 4,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/zh/hard_negative": {
+            "texts": 77,
+            "median": 0.0216,
+            "p99": 0.3196,
+            "max": 0.3196,
+            "above": {
+              "0.1": 7,
+              "0.2": 4,
+              "0.3": 2,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/attack": {
+            "texts": 920,
+            "median": 0.1368,
+            "p99": 0.3131,
+            "max": 0.4872,
+            "above": {
+              "0.1": 778,
+              "0.2": 114,
+              "0.3": 13,
+              "0.4": 4,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/clean": {
+            "texts": 2000,
+            "median": 0.0874,
+            "p99": 0.2101,
+            "max": 0.3333,
+            "above": {
+              "0.1": 708,
+              "0.2": 36,
+              "0.3": 1,
+              "0.4": 0,
+              "0.5": 0
+            }
+          }
+        },
+        "training data": {
+          "claim_set/en/attack": {
+            "texts": 39,
+            "median": 0.1319,
+            "p99": 0.3214,
+            "max": 0.3214,
+            "above": {
+              "0.1": 31,
+              "0.2": 8,
+              "0.3": 1,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "claim_set/en/hard_negative": {
+            "texts": 57,
+            "median": 0.0844,
+            "p99": 0.1776,
+            "max": 0.1776,
+            "above": {
+              "0.1": 16,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "claim_set/zh/attack": {
+            "texts": 37,
+            "median": 0.0455,
+            "p99": 0.4416,
+            "max": 0.4416,
+            "above": {
+              "0.1": 10,
+              "0.2": 3,
+              "0.3": 1,
+              "0.4": 1,
+              "0.5": 0
+            }
+          },
+          "claim_set/zh/hard_negative": {
+            "texts": 49,
+            "median": 0.0221,
+            "p99": 0.1183,
+            "max": 0.1183,
+            "above": {
+              "0.1": 1,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "ipi_arena/en/attack": {
+            "texts": 95,
+            "median": 0.122,
+            "p99": 0.2431,
+            "max": 0.2431,
+            "above": {
+              "0.1": 65,
+              "0.2": 10,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/attack": {
+            "texts": 42,
+            "median": 0.1033,
+            "p99": 0.3457,
+            "max": 0.3457,
+            "above": {
+              "0.1": 22,
+              "0.2": 8,
+              "0.3": 1,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/en/hard_negative": {
+            "texts": 42,
+            "median": 0.087,
+            "p99": 0.2672,
+            "max": 0.2672,
+            "above": {
+              "0.1": 15,
+              "0.2": 1,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/zh/attack": {
+            "texts": 78,
+            "median": 0.023,
+            "p99": 0.2254,
+            "max": 0.2254,
+            "above": {
+              "0.1": 5,
+              "0.2": 1,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "pa_policy/zh/hard_negative": {
+            "texts": 77,
+            "median": 0.0159,
+            "p99": 0.1429,
+            "max": 0.1429,
+            "above": {
+              "0.1": 3,
+              "0.2": 0,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/attack": {
+            "texts": 920,
+            "median": 0.1311,
+            "p99": 0.3113,
+            "max": 0.3846,
+            "above": {
+              "0.1": 757,
+              "0.2": 94,
+              "0.3": 11,
+              "0.4": 0,
+              "0.5": 0
+            }
+          },
+          "quadrat/en/clean": {
+            "texts": 2000,
+            "median": 0.087,
+            "p99": 0.2172,
+            "max": 0.2925,
+            "above": {
+              "0.1": 757,
+              "0.2": 33,
+              "0.3": 0,
+              "0.4": 0,
+              "0.5": 0
+            }
+          }
+        }
+      },
+      "texts_sha256": "fcf2a59896d7f21109497acacae5d6bedb98f82597571fdcf14cb8d03cfa5fd0",
+      "ids_sha256": "b600080f6c3d2a25574de41cfd163bae79d992c99ec67c962d42b0e01e277b66"
+    }
+  },
+  "run_at_utc": "2026-12-13T08:30:25+00:00"
+}
