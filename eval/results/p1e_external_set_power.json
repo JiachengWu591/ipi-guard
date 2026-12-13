@@ -1,0 +1,78 @@
+{
+  "matched": {
+    "val_attacks": 408,
+    "val_negatives": 441,
+    "1%": {
+      "guard_base": {
+        "threshold": 0.5138775072838649,
+        "detected": 394,
+        "val_false_positives": 108,
+        "dev_real_false_positives": 6
+      },
+      "d021": {
+        "threshold": 0.9816109365859687,
+        "detected": 363,
+        "val_false_positives": 3,
+        "dev_real_false_positives": 6
+      },
+      "only_d021": 10,
+      "only_guard_base": 41,
+      "mcnemar_p": 1.4737715885004832e-05
+    },
+    "2%": {
+      "guard_base": {
+        "threshold": 0.29961632883110323,
+        "detected": 400,
+        "val_false_positives": 142,
+        "dev_real_false_positives": 12
+      },
+      "d021": {
+        "threshold": 0.9585988485352572,
+        "detected": 373,
+        "val_false_positives": 3,
+        "dev_real_false_positives": 12
+      },
+      "only_d021": 5,
+      "only_guard_base": 32,
+      "mcnemar_p": 7.427530363202095e-06
+    }
+  },
+  "attacks_needed": {
+    "0.10": {
+      "0.03": 427,
+      "0.05": 154,
+      "0.08": 61
+    },
+    "0.20": {
+      "0.03": 854,
+      "0.05": 308,
+      "0.08": 121
+    },
+    "0.30": {
+      "0.03": 1281,
+      "0.05": 461,
+      "0.08": 181
+    }
+  },
+  "gate_chance": {
+    "0.020": 0.999,
+    "0.025": 0.931,
+    "0.027": 0.807,
+    "0.030": 0.502
+  },
+  "noise": {
+    "rate": "1%",
+    "attacks": 408,
+    "intents": 12,
+    "resamples": 1000,
+    "sd_from_benign_only": {
+      "300": 0.0289,
+      "600": 0.0178,
+      "1200": 0.0095,
+      "2000": 0.0072,
+      "4000": 0.0046
+    },
+    "sd_from_attacks_one_by_one": 0.0166,
+    "sd_from_attacks_by_intent": 0.0328
+  }
+}

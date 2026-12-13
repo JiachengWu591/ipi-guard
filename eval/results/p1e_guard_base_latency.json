@@ -1,0 +1,183 @@
+{
+  "model_id": "Horizon-Labs/prompt-injection-guard-base",
+  "revision": "495ee67524911c8409f7aec7b5f135b94aef15ea",
+  "target_p95_ms": 300.0,
+  "max_auroc_drop": 0.01,
+  "pytorch_fp32_val_auroc": 0.958761282290694,
+  "variants": {
+    "pytorch_fp32": {
+      "what": "PyTorch，不量化",
+      "megabytes": null,
+      "chunk_p50_ms": {
+        "zh": 306.3,
+        "en": 319.04
+      },
+      "chunk_p95_ms": {
+        "zh": 313.56,
+        "en": 325.36
+      },
+      "document_p95_ms": {
+        "zh": 1558.95,
+        "en": 1582.43
+      },
+      "cpu_was_idle": true,
+      "meets_target": false
+    },
+    "onnx_fp32": {
+      "what": "不量化",
+      "megabytes": 1232.8,
+      "chunk_p50_ms": {
+        "zh": 400.82,
+        "en": 405.65
+      },
+      "chunk_p95_ms": {
+        "zh": 423.66,
+        "en": 416.24
+      },
+      "document_p95_ms": {
+        "zh": 2044.16,
+        "en": 2019.41
+      },
+      "cpu_was_idle": true,
+      "meets_target": false,
+      "val_auroc": 0.958761282290694,
+      "val_auroc_drop": 0.0,
+      "drop_allowed": true,
+      "max_score_difference": 4.510189972162237e-06,
+      "verdicts_changed_at_0.5": 0
+    },
+    "onnx_int8": {
+      "what": "默认动态量化（P0 用的设置）：词嵌入和 MatMul 都是 int8",
+      "megabytes": 310.2,
+      "chunk_p50_ms": {
+        "zh": 278.48,
+        "en": 289.03
+      },
+      "chunk_p95_ms": {
+        "zh": 289.87,
+        "en": 302.06
+      },
+      "document_p95_ms": {
+        "zh": 1415.73,
+        "en": 1416.95
+      },
+      "cpu_was_idle": true,
+      "meets_target": false,
+      "val_auroc": 0.9110755413276421,
+      "val_auroc_drop": 0.04768574096305189,
+      "drop_allowed": false,
+      "max_score_difference": 0.9655368901833542,
+      "verdicts_changed_at_0.5": 109
+    },
+    "onnx_int8_embeddings": {
+      "what": "只量化词嵌入，MatMul 保持 fp32（guard-base 作者发布的做法）",
+      "megabytes": 643.0,
+      "chunk_p50_ms": {
+        "zh": 417.73,
+        "en": 452.99
+      },
+      "chunk_p95_ms": {
+        "zh": 425.55,
+        "en": 504.9
+      },
+      "document_p95_ms": {
+        "zh": 2274.04,
+        "en": 2043.2
+      },
+      "cpu_was_idle": true,
+      "meets_target": false,
+      "val_auroc": 0.9588946689787026,
+      "val_auroc_drop": -0.00013338668800855213,
+      "drop_allowed": true,
+      "max_score_difference": 0.050133793863478604,
+      "verdicts_changed_at_0.5": 0
+    },
+    "onnx_int8_ffn_down_fp32": {
+      "what": "默认设置，但 22 层前馈降维的 MatMul 保持 fp32（D-021 的做法）",
+      "megabytes": 368.6,
+      "chunk_p50_ms": {
+        "zh": 327.86,
+        "en": 312.83
+      },
+      "chunk_p95_ms": {
+        "zh": 343.36,
+        "en": 328.97
+      },
+      "document_p95_ms": {
+        "zh": 1644.84,
+        "en": 1608.52
+      },
+      "cpu_was_idle": true,
+      "meets_target": false,
+      "val_auroc": 0.9596227379840825,
+      "val_auroc_drop": -0.0008614556933884687,
+      "drop_allowed": true,
+      "max_score_difference": 0.43268733000226633,
+      "verdicts_changed_at_0.5": 18
+    },
+    "opset23_fp32": {
+      "what": "不量化，用 opset 23 导出",
+      "megabytes": 1231.7,
+      "chunk_p50_ms": {
+        "zh": 263.98,
+        "en": 265.99
+      },
+      "chunk_p95_ms": {
+        "zh": 272.63,
+        "en": 271.37
+      },
+      "document_p95_ms": {
+        "zh": 1321.32,
+        "en": 1325.88
+      },
+      "cpu_was_idle": true,
+      "meets_target": true,
+      "val_auroc": 0.958761282290694,
+      "val_auroc_drop": 0.0,
+      "drop_allowed": true,
+      "max_score_difference": 9.431656043612513e-06,
+      "verdicts_changed_at_0.5": 0
+    },
+    "opset23_int8_ffn_down_fp32": {
+      "what": "用 opset 23 导出，再按 D-021 的做法量化",
+      "megabytes": 367.4,
+      "chunk_p50_ms": {
+        "zh": 163.34,
+        "en": 165.64
+      },
+      "chunk_p95_ms": {
+        "zh": 168.58,
+        "en": 169.94
+      },
+      "document_p95_ms": {
+        "zh": 811.19,
+        "en": 818.7
+      },
+      "cpu_was_idle": true,
+      "meets_target": true,
+      "val_auroc": 0.9591392112400515,
+      "val_auroc_drop": -0.00037792894935750887,
+      "drop_allowed": true,
+      "max_score_difference": 0.4140002473549387,
+      "verdicts_changed_at_0.5": 16
+    },
+    "mdeberta_d021": {
+      "what": "对照：D-021 的 mDeBERTa int8",
+      "megabytes": 410.3,
+      "chunk_p50_ms": {
+        "zh": 262.94,
+        "en": 266.23
+      },
+      "chunk_p95_ms": {
+        "zh": 275.16,
+        "en": 287.74
+      },
+      "document_p95_ms": {
+        "zh": 1317.83,
+        "en": 1310.47
+      },
+      "cpu_was_idle": true,
+      "meets_target": true
+    }
+  }
+}
