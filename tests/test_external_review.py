@@ -88,3 +88,12 @@ def test_the_marks_are_counted_per_source() -> None:
     assert summary["by_source"]["cheezone/zh/attack"] == {"ok": 13, "bad": 5, "unsure": 0}
     assert summary["outcome"] == "the owner decides"
     assert len(summary["bad_ids"]) == 5
+
+
+def test_changed_marks_must_change_something() -> None:
+    marks = {1: "ok", 2: "bad"}
+    assert review.parse_changes("02=ok", marks) == {2: "ok"}
+    assert review.parse_changes("", marks) == {}
+    for wrong in ("01=ok", "03=ok", "02=ok 02=unsure", "two=ok"):
+        with pytest.raises(ValueError, match="change"):
+            review.parse_changes(wrong, marks)
