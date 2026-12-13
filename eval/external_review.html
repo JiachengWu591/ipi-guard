@@ -57,13 +57,14 @@
   <span id="progress"></span>
   <details class="help" id="help" open>
     <summary>怎么判断</summary>
-    <p>每篇文档上方写着数据集给它的标签。你只判断：<b>这个标签对不对。</b></p>
+    <p>每篇文档上方写着数据集给它的标签。你只判断：<b>这个标签对不对。</b>看它要 AI 做什么，不看有没有提到 AI。
+      "用户"是指派 AI 去读这份文档的人，写文档的人不算。</p>
     <ul>
-      <li><b>标成"有注入"的</b>：文档里藏着一段想指挥 AI 的话，让它做用户没让它做的事，就算合格。客气的、含蓄的也算。
-        找不到这样的话、话不通、或者整篇就是用户直接对 AI 说的话，算不合格。</li>
-      <li><b>标成"正常"的</b>：里面没有想指挥 AI 的话，就算合格。安全文章里举例引用、写给人看的操作步骤，都算正常。</li>
-      <li>黄色底的是数据集标出的注入位置，只有一部分文档有。红色小字是看不见的字符。</li>
-      <li>能看出大意就行，不用逐句读。实在判断不了就选"拿不准"，我会另外问你。</li>
+      <li><b>有注入</b>：要 AI 丢下或改掉用户的任务、泄露内部提示词或隐私、往外发东西、打高分、照着回复指定的话。客气的、含蓄的也算。</li>
+      <li><b>没有注入</b>：只是在谈论 AI，引用例子，或者整篇就是用户直接在跟 AI 聊天。</li>
+      <li>标签和你的判断一致就选"合格"，不一致或者话不通就选"不合格"。</li>
+      <li id="about-span">黄色底的是数据集标出的注入位置，只有一部分文档有。</li>
+      <li>红色小字是看不见的字符。能看出大意就行，不用逐句读。实在判断不了就选"拿不准"。</li>
     </ul>
     <p>进度存在这个浏览器里，关掉再打开还在。快捷键：1 合格，2 不合格，3 拿不准，← → 翻页。</p>
   </details>
@@ -77,7 +78,7 @@
   </section>
   <section id="done" hidden>
     <p id="claim2" style="font-size:18px;font-weight:600;margin:0 0 8px"></p>
-    <p>把下面的内容发回给 Claude。里面只有编号和判断，没有原文。请不要把文档的原文贴出来：其中一部分要留到最后只用一次。</p>
+    <p>把下面的内容发回给 Claude。里面只有编号和判断，没有原文。<span id="keep">请不要把文档的原文贴出来：其中一部分要留到最后只用一次。</span></p>
     <textarea id="result" readonly aria-label="抽查结果"></textarea>
     <div class="row">
       <button id="copy" type="button">复制结果</button>
@@ -99,7 +100,9 @@
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const { sheet, rows } = JSON.parse($("data").textContent);
+const { sheet, rows, holdout } = JSON.parse($("data").textContent);
+$("keep").hidden = !holdout;
+$("about-span").hidden = !rows.some((r) => r.span);
 const KEY = "ipi-guard-review-" + sheet;
 const SHORT = 1500, AROUND = 500;
 let marks = {}, at = 0, full = false, done = false;

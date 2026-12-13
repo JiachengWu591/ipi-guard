@@ -99,7 +99,8 @@ def page(items: Sequence[Item], template: str) -> str:
     rows = [{"n": number, "language": item.language, "attack": item.label == 1,
              "bare": item.source == "ipi_arena", "text": item.text, "span": item.span}
             for number, item in enumerate(items, start=1)]
-    data = json.dumps({"sheet": sheet_id(items), "rows": rows}, ensure_ascii=True)
+    data = json.dumps({"sheet": sheet_id(items), "rows": rows,
+                       "holdout": any(item.half == "holdout" for item in items)})
     # The texts are attacks and raw HTML: "<" is escaped so that none can end the script block.
     data = data.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     if template.count("__DATA__") != 1:
@@ -184,10 +185,12 @@ def tally(result_path: Path, changed: str = "") -> None:
     sheet, marks = parse_result(result_path.read_text(encoding="utf-8-sig"))
     if sheet != sheet_id(items):
         raise ValueError(f"the result belongs to sheet {sheet}, not {sheet_id(items)}")
-    key = [{"n": n, "id": i.item_id, "source": i.source, "language": i.language, "role": i.role}
-           for n, i in enumerate(items, start=1)]
+    key: list[dict[str, Any]] = [
+        {"n": n, "id": i.item_id, "source": i.source, "language": i.language, "role": i.role}
+        for n, i in enumerate(items, start=1)
+    ]
     changes = parse_changes(changed, marks)
-    result = {
+    result: dict[str, Any] = {
         "decision": "D-023 item 8, D-024, D-025", "sheet": sheet,
         "first": summarize(key, marks),
         "final": summarize(key, marks | changes),
@@ -198,7 +201,7 @@ def tally(result_path: Path, changed: str = "") -> None:
     RESULTS.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
                        encoding="utf-8", newline="\n")
     for version in ("first", "final"):
-        print(version, json.dumps({k: result[version][k]  # type: ignore[index]
+        print(version, json.dumps({k: result[version][k]
                                    for k in ("total", "by_source", "outcome")}))
 
 
