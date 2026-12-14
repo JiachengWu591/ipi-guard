@@ -145,6 +145,18 @@ def test_the_noise_study_starts_from_the_interval_of_step_1() -> None:
         assert sum(n for _, n in entry["by_kind"].values()) == 2000
 
 
+def test_what_sets_the_thresholds_of_the_pilot() -> None:
+    if not compare.WHY.exists():
+        pytest.skip("step 2 has not been run")
+    committed = json.loads(compare.WHY.read_text(encoding="utf-8"))
+    assert compare.why() == committed
+    step2 = json.loads(compare.RESULTS["step2"].read_text(encoding="utf-8"))
+    for name, entry in committed["strengths"].items():
+        for lang in compare.LANGUAGES:
+            assert entry[lang]["gained"] - entry[lang]["lost"] == step2["strengths"][name][
+                "detected_minus_guard_base_at_0.5"][lang]
+
+
 def test_the_false_alarms_reported_for_each_strength() -> None:
     """guard-base at 0.5, as the report of step 1 has it (D-027)."""
     sets = compare.load_sets(True)

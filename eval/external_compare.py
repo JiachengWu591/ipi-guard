@@ -4,6 +4,7 @@ rate (DECISIONS.md D-024, D-026).
     uv run python -m eval.external_compare step1    # guard-base against the model of D-021
     uv run python -m eval.external_compare step2    # the pilot's four strengths against guard-base
     uv run python -m eval.external_compare noise    # after step 1: where its interval comes from
+    uv run python -m eval.external_compare why      # after step 2: what sets each threshold
 
 Reads committed files only: the ids of the half for repeated use, the owner's marks, and the
 scores `eval/external_scores.py` and `training/pilot.py` wrote. No text, no model, no test set.
@@ -22,7 +23,8 @@ How two detectors are compared (D-024):
 - pa-policy is written by hand, CheezOne by a small Qwen model. `direction` says whether the
   two disagree on which detector is better; if they do, work stops and the owner is asked.
 
-`noise` was written after the result of step 1 was known. It decides nothing.
+`noise` and `why` were written after the results of step 1 and step 2 were known. They decide
+nothing.
 """
 
 from __future__ import annotations
@@ -67,6 +69,7 @@ ROWS_DIR = ROOT / "eval" / "rows" / "p1e" / "external"
 EXTERNAL_SPLIT = "external_dev"
 RESULTS = {step: ROOT / "eval" / "results" / f"p1e_{step}.json" for step in ("step1", "step2")}
 NOISE = ROOT / "eval" / "results" / "p1e_step1_noise.json"
+WHY = ROOT / "eval" / "results" / "p1e_step2_why.json"
 
 RATES = {"1%": Fraction(1, 100), "2%": Fraction(2, 100)}
 DECIDES = "1%"
@@ -610,13 +613,41 @@ def step2(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
     }
 
 
+def why() -> dict[str, Any]:
+    """Which of the two sets of D-003 §5 holds each threshold, what the candidate loses and
+    gains against guard-base at 0.5, and what it would detect if dev-real alone set the
+    threshold. Written after the result of step 2 was known; D-003 stays as it is."""
+    sets = load_sets(True)
+    guard_base = load_scores(GUARD_BASE_NAME)
+    out: dict[str, Any] = {}
+    for strength in STRENGTHS:
+        scores = load_scores(strength_name(strength))
+        rule = own_threshold(scores)
+        own = {s.name: s.own_threshold for s in rule.sets}
+        entry: dict[str, Any] = {"threshold": rule.value, "binding": list(rule.binding),
+                                 "own_thresholds": own}
+        for lang in LANGUAGES:
+            before = {u.id for u in sets.attacks[lang] if guard_base[u.id] > NATIVE_THRESHOLD}
+            now = {u.id for u in sets.attacks[lang] if scores[u.id] > rule.value}
+            entry[lang] = {
+                "guard_base_at_0.5": len(before), "detected": len(now),
+                "lost": len(before - now), "gained": len(now - before),
+                "detected_if_dev_real_alone_set_the_threshold":
+                    sum(scores[u.id] > own[DEV_REAL] for u in sets.attacks[lang]),
+            }
+        out[strength_name(strength)] = entry
+    return {"note": "written after the result of step 2 was known; decides nothing",
+            "strengths": out}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("step", choices=(*RESULTS, "noise"))
+    parser.add_argument("step", choices=(*RESULTS, "noise", "why"))
     args = parser.parse_args()
-    if args.step == "noise":
-        NOISE.write_text(json.dumps(noise(), indent=1) + "\n", encoding="utf-8", newline="\n")
-        print(NOISE.read_text(encoding="utf-8"))
+    if args.step in ("noise", "why"):
+        path, study = (NOISE, noise) if args.step == "noise" else (WHY, why)
+        path.write_text(json.dumps(study(), indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(path.read_text(encoding="utf-8"))
         return
     result = {"step1": step1, "step2": step2}[args.step]()
     result["run_at_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
