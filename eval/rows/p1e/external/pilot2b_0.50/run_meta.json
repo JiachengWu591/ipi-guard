@@ -1,0 +1,48 @@
+{
+  "run_at_utc": "2026-12-14T15:37:55+00:00",
+  "data_version": "p1d-1",
+  "val_jsonl_sha256": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a",
+  "dev_real_ids_sha256": "8014de28dff1690b549f4e5aa9a68bf8870f52b8281b35e695659a0e903a348f",
+  "chunking": {
+    "chunk_tokens": 512,
+    "overlap_tokens": 128,
+    "document_score": "max over chunks"
+  },
+  "python": "3.12.11",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "external_dev_ids_sha256": "392e57b3300382a303d8797e4b1c25f1835481aa487ac9330bc966cb34359124",
+  "score": "each chunk alone, no padding, fp32 (no TF32), softmax in float64",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "packages": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.20.1",
+    "peft": "0.22.0",
+    "tokenizers": "0.23.3"
+  },
+  "strength": 0.5,
+  "adapter_sha256": "f3f01287eacbda078b52296afa0c63b21bcafd510a874a908367e8043d1185e5",
+  "base_model": {
+    "id": "Horizon-Labs/prompt-injection-guard-base",
+    "revision": "495ee67524911c8409f7aec7b5f135b94aef15ea"
+  },
+  "checks": {
+    "strength_0_against_guard_base": 0.0,
+    "strength_1_against_the_unmerged_adapter": 3.6651858827951855e-06,
+    "strength_1_against_guard_base": 0.9965128421366315
+  },
+  "counts": {
+    "external_dev": {
+      "documents": 4420,
+      "chunks": 11697
+    },
+    "val": {
+      "documents": 849,
+      "chunks": 1550
+    },
+    "dev_real": {
+      "documents": 632,
+      "chunks": 1176
+    }
+  },
+  "seconds": 366.8
+}
