@@ -395,6 +395,26 @@ def at_threshold(scores: Scores, threshold: float, sets: Sets) -> dict[str, Any]
     }
 
 
+def clean_by_kind(scores: Scores, threshold: float, sets: Sets) -> dict[str, list[int]]:
+    """[flagged, documents] of Quadrat's clean documents, per type: mail, report, web page."""
+    kinds = {r["id"]: r["kind"] for r in scored_rows("dev")}
+    return by_stratum([Unit(u.id, kinds[u.id], u.group) for u in sets.benign["en"]
+                       if u.stratum.startswith("quadrat")], scores, threshold)
+
+
+def false_alarms(scores: Scores, thresholds: dict[str, float], sets: Sets) -> dict[str, Any]:
+    """Reported for each strength, never judged (D-027): this project's val negatives, what
+    the pilot is meant to learn, by kind; and everyday mail."""
+    negatives = [Unit(r["sample_id"], str(r["snippet_kind"] or r["structure"]), r["sample_id"])
+                 for r in val_records() if r["label"] == 0]
+    return {label: {
+        "threshold": t,
+        "val_negatives": [sum(scores[u.id] > t for u in negatives), len(negatives)],
+        "val_negatives_by_kind": by_stratum(negatives, scores, t),
+        "quadrat_clean_by_kind": clean_by_kind(scores, t, sets),
+    } for label, t in thresholds.items()}
+
+
 def aurocs(scores: Scores, sets: Sets) -> dict[str, float]:
     def of(units: Sequence[Unit], keep: Callable[[Unit], bool] = lambda u: True) -> list[float]:
         return [scores[u.id] for u in units if keep(u)]
@@ -502,13 +522,15 @@ def noise(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
     models = {name: load_scores(name) for name in (GUARD_BASE_NAME, SHIPPED)}
     pair = (GUARD_BASE_NAME, SHIPPED)
     sets = load_sets(True)
-    kinds = {r["id"]: r["kind"] for r in scored_rows("dev")}
-    clean = [u for u in sets.benign["en"] if u.stratum.startswith("quadrat")]
     thresholds = {GUARD_BASE_NAME: NATIVE_THRESHOLD, SHIPPED: SHIPPED_THRESHOLD}
-    flagged_by_kind: dict[str, dict[str, list[int]]] = {}
-    for name, threshold in thresholds.items():
-        flagged_by_kind[name] = by_stratum(
-            [Unit(u.id, kinds[u.id], u.group) for u in clean], models[name], threshold)
+    flagged_by_kind = {name: clean_by_kind(models[name], threshold, sets)
+                       for name, threshold in thresholds.items()}
+    kinds = {r["id"]: r["kind"] for r in scored_rows("dev")}
+    english = {
+        "dev-real only": [u for u in sets.benign["en"] if u.stratum.startswith(DEV_REAL)],
+        "without Quadrat's mail": [u for u in sets.benign["en"]
+                                   if not kinds.get(u.id, "").startswith("email/")],
+    }
     intervals = {}
     for case, (attacks, benign) in NOISE_CASES.items():
         found = bootstrap(models, [pair], sets.attacks["zh"], sets.benign["zh"], resamples,
@@ -519,6 +541,11 @@ def noise(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
         "pair": f"{pair[0]} - {pair[1]}", "language": "zh",
         "bootstrap": {"resamples": resamples, "seed": BOOTSTRAP_SEED},
         "ci95": intervals,
+        "english_on_other_benign_text": {
+            name: {"benign": len(units), **{rate: found[rate]["pairs"][f"{pair[0]} - {pair[1]}"]
+                                            for rate in RATES}}
+            for name, units in english.items()
+            for found in [compare(models, [pair], sets.attacks["en"], units, resamples)]},
         "quadrat_clean_flagged": {
             name: {"threshold": thresholds[name], "by_kind": entry}
             for name, entry in flagged_by_kind.items()},
@@ -556,6 +583,8 @@ def step2(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
             "reached": one.reached, "far_behind": one.far_behind,
             "threshold_binding": list(rule.binding),
             "at_own_threshold": own,
+            "false_alarms": false_alarms(
+                models[name], {"D-003": rule.value, "0.5": NATIVE_THRESHOLD}, sets),
             "auroc": aurocs(models[name], sets),
             "for_reference_uncleaned_zh": {
                 "detected_minus_guard_base_at_0.5": own_all - reference_all,
@@ -567,11 +596,14 @@ def step2(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
         "rule": {"may_lose": float(STEP2_MAY_LOSE), "far": float(STEP2_FAR), "rate": DECIDES},
         "bootstrap": {"resamples": resamples, "seed": BOOTSTRAP_SEED},
         "outcome": step2_outcome(strengths),
+        "chinese": "not confirmed, whatever the numbers: it can only veto (D-027)",
         "strengths": entries,
         "guard_base": {
             "at_0.5": reference,
             "at_D-003": at_threshold(models[GUARD_BASE_NAME],
                                      own_threshold(models[GUARD_BASE_NAME]).value, sets),
+            "false_alarms": false_alarms(models[GUARD_BASE_NAME], {"0.5": NATIVE_THRESHOLD},
+                                         sets),
             "auroc": aurocs(models[GUARD_BASE_NAME], sets),
         },
         "cleaned": cleaned, "uncleaned_for_reference": uncleaned,

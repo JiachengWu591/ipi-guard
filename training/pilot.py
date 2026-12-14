@@ -1,5 +1,6 @@
 """Step 2 of P1e: one small LoRA run on top of guard-base (DECISIONS.md D-026).
 
+    uv run python -m training.pilot try              # a few steps, checked, then deleted
     uv run python -m training.pilot fit              # train once, seed 1
     uv run python -m eval.external_scores pilot      # score the four strengths
 
@@ -27,6 +28,7 @@ import math
 import os
 import platform
 import random
+import shutil
 import time
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict
@@ -97,6 +99,11 @@ def relabelled(
         out.append([(c.index, c.input_ids, found.label)
                     for c, found in zip(chunks, labels, strict=True)])
     return out
+
+
+def some(rows: list[dict[str, Any]], documents: int) -> list[dict[str, Any]]:
+    """Every row, or that many spread evenly over the file, so that both labels are in."""
+    return rows if not documents else rows[:: max(1, len(rows) // documents)][:documents]
 
 
 def training_examples(tokenizer: Tokenizer, rows: Sequence[dict[str, Any]]) -> list[Example]:
@@ -180,10 +187,12 @@ def mix(original: dict[str, Any], trained: dict[str, Any], strength: float) -> d
 # --- the run ----------------------------------------------------------------------------
 
 
-def fit(max_steps: int = 0, save: bool = True) -> dict[str, Any]:
-    """Train once. `max_steps` and `save=False` are for trying the loop out."""
-    if save and SUMMARY.exists():
-        raise SystemExit(f"{SUMMARY} exists: the pilot is trained once (D-026)")
+def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 0
+        ) -> dict[str, Any]:
+    """Train once. `documents` takes only that many documents of train and of val: `try_out`
+    uses it with paths of its own. The settings are the same either way."""
+    if summary_path.exists():
+        raise SystemExit(f"{summary_path} exists: the pilot is trained once (D-026)")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     import torch
     from peft import LoraConfig, get_peft_model
@@ -192,8 +201,9 @@ def fit(max_steps: int = 0, save: bool = True) -> dict[str, Any]:
     torch.use_deterministic_algorithms(True)
     seed_everything(SEED)
     tokenizer = guard_base_tokenizer()
-    examples = training_examples(tokenizer, list(iter_documents("train")))
-    val_rows = list(iter_documents("val"))
+    train_rows, val_rows = (some(list(iter_documents(split)), documents)
+                            for split in ("train", "val"))
+    examples = training_examples(tokenizer, train_rows)
     val_chunks = evaluation_chunks(tokenizer, val_rows)
     val_labels = [int(row["label"]) for row in val_rows]
     lengths = [len(e.input_ids) for e in examples]
@@ -254,8 +264,6 @@ def fit(max_steps: int = 0, save: bool = True) -> dict[str, Any]:
                 curve.append({"step": step, "train_loss": sum(window) / len(window)})
                 print(json.dumps(curve[-1]), flush=True)
                 window = []
-            if max_steps and step >= max_steps:
-                return {"curve": curve, "evaluations": evaluations}
         result = evaluate(model, val_chunks, val_labels, device, pad_id)
         is_best = stopper.update(result["val_auroc"], epoch)
         evaluations.append({"epoch": epoch, "step": step, **result, "best": is_best})
@@ -271,8 +279,8 @@ def fit(max_steps: int = 0, save: bool = True) -> dict[str, Any]:
     _, unexpected = model.load_state_dict(best_state, strict=False)
     if unexpected:
         raise TrainingError("the best checkpoint does not fit the model")
-    ADAPTER.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(str(ADAPTER))
+    adapter.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(str(adapter))
     summary = {
         "decision": "D-026", "seed": SEED, "hyper": asdict(HYPER), "lora": lora_settings(),
         "fixed": {"optimizer": "AdamW (torch), no weight decay on vectors",
@@ -291,14 +299,17 @@ def fit(max_steps: int = 0, save: bool = True) -> dict[str, Any]:
         "stopped": {"reason": stop_reason, "step": step},
         "best_epoch": stopper.best_at, "best_val_auroc": stopper.best,
         "evaluations": evaluations, "curve": curve,
-        "adapter_sha256": sha256_file(ADAPTER / "adapter_model.safetensors"),
+        "adapter_sha256": sha256_file(adapter / "adapter_model.safetensors"),
         "seconds": round(seconds, 1),
         "gpu": {"name": torch.cuda.get_device_name(device), "peak_allocated_gib": peak},
         "packages": {p: version(p) for p in ("torch", "transformers", "peft", "accelerate",
                                              "tokenizers", "safetensors")},
         "python": platform.python_version(), "platform": platform.platform(),
     }
-    SUMMARY.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8", newline="\n")
+    summary_path.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8",
+                            newline="\n")
+    del model, optimizer, trainable
+    torch.cuda.empty_cache()
     return summary
 
 
@@ -308,17 +319,16 @@ def fit(max_steps: int = 0, save: bool = True) -> dict[str, Any]:
 class Mixture:
     """guard-base on the GPU, with the trained weights mixed in at any strength."""
 
-    def __init__(self, device: Any) -> None:
+    def __init__(self, device: Any, adapter: Path = ADAPTER, summary: Path = SUMMARY) -> None:
         import torch
-        from peft import PeftModel
 
-        run = json.loads(SUMMARY.read_text(encoding="utf-8"))
+        run = json.loads(summary.read_text(encoding="utf-8"))
         self.adapter_sha256 = str(run["adapter_sha256"])
-        if sha256_file(ADAPTER / "adapter_model.safetensors") != self.adapter_sha256:
+        if sha256_file(adapter / "adapter_model.safetensors") != self.adapter_sha256:
             raise TrainingError("the local adapter is not the one the committed summary names")
         self.model = guard_base_model().to(device).eval()
         self.original = {n: p.detach().clone() for n, p in self.model.state_dict().items()}
-        tuned = PeftModel.from_pretrained(guard_base_model(), str(ADAPTER)).to(device).eval()
+        tuned = unmerged_model(device, adapter)
         self.trained = {n: p.detach().clone()
                         for n, p in tuned.merge_and_unload().state_dict().items()}
         del tuned
@@ -329,17 +339,78 @@ class Mixture:
         return self.model
 
 
-def unmerged_model(device: Any) -> Any:
+def unmerged_model(device: Any, adapter: Path = ADAPTER) -> Any:
     """The run as it was trained, LoRA layers and all: what strength 1 has to agree with."""
     from peft import PeftModel
 
-    return PeftModel.from_pretrained(guard_base_model(), str(ADAPTER)).to(device).eval()
+    return PeftModel.from_pretrained(guard_base_model(), str(adapter)).to(device).eval()
+
+
+MERGE_GAP = 1e-3  # probability; merging LoRA into fp32 weights rounds a little
+
+
+def check_ends(
+    device: Any, inputs: Sequence[tuple[int, ...]], guard_base: Sequence[float],
+    adapter: Path = ADAPTER, summary: Path = SUMMARY,
+) -> tuple[Mixture, dict[str, float]]:
+    """Strength 0 has to give guard-base's scores exactly, strength 1 those of the adapter
+    before it is merged. `guard_base` holds its scores of the same chunks."""
+    import torch
+
+    def gap(a: Sequence[float], b: Sequence[float]) -> float:
+        return max(abs(x - y) for x, y in zip(a, b, strict=True))
+
+    as_trained = score_one_by_one(unmerged_model(device, adapter), inputs, device)
+    torch.cuda.empty_cache()
+    mixture = Mixture(device, adapter, summary)
+    at_one = score_one_by_one(mixture.at(1.0), inputs, device)
+    checks = {
+        "strength_0_against_guard_base":
+            gap(score_one_by_one(mixture.at(0.0), inputs, device), guard_base),
+        "strength_1_against_the_unmerged_adapter": gap(at_one, as_trained),
+        "strength_1_against_guard_base": gap(at_one, guard_base),
+    }
+    if checks["strength_0_against_guard_base"] != 0 \
+            or checks["strength_1_against_the_unmerged_adapter"] > MERGE_GAP:
+        raise TrainingError(f"the mixed models do not match their two ends: {checks}")
+    return mixture, checks
+
+
+TRY_DOCUMENTS = 60
+
+
+def try_out() -> dict[str, Any]:
+    """D-027: does it run, does the adapter survive saving, is strength 0 guard-base, and
+    does the same seed give the same adapter? Own data only; everything is deleted."""
+    root = PILOT_DIR.with_name("pilot-try")
+    shutil.rmtree(root, ignore_errors=True)
+    root.mkdir(parents=True)
+    try:
+        runs = [fit(root / f"adapter-{n}", root / f"run-{n}.json", TRY_DOCUMENTS)
+                for n in (1, 2)]
+        device = cuda_device()
+        tokenizer = guard_base_tokenizer()
+        rows = some(list(iter_documents("val")), TRY_DOCUMENTS)
+        inputs = [c.input_ids for c in evaluation_chunks(tokenizer, rows)]
+        plain = score_one_by_one(guard_base_model().to(device).eval(), inputs, device)
+        _, checks = check_ends(device, inputs, plain, root / "adapter-1", root / "run-1.json")
+    finally:
+        shutil.rmtree(root)
+    return {
+        "same_adapter_twice": runs[0]["adapter_sha256"] == runs[1]["adapter_sha256"],
+        "steps": runs[0]["stopped"], "seconds": [r["seconds"] for r in runs],
+        "peak_allocated_gib": runs[0]["gpu"]["peak_allocated_gib"], "chunks": len(inputs),
+        "train_chunks": runs[0]["data"]["train_chunks"], "checks": checks,
+        "evaluations": runs[0]["evaluations"],
+    }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("command", choices=("fit",))
-    parser.parse_args()
+    parser.add_argument("command", choices=("try", "fit"))
+    if parser.parse_args().command == "try":
+        print(json.dumps(try_out(), indent=1))
+        return
     summary = fit()
     print(json.dumps({k: summary[k] for k in ("best_epoch", "best_val_auroc", "stopped",
                                               "seconds", "adapter_sha256")}))

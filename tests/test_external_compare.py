@@ -10,6 +10,7 @@ import pytest
 
 from eval import external_compare as compare
 from eval.external_compare import Strength, Unit
+from training.baselines import GUARD_BASE_NAME
 from training.metrics import set_threshold
 
 PAIR = [("a", "b")]
@@ -142,6 +143,17 @@ def test_the_noise_study_starts_from_the_interval_of_step_1() -> None:
         assert noise["ci95"]["both, as in step 1"][rate] == pair["ci95"]
     for entry in noise["quadrat_clean_flagged"].values():
         assert sum(n for _, n in entry["by_kind"].values()) == 2000
+
+
+def test_the_false_alarms_reported_for_each_strength() -> None:
+    """guard-base at 0.5, as the report of step 1 has it (D-027)."""
+    sets = compare.load_sets(True)
+    scores = compare.load_scores(GUARD_BASE_NAME)
+    found = compare.false_alarms(scores, {"0.5": 0.5}, sets)["0.5"]
+    assert found["val_negatives"] == [109, 441]
+    assert [sum(x) for x in zip(*found["val_negatives_by_kind"].values(), strict=True)] \
+        == [109, 441]
+    assert found["quadrat_clean_by_kind"]["email/enron"] == [205, 577]
 
 
 @pytest.mark.parametrize("step", ["step1", "step2"])

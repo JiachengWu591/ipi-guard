@@ -35,7 +35,7 @@ from eval.external_compare import (
     STRENGTHS,
     strength_name,
 )
-from eval.external_sets import IDS, load_items
+from eval.external_sets import IDS, load_items, read_jsonl
 from ipiguard.chunking import chunk_text, load_tokenizer
 from training.baselines import (
     GUARD_BASE_FIRST,
@@ -52,6 +52,7 @@ from training.baselines import (
     documents_for,
     guard_base_tokenizer,
     read_rows,
+    rows_path,
     sha256_file,
     val_documents,
     version,
@@ -69,7 +70,6 @@ from training.export_onnx import (
 )
 
 ChunkScorer = Callable[[Sequence[tuple[int, ...]]], list[float]]
-MERGE_GAP = 1e-3  # probability; merging LoRA into fp32 weights rounds a little
 # guard-base's tokenizer turns these into real special tokens wherever they stand in a text
 # (plan, section 4.3). Every model here that uses that tokenizer is affected alike.
 LITERALS = ("<bos>", "<eos>", "<mask>", "<pad>", "<unk>")
@@ -91,6 +91,12 @@ def score_split(
     scores = [document_chunk_scores(tokenizer, scorer, d.text) for d in documents]
     write_rows(name, split, documents, scores, rows_dir=ROWS_DIR)
     return {"documents": len(documents), "chunks": sum(len(s) for s in scores)}
+
+
+def read_chunk_scores(name: str, split: str) -> list[float]:
+    """Every chunk score of a committed file, in order."""
+    rows = read_jsonl(rows_path(name, split, ROWS_DIR))
+    return [float(score) for row in rows for score in row["chunk_scores"]]
 
 
 def largest_gap(a: dict[str, float], b: dict[str, float]) -> float:
@@ -129,28 +135,15 @@ def run_guard_base() -> None:
 
 
 def run_pilot() -> None:
-    from training.pilot import Mixture, guard_base_scorer, scoring_meta, unmerged_model
+    from training.pilot import check_ends, guard_base_scorer, scoring_meta
     from training.train import cuda_device
 
     device = cuda_device()
     tokenizer = guard_base_tokenizer()
     val = val_documents()
-
-    def val_scores(model: Any) -> dict[str, float]:
-        scorer = guard_base_scorer(model, device)
-        return {d.id: max(document_chunk_scores(tokenizer, scorer, d.text)) for d in val}
-
-    as_trained = val_scores(unmerged_model(device))
-    mixture = Mixture(device)
-    checks = {
-        "strength_0_against_guard_base_val": largest_gap(
-            val_scores(mixture.at(0.0)), read_rows(GUARD_BASE_NAME, "val", ROWS_DIR)),
-        "strength_1_against_the_unmerged_adapter_val": largest_gap(
-            val_scores(mixture.at(1.0)), as_trained),
-    }
+    inputs = [c.input_ids for d in val for c in chunk_text(tokenizer, d.text)]
+    mixture, checks = check_ends(device, inputs, read_chunk_scores(GUARD_BASE_NAME, "val"))
     print(json.dumps(checks), flush=True)
-    if checks["strength_0_against_guard_base_val"] != 0 or max(checks.values()) > MERGE_GAP:
-        raise ValueError(f"the mixed models do not match their two ends: {checks}")
     texts = {EXTERNAL_SPLIT: external_documents(), "val": val,
              DEV_REAL: documents_for(DEV_REAL)}
     for strength in STRENGTHS:

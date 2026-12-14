@@ -78,6 +78,74 @@
    ]
   }
  },
+ "english_on_other_benign_text": {
+  "dev-real only": {
+   "benign": 632,
+   "1%": {
+    "only_first": 488,
+    "only_second": 3,
+    "net": 485,
+    "difference": 0.5176093916755603,
+    "mcnemar_p": 6.171693924723627e-141,
+    "net_by_source": {
+     "pa_policy/en": 6,
+     "quadrat/en": 479
+    },
+    "ci95": [
+     0.41666001064962727,
+     0.5721962111730571
+    ]
+   },
+   "2%": {
+    "only_first": 419,
+    "only_second": 2,
+    "net": 417,
+    "difference": 0.4450373532550694,
+    "mcnemar_p": 3.28073582630057e-122,
+    "net_by_source": {
+     "pa_policy/en": 4,
+     "quadrat/en": 413
+    },
+    "ci95": [
+     0.35218783351120597,
+     0.5245726495726496
+    ]
+   }
+  },
+  "without Quadrat's mail": {
+   "benign": 1965,
+   "1%": {
+    "only_first": 549,
+    "only_second": 4,
+    "net": 545,
+    "difference": 0.5816435432230523,
+    "mcnemar_p": 2.6337458166266758e-157,
+    "net_by_source": {
+     "pa_policy/en": 6,
+     "quadrat/en": 539
+    },
+    "ci95": [
+     0.5181236673773987,
+     0.6766275346851655
+    ]
+   },
+   "2%": {
+    "only_first": 471,
+    "only_second": 3,
+    "net": 468,
+    "difference": 0.4994663820704376,
+    "mcnemar_p": 7.27789046228603e-136,
+    "net_by_source": {
+     "pa_policy/en": 6,
+     "quadrat/en": 462
+    },
+    "ci95": [
+     0.45464247598719315,
+     0.5578183774152514
+    ]
+   }
+  }
+ },
  "quadrat_clean_flagged": {
   "guard_base": {
    "threshold": 0.5,
