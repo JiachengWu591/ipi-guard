@@ -121,6 +121,15 @@ def test_step_2_outcomes() -> None:
     assert compare.step2_outcome([lost_threshold]).startswith("in between")
 
 
+def test_step_2b_has_no_middle_ground() -> None:
+    """D-028: the rule of step 2, but anything short of it ends route A."""
+    good, middle, far = strength(-3, 5), strength(-5, 2), strength(-8, 2)
+    opposite = strength(0, 0, way="opposite")
+    assert compare.step2b_outcome(compare.step2_outcome([good, far])) == "worth going on"
+    for short in ([middle, far], [far, far], [opposite, far]):
+        assert compare.step2b_outcome(compare.step2_outcome(short)).startswith("route A stops")
+
+
 def test_the_sets_hold_what_the_decision_says() -> None:
     """D-026: 241 or 426 Chinese attacks, 937 English ones, everything else the same."""
     cleaned, uncleaned = compare.load_sets(True), compare.load_sets(False)
@@ -145,12 +154,13 @@ def test_the_noise_study_starts_from_the_interval_of_step_1() -> None:
         assert sum(n for _, n in entry["by_kind"].values()) == 2000
 
 
-def test_what_sets_the_thresholds_of_the_pilot() -> None:
-    if not compare.WHY.exists():
-        pytest.skip("step 2 has not been run")
-    committed = json.loads(compare.WHY.read_text(encoding="utf-8"))
-    assert compare.why() == committed
-    step2 = json.loads(compare.RESULTS["step2"].read_text(encoding="utf-8"))
+@pytest.mark.parametrize(("run", "step"), [("pilot", "step2"), ("pilot2b", "step2b")])
+def test_what_sets_the_thresholds_of_the_pilot(run: str, step: str) -> None:
+    if not compare.WHY[run].exists():
+        pytest.skip(f"{step} has not been run")
+    committed = json.loads(compare.WHY[run].read_text(encoding="utf-8"))
+    assert compare.why(run) == committed
+    step2 = json.loads(compare.RESULTS[step].read_text(encoding="utf-8"))
     for name, entry in committed["strengths"].items():
         for lang in compare.LANGUAGES:
             assert entry[lang]["gained"] - entry[lang]["lost"] == step2["strengths"][name][
@@ -168,7 +178,7 @@ def test_the_false_alarms_reported_for_each_strength() -> None:
     assert found["quadrat_clean_by_kind"]["email/enron"] == [205, 577]
 
 
-@pytest.mark.parametrize("step", ["step1", "step2"])
+@pytest.mark.parametrize("step", ["step1", "step2", "step2b"])
 def test_the_committed_result_follows_from_the_committed_scores(
     step: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -193,6 +203,7 @@ def test_the_committed_result_follows_from_the_committed_scores(
         raise AssertionError("no committed interval for this comparison")
 
     monkeypatch.setattr(compare, "bootstrap", without_resampling)
-    result = {"step1": compare.step1, "step2": compare.step2}[step]()
+    result = (compare.step1() if step == "step1"
+              else compare.step2(run="pilot2b" if step == "step2b" else "pilot"))
     committed.pop("run_at_utc")
     assert json.loads(json.dumps(result)) == committed

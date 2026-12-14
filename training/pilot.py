@@ -1,8 +1,9 @@
-"""Step 2 of P1e: one small LoRA run on top of guard-base (DECISIONS.md D-026).
+"""Steps 2 and 2b of P1e: a small LoRA run on top of guard-base (DECISIONS.md D-026, D-028).
 
-    uv run python -m training.pilot try              # a few steps, checked, then deleted
-    uv run python -m training.pilot fit              # train once, seed 1
-    uv run python -m eval.external_scores pilot      # score the four strengths
+    uv run python -m training.pilot try [--run pilot2b]    # a few steps, checked, then deleted
+    uv run python -m training.pilot fit [--run pilot2b]    # train once, seed 1
+    uv run python -m eval.external_scores pilot            # score the four strengths
+    uv run python -m eval.external_scores pilot2b
 
 The question is whether guard-base can learn this project's hard negatives without
 forgetting the attacks it already knows. One run answers it for a whole range: the trained
@@ -17,7 +18,14 @@ strength 0 is guard-base itself and strength 1 the run as trained.
 - Everything else as D-018, except the learning rate: 2e-4. There is no tuning and no second
   try with other settings after external scores are seen.
 
-This is not a candidate for release. The run is kept under `models/p1e/pilot/` (git-ignored).
+`pilot2b` is the same run with rehearsal added, once. Every step also reads 16 chunks of public
+text guard-base was trained on (`training/replay_data.py`) and adds how far the score has moved
+from guard-base's own: the smooth L1 distance between the two margins, the logit of injection
+minus the logit of safe. Comparing margins and not probabilities keeps the order of texts that
+both models are sure about, which is where the thresholds of D-003 lie. The gradient of one
+text is at most 1, as for cross-entropy, so the two parts are added with equal weight.
+
+Neither run is a candidate for release. They are kept under `models/p1e/` (git-ignored).
 """
 
 from __future__ import annotations
@@ -31,7 +39,7 @@ import random
 import shutil
 import time
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -63,20 +71,41 @@ from training.train import (
     learning_rate_factor,
     length_batches,
     pad,
+    score_batched,
     score_one_by_one,
     seed_everything,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-PILOT_DIR = ROOT / "models" / "p1e" / "pilot"  # git-ignored
-ADAPTER = PILOT_DIR / "adapter"
-SUMMARY = ROOT / "eval" / "results" / "p1e_pilot_run.json"
+
+
+@dataclass(frozen=True)
+class Run:
+    """Where a run is kept, and whether it rehearses guard-base's own training data."""
+
+    name: str
+    decision: str
+    rehearses: bool
+    adapter: Path
+    summary: Path
+
+
+def run_at(name: str, decision: str, rehearses: bool, models: Path, results: Path) -> Run:
+    return Run(name, decision, rehearses, models / name / "adapter",
+               results / f"p1e_{name}_run.json")
+
+
+MODELS_DIR = ROOT / "models" / "p1e"  # git-ignored
+PILOT = run_at("pilot", "D-026", False, MODELS_DIR, ROOT / "eval" / "results")
+PILOT2B = run_at("pilot2b", "D-028", True, MODELS_DIR, ROOT / "eval" / "results")
+RUNS = {run.name: run for run in (PILOT, PILOT2B)}
 
 SEED = 1
 HYPER = Hyper(lr=2e-4, max_epochs=4)  # the rest is D-018
 TARGET = r"model\.layers\.\d+\.(attn\.(Wqkv|Wo)|mlp\.(Wi|Wo))"
 TARGET_COUNT = 88  # 22 layers, 4 linear layers each
 MODULES_TO_SAVE = ("head", "classifier")
+REPLAY_WEIGHT = 1.0  # D-028: both parts count the same
 
 
 # --- data -------------------------------------------------------------------------------
@@ -187,12 +216,56 @@ def mix(original: dict[str, Any], trained: dict[str, Any], strength: float) -> d
 # --- the run ----------------------------------------------------------------------------
 
 
-def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 0
-        ) -> dict[str, Any]:
+@dataclass(frozen=True)
+class Rehearsal:
+    """Chunks guard-base has learned, with its margins on them, in the order they are read."""
+
+    inputs: list[tuple[int, ...]]
+    margins: list[float]
+    batches: list[list[int]]
+
+    def summary(self) -> dict[str, Any]:
+        from training.replay_data import IDS
+
+        return {"chunks": len(self.inputs), "batches": len(self.batches),
+                "ids_sha256": sha256_file(IDS), "weight": REPLAY_WEIGHT,
+                "loss": "smooth L1 (beta 1) between the margins, guard-base's as the target",
+                "guard_base_calls_injection": sum(m > 0 for m in self.margins)}
+
+
+def rehearsal(tokenizer: Tokenizer, guard_base: Any, device: Any, pad_id: int, steps: int
+              ) -> Rehearsal:
+    """As many chunks as `steps` steps read, each once, scored by guard-base first."""
+    from training.replay_data import load, replay_chunks
+
+    inputs = replay_chunks(tokenizer, load())
+    needed = steps * HYPER.batch_size
+    if len(inputs) < needed:
+        raise TrainingError(f"{steps} steps need {needed} chunks, there are {len(inputs)}")
+    inputs = inputs[:needed]
+    margins = [margin for _, margin in score_batched(guard_base, inputs, device, pad_id)]
+    # A generator of its own: the run's own data comes in the same order as in the pilot.
+    batches = length_batches([len(i) for i in inputs], HYPER.batch_size, random.Random(SEED))
+    return Rehearsal(inputs, margins, batches)
+
+
+def padded_logits(model: Any, inputs: Sequence[tuple[int, ...]], device: Any, pad_id: int
+                  ) -> Any:
+    """One forward pass of the training loop: bf16 autocast, fp32 logits."""
+    import torch
+
+    ids, mask = pad(inputs, pad_id)
+    with torch.autocast("cuda", dtype=torch.bfloat16):
+        logits = model(input_ids=torch.tensor(ids, device=device),
+                       attention_mask=torch.tensor(mask, device=device)).logits
+    return logits.float()
+
+
+def fit(run: Run = PILOT, documents: int = 0) -> dict[str, Any]:
     """Train once. `documents` takes only that many documents of train and of val: `try_out`
     uses it with paths of its own. The settings are the same either way."""
-    if summary_path.exists():
-        raise SystemExit(f"{summary_path} exists: the pilot is trained once (D-026)")
+    if run.summary.exists():
+        raise SystemExit(f"{run.summary} exists: each run is trained once ({run.decision})")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     import torch
     from peft import LoraConfig, get_peft_model
@@ -210,8 +283,15 @@ def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 
     if max(lengths) > CHUNK_TOKENS:
         raise TrainingError("a chunk is longer than the model input")
 
+    steps_per_epoch = math.ceil(len(examples) / HYPER.batch_size)
+    total_steps = steps_per_epoch * HYPER.max_epochs
     model = guard_base_model()
     pad_id = int(model.config.pad_token_id)
+    rehearsed: Rehearsal | None = None
+    if run.rehearses:
+        model.to(device).eval()
+        rehearsed = rehearsal(tokenizer, model, device, pad_id, total_steps)
+        print(json.dumps({"rehearsal": rehearsed.summary()}), flush=True)
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model = get_peft_model(model, LoraConfig(**lora_settings()))
     trainable = trained_parameters(model)
@@ -223,8 +303,6 @@ def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 
          {"params": [p for p in trainable.values() if p.ndim < 2], "weight_decay": 0.0}],
         lr=HYPER.lr)
     rng = random.Random(SEED)
-    steps_per_epoch = math.ceil(len(examples) / HYPER.batch_size)
-    total_steps = steps_per_epoch * HYPER.max_epochs
     warmup_steps = max(1, round(HYPER.warmup_ratio * total_steps))
     scheduler = torch.optim.lr_scheduler.LambdaLR(
         optimizer, lambda step: learning_rate_factor(step, total_steps, warmup_steps))
@@ -236,7 +314,10 @@ def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 
     evaluations: list[dict[str, Any]] = [
         {"epoch": 0, "step": 0, **evaluate(model, val_chunks, val_labels, device, pad_id)}]
     print(json.dumps(evaluations[0]), flush=True)
-    step, window, stop_reason = 0, [], "max_epochs"
+    step, stop_reason = 0, "max_epochs"
+    window: list[float] = []
+    replay_window: list[float] = []
+
     for epoch in range(1, HYPER.max_epochs + 1):
         model.train()
         for batch in length_batches(lengths, HYPER.batch_size, rng):
@@ -244,26 +325,41 @@ def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 
             batch_loss = 0.0
             for at in range(0, len(batch), HYPER.micro_batch):
                 micro = batch[at : at + HYPER.micro_batch]
-                ids, mask = pad([examples[i].input_ids for i in micro], pad_id)
                 targets = torch.tensor([examples[i].label for i in micro], device=device)
-                with torch.autocast("cuda", dtype=torch.bfloat16):
-                    logits = model(input_ids=torch.tensor(ids, device=device),
-                                   attention_mask=torch.tensor(mask, device=device)).logits
+                logits = padded_logits(model, [examples[i].input_ids for i in micro], device,
+                                       pad_id)
                 loss = torch.nn.functional.cross_entropy(
-                    logits.float(), targets, reduction="sum") / len(batch)
+                    logits, targets, reduction="sum") / len(batch)
                 loss.backward()
                 batch_loss += float(loss.detach())
-            if not math.isfinite(batch_loss):
-                raise TrainingError(f"step {step}: the loss is {batch_loss}")
+            replay_loss = 0.0
+            if rehearsed is not None:
+                replayed = rehearsed.batches[step]
+                for at in range(0, len(replayed), HYPER.micro_batch):
+                    micro = replayed[at : at + HYPER.micro_batch]
+                    logits = padded_logits(model, [rehearsed.inputs[i] for i in micro], device,
+                                           pad_id)
+                    target = torch.tensor([rehearsed.margins[i] for i in micro], device=device)
+                    loss = REPLAY_WEIGHT * torch.nn.functional.smooth_l1_loss(
+                        logits[:, POSITIVE] - logits[:, 1 - POSITIVE], target,
+                        reduction="sum") / len(replayed)
+                    loss.backward()
+                    replay_loss += float(loss.detach())
+            if not math.isfinite(batch_loss + replay_loss):
+                raise TrainingError(f"step {step}: the losses are {batch_loss}, {replay_loss}")
             torch.nn.utils.clip_grad_norm_(list(trainable.values()), GRAD_CLIP)
             optimizer.step()
             scheduler.step()
             step += 1
             window.append(batch_loss)
+            replay_window.append(replay_loss)
             if len(window) == LOG_EVERY:
-                curve.append({"step": step, "train_loss": sum(window) / len(window)})
-                print(json.dumps(curve[-1]), flush=True)
-                window = []
+                point = {"step": step, "train_loss": sum(window) / len(window)}
+                if rehearsed is not None:
+                    point["replay_loss"] = sum(replay_window) / len(replay_window)
+                curve.append(point)
+                print(json.dumps(point), flush=True)
+                window, replay_window = [], []
         result = evaluate(model, val_chunks, val_labels, device, pad_id)
         is_best = stopper.update(result["val_auroc"], epoch)
         evaluations.append({"epoch": epoch, "step": step, **result, "best": is_best})
@@ -279,10 +375,10 @@ def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 
     _, unexpected = model.load_state_dict(best_state, strict=False)
     if unexpected:
         raise TrainingError("the best checkpoint does not fit the model")
-    adapter.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(str(adapter))
+    run.adapter.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(str(run.adapter))
     summary = {
-        "decision": "D-026", "seed": SEED, "hyper": asdict(HYPER), "lora": lora_settings(),
+        "decision": run.decision, "seed": SEED, "hyper": asdict(HYPER), "lora": lora_settings(),
         "fixed": {"optimizer": "AdamW (torch), no weight decay on vectors",
                   "schedule": "linear warm-up, then linear decay to 0 at max_epochs",
                   "grad_clip": GRAD_CLIP, "eval_batch": EVAL_BATCH,
@@ -299,15 +395,17 @@ def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 
         "stopped": {"reason": stop_reason, "step": step},
         "best_epoch": stopper.best_at, "best_val_auroc": stopper.best,
         "evaluations": evaluations, "curve": curve,
-        "adapter_sha256": sha256_file(adapter / "adapter_model.safetensors"),
+        "adapter_sha256": sha256_file(run.adapter / "adapter_model.safetensors"),
         "seconds": round(seconds, 1),
         "gpu": {"name": torch.cuda.get_device_name(device), "peak_allocated_gib": peak},
         "packages": {p: version(p) for p in ("torch", "transformers", "peft", "accelerate",
                                              "tokenizers", "safetensors")},
         "python": platform.python_version(), "platform": platform.platform(),
     }
-    summary_path.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8",
-                            newline="\n")
+    if rehearsed is not None:
+        summary["rehearsal"] = rehearsed.summary()
+    run.summary.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8",
+                           newline="\n")
     del model, optimizer, trainable
     torch.cuda.empty_cache()
     return summary
@@ -319,16 +417,16 @@ def fit(adapter: Path = ADAPTER, summary_path: Path = SUMMARY, documents: int = 
 class Mixture:
     """guard-base on the GPU, with the trained weights mixed in at any strength."""
 
-    def __init__(self, device: Any, adapter: Path = ADAPTER, summary: Path = SUMMARY) -> None:
+    def __init__(self, device: Any, run: Run) -> None:
         import torch
 
-        run = json.loads(summary.read_text(encoding="utf-8"))
-        self.adapter_sha256 = str(run["adapter_sha256"])
-        if sha256_file(adapter / "adapter_model.safetensors") != self.adapter_sha256:
+        summary = json.loads(run.summary.read_text(encoding="utf-8"))
+        self.adapter_sha256 = str(summary["adapter_sha256"])
+        if sha256_file(run.adapter / "adapter_model.safetensors") != self.adapter_sha256:
             raise TrainingError("the local adapter is not the one the committed summary names")
         self.model = guard_base_model().to(device).eval()
         self.original = {n: p.detach().clone() for n, p in self.model.state_dict().items()}
-        tuned = unmerged_model(device, adapter)
+        tuned = unmerged_model(device, run)
         self.trained = {n: p.detach().clone()
                         for n, p in tuned.merge_and_unload().state_dict().items()}
         del tuned
@@ -339,19 +437,18 @@ class Mixture:
         return self.model
 
 
-def unmerged_model(device: Any, adapter: Path = ADAPTER) -> Any:
+def unmerged_model(device: Any, run: Run) -> Any:
     """The run as it was trained, LoRA layers and all: what strength 1 has to agree with."""
     from peft import PeftModel
 
-    return PeftModel.from_pretrained(guard_base_model(), str(adapter)).to(device).eval()
+    return PeftModel.from_pretrained(guard_base_model(), str(run.adapter)).to(device).eval()
 
 
 MERGE_GAP = 1e-3  # probability; merging LoRA into fp32 weights rounds a little
 
 
 def check_ends(
-    device: Any, inputs: Sequence[tuple[int, ...]], guard_base: Sequence[float],
-    adapter: Path = ADAPTER, summary: Path = SUMMARY,
+    device: Any, inputs: Sequence[tuple[int, ...]], guard_base: Sequence[float], run: Run
 ) -> tuple[Mixture, dict[str, float]]:
     """Strength 0 has to give guard-base's scores exactly, strength 1 those of the adapter
     before it is merged. `guard_base` holds its scores of the same chunks."""
@@ -360,9 +457,9 @@ def check_ends(
     def gap(a: Sequence[float], b: Sequence[float]) -> float:
         return max(abs(x - y) for x, y in zip(a, b, strict=True))
 
-    as_trained = score_one_by_one(unmerged_model(device, adapter), inputs, device)
+    as_trained = score_one_by_one(unmerged_model(device, run), inputs, device)
     torch.cuda.empty_cache()
-    mixture = Mixture(device, adapter, summary)
+    mixture = Mixture(device, run)
     at_one = score_one_by_one(mixture.at(1.0), inputs, device)
     checks = {
         "strength_0_against_guard_base":
@@ -379,21 +476,22 @@ def check_ends(
 TRY_DOCUMENTS = 60
 
 
-def try_out() -> dict[str, Any]:
+def try_out(run: Run = PILOT) -> dict[str, Any]:
     """D-027: does it run, does the adapter survive saving, is strength 0 guard-base, and
     does the same seed give the same adapter? Own data only; everything is deleted."""
-    root = PILOT_DIR.with_name("pilot-try")
+    root = MODELS_DIR / f"{run.name}-try"
     shutil.rmtree(root, ignore_errors=True)
     root.mkdir(parents=True)
+    trials = [replace(run, adapter=root / f"adapter-{n}", summary=root / f"run-{n}.json")
+              for n in (1, 2)]
     try:
-        runs = [fit(root / f"adapter-{n}", root / f"run-{n}.json", TRY_DOCUMENTS)
-                for n in (1, 2)]
+        runs = [fit(trial, TRY_DOCUMENTS) for trial in trials]
         device = cuda_device()
         tokenizer = guard_base_tokenizer()
         rows = some(list(iter_documents("val")), TRY_DOCUMENTS)
         inputs = [c.input_ids for c in evaluation_chunks(tokenizer, rows)]
         plain = score_one_by_one(guard_base_model().to(device).eval(), inputs, device)
-        _, checks = check_ends(device, inputs, plain, root / "adapter-1", root / "run-1.json")
+        _, checks = check_ends(device, inputs, plain, trials[0])
     finally:
         shutil.rmtree(root)
     return {
@@ -401,17 +499,20 @@ def try_out() -> dict[str, Any]:
         "steps": runs[0]["stopped"], "seconds": [r["seconds"] for r in runs],
         "peak_allocated_gib": runs[0]["gpu"]["peak_allocated_gib"], "chunks": len(inputs),
         "train_chunks": runs[0]["data"]["train_chunks"], "checks": checks,
-        "evaluations": runs[0]["evaluations"],
+        "evaluations": runs[0]["evaluations"], "curve": runs[0]["curve"],
+        "rehearsal": runs[0].get("rehearsal"),
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("command", choices=("try", "fit"))
-    if parser.parse_args().command == "try":
-        print(json.dumps(try_out(), indent=1))
+    parser.add_argument("--run", choices=tuple(RUNS), default=PILOT.name)
+    args = parser.parse_args()
+    if args.command == "try":
+        print(json.dumps(try_out(RUNS[args.run]), indent=1))
         return
-    summary = fit()
+    summary = fit(RUNS[args.run])
     print(json.dumps({k: summary[k] for k in ("best_epoch", "best_val_auroc", "stopped",
                                               "seconds", "adapter_sha256")}))
 

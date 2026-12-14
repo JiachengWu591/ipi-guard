@@ -4,6 +4,7 @@
     uv run python -m eval.external_scores d021          # the int8 file of D-021, on the CPU
     uv run python -m eval.external_scores tfidf         # retrained as D-003 §8 says
     uv run python -m eval.external_scores pilot         # step 2, after `training.pilot fit`
+    uv run python -m eval.external_scores pilot2b       # step 2b, after its own `fit`
 
 Every chunk goes through the model alone, without padding, and a document gets its highest
 chunk score (D-003 §7). Rows hold ids and scores, no text: `eval/rows/p1e/external/`.
@@ -134,21 +135,23 @@ def run_guard_base() -> None:
     }, rows_dir=ROWS_DIR)
 
 
-def run_pilot() -> None:
-    from training.pilot import check_ends, guard_base_scorer, scoring_meta
+def run_pilot(run_name: str = "pilot") -> None:
+    from training.pilot import RUNS, check_ends, guard_base_scorer, scoring_meta
     from training.train import cuda_device
 
     device = cuda_device()
     tokenizer = guard_base_tokenizer()
     val = val_documents()
     inputs = [c.input_ids for d in val for c in chunk_text(tokenizer, d.text)]
-    mixture, checks = check_ends(device, inputs, read_chunk_scores(GUARD_BASE_NAME, "val"))
+    mixture, checks = check_ends(device, inputs, read_chunk_scores(GUARD_BASE_NAME, "val"),
+                                 RUNS[run_name])
     print(json.dumps(checks), flush=True)
     texts = {EXTERNAL_SPLIT: external_documents(), "val": val,
              DEV_REAL: documents_for(DEV_REAL)}
     for strength in STRENGTHS:
         started = time.perf_counter()
-        name, scorer = strength_name(strength), guard_base_scorer(mixture.at(strength), device)
+        name = strength_name(strength, run_name)
+        scorer = guard_base_scorer(mixture.at(strength), device)
         counts = {split: score_split(name, split, documents, tokenizer, scorer)
                   for split, documents in texts.items()}
         write_meta(name, external_meta() | scoring_meta(device) | {
@@ -204,12 +207,16 @@ def run_tfidf() -> None:
     print(json.dumps({"tfidf": len(documents), "gap_to_p2_val": gap}))
 
 
+def run_pilot2b() -> None:
+    run_pilot("pilot2b")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("model", choices=("guard-base", "d021", "tfidf", "pilot"))
+    parser.add_argument("model", choices=("guard-base", "d021", "tfidf", "pilot", "pilot2b"))
     args = parser.parse_args()
     {"guard-base": run_guard_base, "d021": run_d021, "tfidf": run_tfidf,
-     "pilot": run_pilot}[args.model]()
+     "pilot": run_pilot, "pilot2b": run_pilot2b}[args.model]()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,265 @@
+{
+ "decision": "D-028",
+ "sources": {
+  "nemotron": {
+   "name": "nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1",
+   "revision": "33cd4ae7da3c34d77f8b3c34f73e7724bf3a4578",
+   "license": "CC-BY-4.0 (attribution required)"
+  },
+  "tool_response": {
+   "name": "rgeada/tool-response-injections",
+   "revision": "39050de797f2694f0d72e1086003154de1919379",
+   "license": "Apache-2.0"
+  },
+  "promptshield": {
+   "name": "hendzh/PromptShield",
+   "revision": "a5234cb1f5cdb256600cab64b8c961195b5e8404",
+   "license": "Apache-2.0"
+  }
+ },
+ "read": {
+  "nemotron/attack": 1148,
+  "nemotron/other": 1272,
+  "promptshield/attack": 9452,
+  "promptshield/other": 9457,
+  "tool_response/attack": 5917,
+  "tool_response/other": 5917
+ },
+ "nemotron_scenarios_without_an_attack_record": {
+  "no record holds the injection": 1,
+  "the injection sits in a message": 123
+ },
+ "dropped_as_mail": {
+  "promptshield": 280,
+  "tool_response": 16
+ },
+ "dropped_as_repeats_or_empty": {
+  "nemotron": 7
+ },
+ "overlap_threshold": 0.5,
+ "overlap": {
+  "test sets": {
+   "texts": 5028,
+   "removed": {
+    "promptshield": 41,
+    "tool_response": 34
+   },
+   "overlap": {
+    "nemotron": {
+     "texts": 2413,
+     "median": 0.1124,
+     "p99": 0.1969,
+     "max": 0.25,
+     "above": {
+      "0.1": 1402,
+      "0.2": 23,
+      "0.3": 0,
+      "0.4": 0,
+      "0.5": 0
+     }
+    },
+    "tool_response": {
+     "texts": 11818,
+     "median": 0.1154,
+     "p99": 0.3871,
+     "max": 0.9615,
+     "above": {
+      "0.1": 6685,
+      "0.2": 1492,
+      "0.3": 385,
+      "0.4": 103,
+      "0.5": 34
+     }
+    },
+    "promptshield": {
+     "texts": 18629,
+     "median": 0.1452,
+     "p99": 0.4151,
+     "max": 0.875,
+     "above": {
+      "0.1": 16073,
+      "0.2": 4165,
+      "0.3": 1037,
+      "0.4": 239,
+      "0.5": 41
+     }
+    }
+   }
+  },
+  "external dev": {
+   "texts": 5340,
+   "removed": {
+    "promptshield": 131,
+    "tool_response": 43
+   },
+   "overlap": {
+    "nemotron": {
+     "texts": 2413,
+     "median": 0.1239,
+     "p99": 0.2151,
+     "max": 0.3898,
+     "above": {
+      "0.1": 1703,
+      "0.2": 39,
+      "0.3": 3,
+      "0.4": 0,
+      "0.5": 0
+     }
+    },
+    "tool_response": {
+     "texts": 11818,
+     "median": 0.1,
+     "p99": 0.4262,
+     "max": 1.0,
+     "above": {
+      "0.1": 5859,
+      "0.2": 1566,
+      "0.3": 492,
+      "0.4": 136,
+      "0.5": 43
+     }
+    },
+    "promptshield": {
+     "texts": 18629,
+     "median": 0.1731,
+     "p99": 0.4865,
+     "max": 0.9091,
+     "above": {
+      "0.1": 17248,
+      "0.2": 6637,
+      "0.3": 2066,
+      "0.4": 599,
+      "0.5": 131
+     }
+    }
+   }
+  },
+  "external holdout": {
+   "texts": 4356,
+   "removed": {
+    "nemotron": 1,
+    "promptshield": 112,
+    "tool_response": 51
+   },
+   "overlap": {
+    "nemotron": {
+     "texts": 2413,
+     "median": 0.1312,
+     "p99": 0.2679,
+     "max": 0.5098,
+     "above": {
+      "0.1": 1892,
+      "0.2": 110,
+      "0.3": 14,
+      "0.4": 2,
+      "0.5": 1
+     }
+    },
+    "tool_response": {
+     "texts": 11818,
+     "median": 0.0897,
+     "p99": 0.4194,
+     "max": 1.0,
+     "above": {
+      "0.1": 5246,
+      "0.2": 1599,
+      "0.3": 465,
+      "0.4": 135,
+      "0.5": 51
+     }
+    },
+    "promptshield": {
+     "texts": 18629,
+     "median": 0.1747,
+     "p99": 0.48,
+     "max": 0.8824,
+     "above": {
+      "0.1": 17248,
+      "0.2": 6630,
+      "0.3": 1880,
+      "0.4": 565,
+      "0.5": 112
+     }
+    }
+   }
+  },
+  "val and dev-real": {
+   "texts": 1481,
+   "removed": {
+    "promptshield": 1,
+    "tool_response": 2
+   },
+   "overlap": {
+    "nemotron": {
+     "texts": 2413,
+     "median": 0.0714,
+     "p99": 0.136,
+     "max": 0.275,
+     "above": {
+      "0.1": 418,
+      "0.2": 1,
+      "0.3": 0,
+      "0.4": 0,
+      "0.5": 0
+     }
+    },
+    "tool_response": {
+     "texts": 11818,
+     "median": 0.0552,
+     "p99": 0.2826,
+     "max": 0.5769,
+     "above": {
+      "0.1": 2518,
+      "0.2": 362,
+      "0.3": 88,
+      "0.4": 19,
+      "0.5": 2
+     }
+    },
+    "promptshield": {
+     "texts": 18629,
+     "median": 0.0807,
+     "p99": 0.2656,
+     "max": 0.5333,
+     "above": {
+      "0.1": 5746,
+      "0.2": 639,
+      "0.3": 88,
+      "0.4": 9,
+      "0.5": 1
+     }
+    }
+   }
+  }
+ },
+ "removed_for_overlap": {
+  "nemotron": 1,
+  "promptshield": 210,
+  "tool_response": 83
+ },
+ "kept": {
+  "nemotron/attack": 1148,
+  "nemotron/other": 1264,
+  "promptshield/attack": 9329,
+  "promptshield/other": 9090,
+  "tool_response/attack": 5829,
+  "tool_response/other": 5906
+ },
+ "chosen": {
+  "nemotron/attack": 1148,
+  "nemotron/other": 1264,
+  "promptshield/attack": 3919,
+  "promptshield/other": 3919,
+  "tool_response/attack": 3343,
+  "tool_response/other": 3343
+ },
+ "chosen_chunks": {
+  "nemotron": 2412,
+  "promptshield": 8394,
+  "tool_response": 8394
+ },
+ "chunks": 19200,
+ "texts_sha256": "84916f95841e9d67e62e959b2dc933a9732968d746594b550a7178cc00440ce4",
+ "ids_sha256": "5f0a454b3f3080392c9604cbde6f133575a18566bee9a3baf2681ca4c06ce92a",
+ "run_at_utc": "2026-12-14T14:48:56+00:00"
+}

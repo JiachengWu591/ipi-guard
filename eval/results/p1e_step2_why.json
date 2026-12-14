@@ -15,6 +15,10 @@
     "detected": 157,
     "lost": 44,
     "gained": 0,
+    "net_ci95": [
+     -98.4,
+     -20.9
+    ],
     "detected_if_dev_real_alone_set_the_threshold": 226
    },
    "en": {
@@ -22,6 +26,10 @@
     "detected": 775,
     "lost": 124,
     "gained": 0,
+    "net_ci95": [
+     -263.0,
+     -67.1
+    ],
     "detected_if_dev_real_alone_set_the_threshold": 907
    }
   },
@@ -39,6 +47,10 @@
     "detected": 206,
     "lost": 10,
     "gained": 15,
+    "net_ci95": [
+     -34.7,
+     21.1
+    ],
     "detected_if_dev_real_alone_set_the_threshold": 229
    },
    "en": {
@@ -46,6 +58,10 @@
     "detected": 847,
     "lost": 52,
     "gained": 0,
+    "net_ci95": [
+     -139.1,
+     -19.0
+    ],
     "detected_if_dev_real_alone_set_the_threshold": 907
    }
   },
@@ -63,6 +79,10 @@
     "detected": 221,
     "lost": 4,
     "gained": 24,
+    "net_ci95": [
+     6.0,
+     34.0
+    ],
     "detected_if_dev_real_alone_set_the_threshold": 230
    },
    "en": {
@@ -70,6 +90,10 @@
     "detected": 870,
     "lost": 36,
     "gained": 7,
+    "net_ci95": [
+     -65.1,
+     -6.0
+    ],
     "detected_if_dev_real_alone_set_the_threshold": 886
    }
   },
@@ -87,6 +111,10 @@
     "detected": 224,
     "lost": 4,
     "gained": 27,
+    "net_ci95": [
+     10.9,
+     33.9
+    ],
     "detected_if_dev_real_alone_set_the_threshold": 224
    },
    "en": {
@@ -94,6 +122,10 @@
     "detected": 863,
     "lost": 48,
     "gained": 12,
+    "net_ci95": [
+     -68.0,
+     -19.0
+    ],
     "detected_if_dev_real_alone_set_the_threshold": 863
    }
   }

@@ -3,8 +3,10 @@ rate (DECISIONS.md D-024, D-026).
 
     uv run python -m eval.external_compare step1    # guard-base against the model of D-021
     uv run python -m eval.external_compare step2    # the pilot's four strengths against guard-base
+    uv run python -m eval.external_compare step2b   # the same for the run with rehearsal (D-028)
     uv run python -m eval.external_compare noise    # after step 1: where its interval comes from
     uv run python -m eval.external_compare why      # after step 2: what sets each threshold
+    uv run python -m eval.external_compare why2b
 
 Reads committed files only: the ids of the half for repeated use, the owner's marks, and the
 scores `eval/external_scores.py` and `training/pilot.py` wrote. No text, no model, no test set.
@@ -67,9 +69,11 @@ from training.metrics import (
 ROOT = Path(__file__).resolve().parents[1]
 ROWS_DIR = ROOT / "eval" / "rows" / "p1e" / "external"
 EXTERNAL_SPLIT = "external_dev"
-RESULTS = {step: ROOT / "eval" / "results" / f"p1e_{step}.json" for step in ("step1", "step2")}
+RESULTS = {step: ROOT / "eval" / "results" / f"p1e_{step}.json"
+           for step in ("step1", "step2", "step2b")}
 NOISE = ROOT / "eval" / "results" / "p1e_step1_noise.json"
-WHY = ROOT / "eval" / "results" / "p1e_step2_why.json"
+WHY = {run: ROOT / "eval" / "results" / f"p1e_{step}_why.json"
+       for run, step in (("pilot", "step2"), ("pilot2b", "step2b"))}
 
 RATES = {"1%": Fraction(1, 100), "2%": Fraction(2, 100)}
 DECIDES = "1%"
@@ -88,8 +92,8 @@ PA_POLICY_LINE, CHEEZONE_LINE = 2, 4
 Scores = dict[str, float]
 
 
-def strength_name(strength: float) -> str:
-    return f"pilot_{strength:.2f}"
+def strength_name(strength: float, run: str = "pilot") -> str:
+    return f"{run}_{strength:.2f}"
 
 
 @dataclass(frozen=True)
@@ -555,8 +559,15 @@ def noise(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
     }
 
 
-def step2(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
-    names = {strength: strength_name(strength) for strength in STRENGTHS}
+def step2b_outcome(outcome: str) -> str:
+    """D-028: the rule is the one of step 2, but there is no third try."""
+    if outcome == "worth going on":
+        return outcome
+    return f"route A stops: not reached ({outcome.removeprefix('stop: ').split(':')[0]})"
+
+
+def step2(resamples: int = BOOTSTRAP_RESAMPLES, run: str = "pilot") -> dict[str, Any]:
+    names = {strength: strength_name(strength, run) for strength in STRENGTHS}
     models = {name: load_scores(name) for name in (GUARD_BASE_NAME, *names.values())}
     pairs = [(name, GUARD_BASE_NAME) for name in names.values()]
     cleaned = round_of(models, pairs, True, resamples)
@@ -594,11 +605,15 @@ def step2(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
                 "direction": direction(*nets(uncleaned, pair)),
             },
         }
+    outcome = step2_outcome(strengths)
+    if run == "pilot2b":
+        outcome = step2b_outcome(outcome)
     return {
-        "decision": "D-024, D-026", "step": 2,
+        "decision": "D-024, D-026" if run == "pilot" else "D-024, D-026, D-028",
+        "step": 2 if run == "pilot" else "2b",
         "rule": {"may_lose": float(STEP2_MAY_LOSE), "far": float(STEP2_FAR), "rate": DECIDES},
         "bootstrap": {"resamples": resamples, "seed": BOOTSTRAP_SEED},
-        "outcome": step2_outcome(strengths),
+        "outcome": outcome,
         "chinese": "not confirmed, whatever the numbers: it can only veto (D-027)",
         "strengths": entries,
         "guard_base": {
@@ -613,7 +628,35 @@ def step2(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
     }
 
 
-def why() -> dict[str, Any]:
+def own_threshold_interval(scores: Scores, guard_base: Scores, attacks: Sequence[Unit],
+                           resamples: int = 2000) -> tuple[float, float]:
+    """95% interval of the second condition of step 2, in attacks: detected at the threshold of
+    D-003 minus detected by guard-base at 0.5. Attacks, val negatives (by snippet or host) and
+    dev-real are all drawn again, and the threshold is computed again."""
+    benign = [
+        [Unit(r["sample_id"], "val", str(r["snippet_group"] or r["host_id"] or r["sample_id"]))
+         for r in val_records() if r["label"] == 0],
+        [Unit(r["id"], f"{DEV_REAL}/{r['language']}", r["id"]) for r in dev_real_records()],
+    ]
+    ordered = [sorted(((scores[u.id], i) for i, u in enumerate(units)), reverse=True)
+               for units in benign]
+    drawn = [Resampler(units) for units in benign]
+    draw_attacks = Resampler(attacks)
+    pairs = [(scores[u.id], guard_base[u.id] > NATIVE_THRESHOLD) for u in attacks]
+    rng = random.Random(BOOTSTRAP_SEED)
+    values = []
+    for _ in range(resamples):
+        threshold = max(weighted_threshold(o, d.draw(rng), metrics.MAX_RATE)
+                        for o, d in zip(ordered, drawn, strict=True))
+        counts = draw_attacks.draw(rng)
+        values.append(len(attacks) / sum(counts) * sum(
+            c * ((score > threshold) - before)
+            for c, (score, before) in zip(counts, pairs, strict=True)))
+    values.sort()
+    return quantile(values, 0.025), quantile(values, 0.975)
+
+
+def why(run: str = "pilot") -> dict[str, Any]:
     """Which of the two sets of D-003 §5 holds each threshold, what the candidate loses and
     gains against guard-base at 0.5, and what it would detect if dev-real alone set the
     threshold. Written after the result of step 2 was known; D-003 stays as it is."""
@@ -621,7 +664,7 @@ def why() -> dict[str, Any]:
     guard_base = load_scores(GUARD_BASE_NAME)
     out: dict[str, Any] = {}
     for strength in STRENGTHS:
-        scores = load_scores(strength_name(strength))
+        scores = load_scores(strength_name(strength, run))
         rule = own_threshold(scores)
         own = {s.name: s.own_threshold for s in rule.sets}
         entry: dict[str, Any] = {"threshold": rule.value, "binding": list(rule.binding),
@@ -632,24 +675,28 @@ def why() -> dict[str, Any]:
             entry[lang] = {
                 "guard_base_at_0.5": len(before), "detected": len(now),
                 "lost": len(before - now), "gained": len(now - before),
+                "net_ci95": [round(x, 1) for x in own_threshold_interval(
+                    scores, guard_base, sets.attacks[lang])],
                 "detected_if_dev_real_alone_set_the_threshold":
                     sum(scores[u.id] > own[DEV_REAL] for u in sets.attacks[lang]),
             }
-        out[strength_name(strength)] = entry
+        out[strength_name(strength, run)] = entry
     return {"note": "written after the result of step 2 was known; decides nothing",
             "strengths": out}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("step", choices=(*RESULTS, "noise", "why"))
+    parser.add_argument("step", choices=(*RESULTS, "noise", "why", "why2b"))
     args = parser.parse_args()
-    if args.step in ("noise", "why"):
-        path, study = (NOISE, noise) if args.step == "noise" else (WHY, why)
-        path.write_text(json.dumps(study(), indent=1) + "\n", encoding="utf-8", newline="\n")
+    if args.step not in RESULTS:
+        run = "pilot2b" if args.step == "why2b" else "pilot"
+        path, study = (NOISE, noise()) if args.step == "noise" else (WHY[run], why(run))
+        path.write_text(json.dumps(study, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(path.read_text(encoding="utf-8"))
         return
-    result = {"step1": step1, "step2": step2}[args.step]()
+    result = (step1() if args.step == "step1"
+              else step2(run="pilot2b" if args.step == "step2b" else "pilot"))
     result["run_at_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
     RESULTS[args.step].write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8",
                                   newline="\n")
