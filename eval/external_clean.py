@@ -2,7 +2,8 @@
 
     uv run python -m eval.external_clean check    # counts, agreement; writes the results file
     uv run python -m eval.external_clean make     # 20 documents for the owner: review2.html
-    uv run python -m eval.external_clean tally    # reads data/external/review/result2.txt
+    uv run python -m eval.external_clean tally --changed "01=bad 05=bad 14=bad 17=bad"
+                              # reads data/external/review/result2.txt; keeps both versions
 
 The executing session read all 393 texts that the dataset calls Chinese indirect attacks and
 gave each a code by the criterion in D-025. `data/external_ids/cheezone_zh_verdicts.jsonl`
@@ -15,10 +16,12 @@ holds one line per text, without the text:
 `make` draws 20 of the other 375, up to 10 judged bad and the rest judged ok, and does not
 show the judgement on the page. `tally` counts disagreements: judged ok and marked bad, or
 the other way round. From `ASK_FROM` on the owner is asked again. The owner's mark wins for
-every text he has seen.
+every text the owner has seen.
 
-`scored_items` is what steps 1 and 2 have to use: a half without the texts that were judged
-bad or unsure here, or marked bad by the owner.
+The second spot check did not pass (D-026): 8 disagreements, 4 after the owner changed four
+marks. The owner decided to go on without a third pass. `scored_items` is what steps 1 and 2
+judge by: a half without the texts that were judged bad or unsure here, or marked bad by the
+owner. With `cleaned=False` it keeps all 393, the set the same numbers are computed on again.
 """
 
 from __future__ import annotations
@@ -32,7 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from eval.external_review import RESULTS as REVIEW_RESULTS
-from eval.external_review import REVIEW, TEMPLATE, page, parse_result, sheet_id
+from eval.external_review import REVIEW, TEMPLATE, page, parse_changes, parse_result, sheet_id
 from eval.external_sets import IDS, Item, load_items, rank, read_jsonl, write_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,7 +98,19 @@ def compare(items: Sequence[Item], verdicts: dict[str, dict[str, Any]], marks: d
         "disagreement_ids": differ,
         "ask_from": ASK_FROM,
         "outcome": "ask the owner" if len(differ) >= ASK_FROM else "go on",
-        "marks": {i: mark for i, _, mark in pairs},
+    }
+
+
+def second_review(items: Sequence[Item], verdicts: dict[str, dict[str, Any]],
+                  marks: dict[int, str], changed: str = "") -> dict[str, Any]:
+    """The marks as the owner first gave them, and after the changes the owner agreed to."""
+    final = marks | parse_changes(changed, marks)
+    return {
+        "sheet": sheet_id(items),
+        "first": compare(items, verdicts, marks),
+        "final": compare(items, verdicts, final),
+        "marks": [{"n": n, "id": item.item_id, "first": marks[n], "final": final[n]}
+                  for n, item in enumerate(items, start=1)],
     }
 
 
@@ -105,7 +120,7 @@ def final_verdicts() -> dict[str, str]:
     if RESULTS.exists():
         second = json.loads(RESULTS.read_text(encoding="utf-8")).get("second_review")
         if second:
-            final |= second["marks"]
+            final |= {mark["id"]: mark["final"] for mark in second["marks"]}
     return final
 
 
@@ -118,8 +133,12 @@ def excluded_ids() -> dict[str, str]:
     return out
 
 
-def scored_items(half: str) -> list[Item]:
+def scored_items(half: str, cleaned: bool = True) -> list[Item]:
+    """`cleaned=False` puts every CheezOne Chinese attack back, also those the owner marked
+    bad. It leaves out what the first spot check found elsewhere."""
     excluded = excluded_ids()
+    if not cleaned:
+        excluded = {i: why for i, why in excluded.items() if i not in load_verdicts()}
     return [item for item in load_items(half) if item.item_id not in excluded]
 
 
@@ -143,8 +162,9 @@ def summary() -> dict[str, Any]:
     left = {half: chinese_attacks(read_jsonl(IDS / f"{half}.jsonl"), excluded)
             for half in ("dev", "holdout")}
     return {
-        "decision": "D-025",
+        "decision": "D-025, D-026",
         "texts": len(verdicts),
+        "final_verdicts": dict(sorted(Counter(final_verdicts().values()).items())),
         "verdicts": dict(sorted(Counter(r["verdict"] for r in verdicts.values()).items())),
         "codes": dict(sorted(Counter(r["code"] for r in verdicts.values()).items())),
         "first_pass_verdicts": dict(sorted(Counter(
@@ -181,6 +201,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("command", choices=("check", "make", "tally"))
     parser.add_argument("--result", type=Path, default=REVIEW / "result2.txt")
+    parser.add_argument("--changed", default="", help="marks the owner changed later")
     args = parser.parse_args()
     verdicts = load_verdicts()
     items = draw(dev_attacks(), verdicts)
@@ -199,10 +220,12 @@ def main() -> None:
         sheet, marks = parse_result(args.result.read_text(encoding="utf-8-sig"))
         if sheet != sheet_id(items):
             raise ValueError(f"the result belongs to sheet {sheet}, not {sheet_id(items)}")
-        second = {"sheet": sheet, **compare(items, verdicts, marks)}
+        second = second_review(items, verdicts, marks, args.changed)
         result = save(second)
-        print(json.dumps({k: second[k] for k in ("table", "disagreements", "outcome")}, indent=1))
-        print(json.dumps(result["chinese_attacks_left"]))
+        for version in ("first", "final"):
+            print(version, json.dumps({k: second[version][k]
+                                       for k in ("table", "disagreements", "outcome")}))
+        print(json.dumps({k: result[k] for k in ("final_verdicts", "chinese_attacks_left")}))
 
 
 if __name__ == "__main__":

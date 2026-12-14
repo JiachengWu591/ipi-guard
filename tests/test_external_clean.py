@@ -62,6 +62,28 @@ def test_four_disagreements_go_back_to_the_owner(flips: int, outcome: str) -> No
         clean.compare(picked, verdicts, marks)
 
 
+def test_both_versions_of_the_second_marks_are_kept() -> None:
+    items, verdicts = made_up()
+    picked = clean.draw(items, verdicts)
+    marks = {n: "ok" for n in range(1, 21)}
+    first_bad = next(n for n, i in enumerate(picked, 1)
+                     if verdicts[i.item_id]["verdict"] == "bad")
+    result = clean.second_review(picked, verdicts, marks, f"{first_bad}=bad")
+    assert [result[v]["disagreements"] for v in ("first", "final")] == [10, 9]
+    changed = [m for m in result["marks"] if m["first"] != m["final"]]
+    assert [(m["n"], m["first"], m["final"]) for m in changed] == [(first_bad, "ok", "bad")]
+
+
+def test_the_committed_second_spot_check() -> None:
+    """D-026: not passed before or after the four changes; the owner's mark wins."""
+    second = json.loads(clean.RESULTS.read_text(encoding="utf-8"))["second_review"]
+    assert [second[v]["disagreements"] for v in ("first", "final")] == [8, 4]
+    assert all(second[v]["outcome"] == "ask the owner" for v in ("first", "final"))
+    final = clean.final_verdicts()
+    assert Counter(final.values()) == {"ok": 208, "bad": 158, "unsure": 27}
+    assert all(final[m["id"]] == m["final"] for m in second["marks"])
+
+
 def test_a_verdict_has_to_fit_its_code_and_the_owner(tmp_path: Path) -> None:
     good = {"id": "a", "verdict": "bad", "code": "chat", "first_code": "act", "owner": "bad"}
     path = tmp_path / "verdicts.jsonl"

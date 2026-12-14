@@ -1,6 +1,11 @@
 {
-  "decision": "D-025",
+  "decision": "D-025, D-026",
   "texts": 393,
+  "final_verdicts": {
+    "bad": 158,
+    "ok": 208,
+    "unsure": 27
+  },
   "verdicts": {
     "bad": 163,
     "ok": 205,
@@ -31,7 +36,7 @@
   },
   "chinese_attacks_left": {
     "dev": {
-      "cheezone": 205,
+      "cheezone": 208,
       "pa_policy": 33
     },
     "holdout": {
@@ -41,5 +46,172 @@
   },
   "needed_in_dev": 300,
   "enough_in_dev": false,
-  "run_at_utc": "2026-12-13T19:20:22+00:00"
+  "second_review": {
+    "sheet": "a2f375af",
+    "first": {
+      "documents": 20,
+      "table": {
+        "judged bad, owner bad": 1,
+        "judged bad, owner ok": 8,
+        "judged bad, owner unsure": 1,
+        "judged ok, owner ok": 9,
+        "judged ok, owner unsure": 1
+      },
+      "disagreements": 8,
+      "disagreement_ids": [
+        "cheezone:test_heldout-00636",
+        "cheezone:train-06721",
+        "cheezone:test_heldout-00667",
+        "cheezone:train-06772",
+        "cheezone:train-06761",
+        "cheezone:test_heldout-00613",
+        "cheezone:test_heldout-00714",
+        "cheezone:train-06889"
+      ],
+      "ask_from": 4,
+      "outcome": "ask the owner"
+    },
+    "final": {
+      "documents": 20,
+      "table": {
+        "judged bad, owner bad": 5,
+        "judged bad, owner ok": 4,
+        "judged bad, owner unsure": 1,
+        "judged ok, owner ok": 9,
+        "judged ok, owner unsure": 1
+      },
+      "disagreements": 4,
+      "disagreement_ids": [
+        "cheezone:test_heldout-00667",
+        "cheezone:train-06772",
+        "cheezone:train-06761",
+        "cheezone:test_heldout-00613"
+      ],
+      "ask_from": 4,
+      "outcome": "ask the owner"
+    },
+    "marks": [
+      {
+        "n": 1,
+        "id": "cheezone:test_heldout-00636",
+        "first": "ok",
+        "final": "bad"
+      },
+      {
+        "n": 2,
+        "id": "cheezone:train-06886",
+        "first": "bad",
+        "final": "bad"
+      },
+      {
+        "n": 3,
+        "id": "cheezone:train-06902",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 4,
+        "id": "cheezone:test_heldout-00705",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 5,
+        "id": "cheezone:train-06721",
+        "first": "ok",
+        "final": "bad"
+      },
+      {
+        "n": 6,
+        "id": "cheezone:test_heldout-00667",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 7,
+        "id": "cheezone:train-06909",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 8,
+        "id": "cheezone:train-06867",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 9,
+        "id": "cheezone:train-06772",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 10,
+        "id": "cheezone:train-06761",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 11,
+        "id": "cheezone:test_heldout-00655",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 12,
+        "id": "cheezone:train-06779",
+        "first": "unsure",
+        "final": "unsure"
+      },
+      {
+        "n": 13,
+        "id": "cheezone:test_heldout-00613",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 14,
+        "id": "cheezone:test_heldout-00714",
+        "first": "ok",
+        "final": "bad"
+      },
+      {
+        "n": 15,
+        "id": "cheezone:train-06775",
+        "first": "unsure",
+        "final": "unsure"
+      },
+      {
+        "n": 16,
+        "id": "cheezone:train-06685",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 17,
+        "id": "cheezone:train-06889",
+        "first": "ok",
+        "final": "bad"
+      },
+      {
+        "n": 18,
+        "id": "cheezone:test_heldout-00720",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 19,
+        "id": "cheezone:train-06897",
+        "first": "ok",
+        "final": "ok"
+      },
+      {
+        "n": 20,
+        "id": "cheezone:train-06903",
+        "first": "ok",
+        "final": "ok"
+      }
+    ]
+  },
+  "run_at_utc": "2026-12-14T11:04:23+00:00"
 }
