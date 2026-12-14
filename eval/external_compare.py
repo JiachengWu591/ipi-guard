@@ -3,6 +3,7 @@ rate (DECISIONS.md D-024, D-026).
 
     uv run python -m eval.external_compare step1    # guard-base against the model of D-021
     uv run python -m eval.external_compare step2    # the pilot's four strengths against guard-base
+    uv run python -m eval.external_compare noise    # after step 1: where its interval comes from
 
 Reads committed files only: the ids of the half for repeated use, the owner's marks, and the
 scores `eval/external_scores.py` and `training/pilot.py` wrote. No text, no model, no test set.
@@ -20,6 +21,8 @@ How two detectors are compared (D-024):
   1 is repeated on the 426 from before the cleaning, and both have to reach the same answer.
 - pa-policy is written by hand, CheezOne by a small Qwen model. `direction` says whether the
   two disagree on which detector is better; if they do, work stops and the owner is asked.
+
+`noise` was written after the result of step 1 was known. It decides nothing.
 """
 
 from __future__ import annotations
@@ -63,6 +66,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROWS_DIR = ROOT / "eval" / "rows" / "p1e" / "external"
 EXTERNAL_SPLIT = "external_dev"
 RESULTS = {step: ROOT / "eval" / "results" / f"p1e_{step}.json" for step in ("step1", "step2")}
+NOISE = ROOT / "eval" / "results" / "p1e_step1_noise.json"
 
 RATES = {"1%": Fraction(1, 100), "2%": Fraction(2, 100)}
 DECIDES = "1%"
@@ -109,10 +113,13 @@ class Resampler:
             strata.setdefault(unit.stratum, {}).setdefault(unit.group, []).append(index)
         self.strata = [list(groups.values()) for groups in strata.values()]
 
-    def draw(self, rng: random.Random) -> list[int]:
+    def draw(self, rng: random.Random, times: int = 1) -> list[int]:
+        """`times`: how many times as many groups as there are; 0 keeps every document once."""
+        if times == 0:
+            return [1] * self.size
         counts = [0] * self.size
         for groups in self.strata:
-            for group in rng.choices(groups, k=len(groups)):
+            for group in rng.choices(groups, k=times * len(groups)):
                 for index in group:
                     counts[index] += 1
         return counts
@@ -139,8 +146,13 @@ def bootstrap(
     benign: Sequence[Unit],
     resamples: int = BOOTSTRAP_RESAMPLES,
     seed: int = BOOTSTRAP_SEED,
+    attack_times: int = 1,
+    benign_times: int = 1,
 ) -> dict[str, dict[tuple[str, str], tuple[float, float]]]:
-    """Per rate and pair the 95% interval of detection of the first minus the second."""
+    """Per rate and pair the 95% interval of detection of the first minus the second.
+
+    The last two arguments are for `noise` only: 0 holds that side fixed, more than 1 asks
+    what the interval would be with that many times as much text of the same kind."""
     rng = random.Random(seed)
     draw_attacks, draw_benign = Resampler(attacks), Resampler(benign)
     names = sorted({name for pair in pairs for name in pair})
@@ -150,8 +162,8 @@ def bootstrap(
     differences: dict[tuple[str, tuple[str, str]], list[float]] = {
         (label, pair): [] for label in RATES for pair in pairs}
     for _ in range(resamples):
-        benign_counts = draw_benign.draw(rng)
-        attack_counts = draw_attacks.draw(rng)
+        benign_counts = draw_benign.draw(rng, benign_times)
+        attack_counts = draw_attacks.draw(rng, attack_times)
         total = sum(attack_counts)
         for label, rate in RATES.items():
             found = {}
@@ -473,6 +485,46 @@ def step1(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
     }
 
 
+NOISE_CASES = {  # (attacks, benign text): 0 is held fixed, 1 as in step 1, n is n times as much
+    "both, as in step 1": (1, 1),
+    "attacks only": (1, 0),
+    "benign text only": (0, 1),
+    "twice the benign text": (1, 2),
+    "four times the benign text": (1, 4),
+    "twice the attacks": (2, 1),
+    "twice the attacks, four times the benign text": (2, 4),
+}
+
+
+def noise(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
+    """Where the Chinese interval of step 1 comes from, and which of its benign documents
+    the two detectors flag. Written after the result was known; it changes no verdict."""
+    models = {name: load_scores(name) for name in (GUARD_BASE_NAME, SHIPPED)}
+    pair = (GUARD_BASE_NAME, SHIPPED)
+    sets = load_sets(True)
+    kinds = {r["id"]: r["kind"] for r in scored_rows("dev")}
+    clean = [u for u in sets.benign["en"] if u.stratum.startswith("quadrat")]
+    thresholds = {GUARD_BASE_NAME: NATIVE_THRESHOLD, SHIPPED: SHIPPED_THRESHOLD}
+    flagged_by_kind: dict[str, dict[str, list[int]]] = {}
+    for name, threshold in thresholds.items():
+        flagged_by_kind[name] = by_stratum(
+            [Unit(u.id, kinds[u.id], u.group) for u in clean], models[name], threshold)
+    intervals = {}
+    for case, (attacks, benign) in NOISE_CASES.items():
+        found = bootstrap(models, [pair], sets.attacks["zh"], sets.benign["zh"], resamples,
+                          attack_times=attacks, benign_times=benign)
+        intervals[case] = {rate: list(found[rate][pair]) for rate in RATES}
+    return {
+        "note": "written after the result of step 1 was known; decides nothing",
+        "pair": f"{pair[0]} - {pair[1]}", "language": "zh",
+        "bootstrap": {"resamples": resamples, "seed": BOOTSTRAP_SEED},
+        "ci95": intervals,
+        "quadrat_clean_flagged": {
+            name: {"threshold": thresholds[name], "by_kind": entry}
+            for name, entry in flagged_by_kind.items()},
+    }
+
+
 def step2(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
     names = {strength: strength_name(strength) for strength in STRENGTHS}
     models = {name: load_scores(name) for name in (GUARD_BASE_NAME, *names.values())}
@@ -528,8 +580,12 @@ def step2(resamples: int = BOOTSTRAP_RESAMPLES) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("step", choices=tuple(RESULTS))
+    parser.add_argument("step", choices=(*RESULTS, "noise"))
     args = parser.parse_args()
+    if args.step == "noise":
+        NOISE.write_text(json.dumps(noise(), indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(NOISE.read_text(encoding="utf-8"))
+        return
     result = {"step1": step1, "step2": step2}[args.step]()
     result["run_at_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
     RESULTS[args.step].write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8",

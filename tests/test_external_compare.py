@@ -26,6 +26,8 @@ def test_a_resample_keeps_the_groups_of_each_stratum_together() -> None:
         counts = compare.Resampler(documents).draw(rng)
         assert counts[0] == counts[1] == counts[2] and counts[3] == counts[4] == counts[5]
         assert sum(counts[:6]) == 6 and sum(counts[6:]) == 4
+    assert compare.Resampler(documents).draw(rng, times=0) == [1] * 10
+    assert sum(compare.Resampler(documents).draw(rng, times=3)) == 30
     with pytest.raises(ValueError, match="nothing"):
         compare.Resampler([])
 
@@ -130,6 +132,16 @@ def test_the_sets_hold_what_the_decision_says() -> None:
     assert cleaned.hard_negatives == uncleaned.hard_negatives
     assert {k: len(v) for k, v in cleaned.aside.items()} == {
         "cheezone_en_attacks": 486, "cheezone_en_clean": 134}
+
+
+def test_the_noise_study_starts_from_the_interval_of_step_1() -> None:
+    noise = json.loads(compare.NOISE.read_text(encoding="utf-8"))
+    step1 = json.loads(compare.RESULTS["step1"].read_text(encoding="utf-8"))
+    for rate in compare.RATES:
+        pair = step1["cleaned"]["matched"]["zh"][rate]["pairs"][noise["pair"]]
+        assert noise["ci95"]["both, as in step 1"][rate] == pair["ci95"]
+    for entry in noise["quadrat_clean_flagged"].values():
+        assert sum(n for _, n in entry["by_kind"].values()) == 2000
 
 
 @pytest.mark.parametrize("step", ["step1", "step2"])
