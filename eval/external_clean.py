@@ -19,7 +19,7 @@ the other way round. From `ASK_FROM` on the owner is asked again. The owner's ma
 every text the owner has seen.
 
 The second spot check did not pass (D-026): 8 disagreements, 4 after the owner changed four
-marks. The owner decided to go on without a third pass. `scored_items` is what steps 1 and 2
+marks. The owner decided to go on without a third pass. `scored_rows` is what steps 1 and 2
 judge by: a half without the texts that were judged bad or unsure here, or marked bad by the
 owner. With `cleaned=False` it keeps all 393, the set the same numbers are computed on again.
 """
@@ -124,22 +124,23 @@ def final_verdicts() -> dict[str, str]:
     return final
 
 
-def excluded_ids() -> dict[str, str]:
-    """Every id that must not be scored in a pass rule, and why."""
+def excluded_ids(cleaned: bool = True) -> dict[str, str]:
+    """Every id that must not count in a pass rule, and why. `cleaned=False` puts every
+    CheezOne Chinese attack back, also those the owner marked bad, and leaves out only what
+    the first spot check found in the other sources."""
     review = json.loads(REVIEW_RESULTS.read_text(encoding="utf-8"))
     out = {i: "marked bad by the owner" for i in review["final"]["bad_ids"]}
-    out |= {i: f"CheezOne cleaning: {verdict}" for i, verdict in final_verdicts().items()
-            if verdict != "ok"}
-    return out
-
-
-def scored_items(half: str, cleaned: bool = True) -> list[Item]:
-    """`cleaned=False` puts every CheezOne Chinese attack back, also those the owner marked
-    bad. It leaves out what the first spot check found elsewhere."""
-    excluded = excluded_ids()
+    final = final_verdicts()
     if not cleaned:
-        excluded = {i: why for i, why in excluded.items() if i not in load_verdicts()}
-    return [item for item in load_items(half) if item.item_id not in excluded]
+        return {i: why for i, why in out.items() if i not in final}
+    return out | {i: f"CheezOne cleaning: {verdict}" for i, verdict in final.items()
+                  if verdict != "ok"}
+
+
+def scored_rows(half: str, cleaned: bool = True) -> list[dict[str, Any]]:
+    """The committed id rows of the documents that count, without their texts."""
+    excluded = excluded_ids(cleaned)
+    return [row for row in read_jsonl(IDS / f"{half}.jsonl") if row["id"] not in excluded]
 
 
 def chinese_attacks(rows: Sequence[dict[str, Any]], excluded: dict[str, str]) -> dict[str, int]:

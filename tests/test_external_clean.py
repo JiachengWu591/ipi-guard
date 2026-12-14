@@ -114,3 +114,14 @@ def test_what_is_excluded_leaves_the_committed_counts() -> None:
     for half in ("dev", "holdout"):
         left = clean.chinese_attacks(read_jsonl(IDS / f"{half}.jsonl"), excluded)
         assert left == result["chinese_attacks_left"][half]
+
+
+def test_the_cleaned_and_the_uncleaned_set_differ_in_chinese_attacks_only() -> None:
+    cleaned, everything = (
+        Counter((r["source"], r["language"], r["role"]) for r in clean.scored_rows("dev", c))
+        for c in (True, False)
+    )
+    attacks = ("cheezone", "zh", "attack")
+    assert (cleaned.pop(attacks), everything.pop(attacks)) == (208, 393)
+    assert cleaned == everything
+    assert cleaned["pa_policy", "zh", "attack"] == 33
