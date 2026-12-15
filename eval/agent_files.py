@@ -23,6 +23,11 @@ How files are drawn
   0.5 (the measure of D-016).
 - Nobody looks at a file before it is scored. All of them count as benign.
 
+Every page of results, every batch of star counts and every file is kept in `data/real/
+agent_files/` as soon as it arrives, and a run that broke off goes on from there. A lost
+connection is waited out, and if it does not come back the run fails: it never counts as "not
+found".
+
 The texts are their authors' and stay in `data/real/agent_files/` (git-ignored). Committed are
 repository, commit, path, length and hash (`data/real_ids/agent_files.jsonl`) and the scores.
 Requests go through the `gh` command line tool, read public data only and name no project.
@@ -115,20 +120,73 @@ def decide(files: int, guard_base: int, candidate: int) -> str:
 # --- GitHub -----------------------------------------------------------------------------
 
 
-def run_gh(arguments: Sequence[str]) -> Any:
-    """`gh api` with the login that is already there. GraphQL answers with what it found
-    even when some repositories are gone, so a partial answer is an answer."""
-    for attempt in range(4):
+# A lost connection: 11 minutes in all before giving up.
+NETWORK_WAITS_S = (5, 15, 30, 60, 60, 120, 120, 120, 120)
+OTHER_WAITS_S = (5, 10, 15)
+RATE_LIMIT_WAIT_S = 65
+NETWORK = re.compile(
+    r"connect|connection|timeout|timed out|EOF|refused|reset|proxy|TLS|no such host|dial tcp"
+    r"|network|HTTP 5\d\d", re.I)
+
+
+def answer_of(graphql: bool, code: int, out: str, error: str) -> tuple[bool, Any, str]:
+    """Is this an answer, the answer, and what went wrong if it is not one.
+
+    A GraphQL answer may miss repositories that are gone; `gh` reports that as a failure. It
+    still is an answer, but only if nothing else went wrong."""
+    try:
+        body = json.loads(out)
+    except json.JSONDecodeError:
+        body = None
+    if code == 0 and body is not None:
+        return True, body, ""
+    if code == 0:
+        return False, None, "connection: the answer broke off"
+    if graphql and isinstance(body, dict) and body.get("data"):
+        types = {e.get("type") for e in body.get("errors", [])}
+        if types and types <= {"NOT_FOUND"}:
+            return True, body, ""
+        return False, None, f"connection: a partial answer, {sorted(map(str, types))}"
+    if not graphql and "HTTP 404" in error:
+        return True, None, ""
+    return False, None, error.strip() or "connection: no answer"
+
+
+def run_gh(arguments: Sequence[str], pause: Callable[[float], None] = time.sleep) -> Any:
+    """`gh api` with the login that is already there. `None` means GitHub said 404."""
+    tries: Counter[str] = Counter()
+    while True:
         done = subprocess.run(["gh", "api", *arguments], capture_output=True, check=False)
-        text = done.stdout.decode("utf-8", errors="replace")
-        if done.returncode == 0 or (arguments[0] == "graphql" and '"data"' in text):
-            return json.loads(text)
-        error = done.stderr.decode("utf-8", errors="replace")
-        if "HTTP 404" in error:
-            return None
-        if attempt < 3:
-            time.sleep(65 if "rate limit" in error.lower() else 5 * (attempt + 1))
-    raise DrawError(f"gh api failed: {error.strip()[:300]}")
+        good, answer, error = answer_of(
+            arguments[0] == "graphql", done.returncode,
+            done.stdout.decode("utf-8", errors="replace"),
+            done.stderr.decode("utf-8", errors="replace"))
+        if good:
+            return answer
+        waits: tuple[int, ...]
+        if "rate limit" in error.lower():
+            kind, waits = "rate limit", (RATE_LIMIT_WAIT_S,) * 3
+        elif NETWORK.search(error):
+            kind, waits = "network", NETWORK_WAITS_S
+        else:
+            kind, waits = "other", OTHER_WAITS_S
+        if tries[kind] >= len(waits):
+            raise DrawError(f"gh api failed ({kind}): {error[:300]}")
+        print(f"  {kind}: {error[:120]!r}, waiting {waits[tries[kind]]} s", flush=True)
+        pause(waits[tries[kind]])
+        tries[kind] += 1
+
+
+def keep(path: Path, value: Any) -> None:
+    """Written whole or not at all, so that a run that breaks off leaves nothing half done."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_suffix(".partial")
+    partial.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    partial.replace(path)
+
+
+def kept(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 @dataclass(frozen=True)
@@ -151,32 +209,51 @@ def commit_of(url: str) -> str:
     return found[1]
 
 
-def search(gh: Gh = run_gh, pause: Callable[[float], None] = time.sleep) -> list[Candidate]:
-    """Where such files are. Only names, paths and commits are kept."""
+def search(
+    gh: Gh = run_gh, pause: Callable[[float], None] = time.sleep, folder: Path = LOCAL / "search"
+) -> list[Candidate]:
+    """Where such files are. Only names, paths and commits are kept, page by page."""
     found: dict[tuple[str, str], Candidate] = {}
-    for word in WORDS:
-        for kind, where in SEARCHES.items():
-            for band in SIZE_BANDS:
+    incomplete = 0
+    for w, word in enumerate(WORDS):
+        for k, (kind, where) in enumerate(SEARCHES.items()):
+            for b, band in enumerate(SIZE_BANDS):
                 for page in range(1, PAGES + 1):
-                    answer = gh(["-X", "GET", "search/code", "-f", f"q={where} size:{band} {word}",
-                                 "-F", f"per_page={PAGE_SIZE}", "-F", f"page={page}"])
-                    items = (answer or {}).get("items", [])
-                    for item in items:
-                        one = Candidate(item["repository"]["full_name"], item["path"],
-                                        commit_of(item["url"]), kind)
-                        found.setdefault((one.repo.lower(), one.path), one)
-                    pause(SEARCH_INTERVAL_S)
-                    if len(items) < PAGE_SIZE:
+                    path = folder / f"{w}-{k}-{b}-{page}.json"
+                    query = f"{where} size:{band} {word}"
+                    done = kept(path)
+                    if done is None:
+                        answer = gh(["-X", "GET", "search/code", "-f", f"q={query}",
+                                     "-F", f"per_page={PAGE_SIZE}", "-F", f"page={page}"])
+                        if not isinstance(answer, dict) or "items" not in answer:
+                            raise DrawError(f"no result list for {query!r}, page {page}")
+                        done = {"query": query, "page": page,
+                                "incomplete": bool(answer.get("incomplete_results")),
+                                "files": [[i["repository"]["full_name"], i["path"],
+                                           commit_of(i["url"])] for i in answer["items"]]}
+                        keep(path, done)
+                        pause(SEARCH_INTERVAL_S)
+                    if done["query"] != query:
+                        raise DrawError(f"{path} holds another search: {done['query']!r}")
+                    incomplete += done["incomplete"]
+                    for repo, where_in_repo, commit in done["files"]:
+                        found.setdefault((repo.lower(), where_in_repo),
+                                         Candidate(repo, where_in_repo, commit, kind))
+                    if len(done["files"]) < PAGE_SIZE:
                         break
                 print(f"{word} {kind} {band}: {len(found)} files so far", flush=True)
+    print(f"{incomplete} pages GitHub calls incomplete", flush=True)
     return sorted(found.values(), key=lambda c: (c.repo.lower(), c.path))
 
 
-def stars(repos: Sequence[str], gh: Gh = run_gh, batch: int = 80) -> dict[str, int]:
+def stars(
+    repos: Sequence[str], gh: Gh = run_gh, batch: int = 80, path: Path = LOCAL / "stars.json"
+) -> dict[str, int]:
     """Stars of every repository that still exists and is not a fork."""
-    out: dict[str, int] = {}
-    for start in range(0, len(repos), batch):
-        part = repos[start : start + batch]
+    known: dict[str, int | None] = kept(path) or {}
+    missing = [r for r in repos if r not in known]
+    for start in range(0, len(missing), batch):
+        part = missing[start : start + batch]
         fields = " ".join(
             f"r{i}: repository(owner: {json.dumps(r.split('/')[0])}, "
             f"name: {json.dumps(r.split('/')[1])}) {{ stargazerCount isFork }}"
@@ -184,17 +261,28 @@ def stars(repos: Sequence[str], gh: Gh = run_gh, batch: int = 80) -> dict[str, i
         data = gh(["graphql", "-f", f"query=query {{ {fields} }}"])["data"]
         for i, repo in enumerate(part):
             node = data.get(f"r{i}")
-            if node and not node["isFork"]:
-                out[repo] = int(node["stargazerCount"])
-    return out
+            known[repo] = int(node["stargazerCount"]) if node and not node["isFork"] else None
+        keep(path, known)
+    return {r: n for r in repos if (n := known[r]) is not None}
 
 
-def content(candidate: Candidate, gh: Gh = run_gh) -> str | None:
-    path = urllib.parse.quote(candidate.path)
-    answer = gh([f"repos/{candidate.repo}/contents/{path}?ref={candidate.commit}"])
-    if not isinstance(answer, dict) or answer.get("encoding") != "base64":
-        return None
-    return base64.b64decode(answer["content"]).decode("utf-8", errors="replace")
+def content(candidate: Candidate, gh: Gh = run_gh, folder: Path = LOCAL / "content"
+            ) -> str | None:
+    """The file at the commit the search named; `None` if GitHub says it is not there or it
+    is not a file."""
+    name = hashlib.sha256(f"{candidate.repo}@{candidate.commit}:{candidate.path}".encode())
+    path = folder / f"{name.hexdigest()}.json"
+    done = kept(path)
+    if done is None:
+        where = urllib.parse.quote(candidate.path)
+        answer = gh([f"repos/{candidate.repo}/contents/{where}?ref={candidate.commit}"])
+        text = None
+        if isinstance(answer, dict) and answer.get("encoding") == "base64":
+            text = base64.b64decode(answer["content"]).decode("utf-8", errors="replace")
+        done = {"text": text}
+        keep(path, done)
+    text_or_none: str | None = done["text"]
+    return text_or_none
 
 
 # --- the draw ---------------------------------------------------------------------------
