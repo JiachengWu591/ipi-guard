@@ -37,7 +37,7 @@
   Qwen 的分类头叫 `score`；DeBERTa 的叫 `classifier`，另外还要加上 `pooler`。
   漏了这一项，保存的适配器里就没有训练好的分类头。
 - **Qwen 的 tokenizer 没有 pad token**，要显式设置 `pad_token_id`。
-- **训练、评估和推理用同一个切块函数**（`src/ipiguard/chunking.py`）：每块 512 token，
+- **训练、评估和推理用同一个切块函数**（`src/ipiscan/chunking.py`）：每块 512 token，
   相邻两块重叠 128 token，多块取最高分。不要另写一套切块。
 - **数据构造里模型能走的捷径**（PROJECT_SPEC §3.2）：难负例也要插进宿主，和攻击走同一段插入代码；
   变换对正负例按相同比例施加；切块后只有完整包含攻击的块是正例，只包含一部分的块不进训练。
