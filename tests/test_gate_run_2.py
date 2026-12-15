@@ -417,3 +417,29 @@ def test_detection_at_equal_false_alarms_rebuilds() -> None:
                 assert again[language][label][name] == committed[language][label][name]
     assert [committed["zh"][r]["fp32"]["found"] for r in matched.RATES] == [190, 205, 220]
     assert [committed["zh"][r]["int8"]["found"] for r in matched.RATES] == [181, 195, 216]
+
+
+# --- what was looked at after the run ---------------------------------------------------
+
+
+def test_the_check_of_the_conversion_can_be_redone_from_the_rows() -> None:
+    """The half of it that needs neither the model files nor the texts of the test sets."""
+    from eval import gate_run_2_check as check
+
+    written = json.loads(check.RESULTS.read_text(encoding="utf-8"))
+    assert check.conversion() == written["conversion"]
+    assert check.versions() == written["versions"]
+    found = written["conversion"]
+    assert found["flagged_by_both"] == found["flagged_by_int8"] == found["flagged_by_fp32"] == 9
+    assert found["fp32_nearest_to_the_threshold"] > 1000 * found[
+        "fp32_to_pytorch_largest_gap_elsewhere"]
+
+
+def test_the_half_that_is_scored_once_stays_closed() -> None:
+    """Run 2 met a stop condition: a date in place of the waiting mark does not open it."""
+    gates = json.loads(second.GATES_RESULTS.read_text(encoding="utf-8"))
+    decisions = run_gates.DECISIONS.read_text(encoding="utf-8").replace(
+        f"**{run_gates.WAITING}**", gates["started_on"])
+    with pytest.raises(GateError, match="a stop condition of the gate run is met"):
+        sealed_half.may_open(gates, decisions, gates["models"][INT8], gates["started_on"])
+    assert not sealed_half.ROWS.exists()

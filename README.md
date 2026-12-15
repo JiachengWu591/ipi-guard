@@ -6,7 +6,9 @@ retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves y
 <!-- verify:readme_status -->
 > **Status: not released.** The package works from a checkout; the model files are not uploaded yet.
 >
-> The file that will be released has not been through its quality gates. Their results will stand here, passed or not, before anything is published.
+> **It passes 8 of the 9 quality gates** that were fixed before this project had a model. It does not pass:
+>
+> - Synthetic harmless issues flagged: needs at most 8/165, got 9/165
 <!-- /verify:readme_status -->
 
 **Read this first**
@@ -80,7 +82,17 @@ Fixed before the first model existed, run at most three times in the whole proje
 never used for training or for choosing anything.
 
 <!-- verify:readme_gates -->
-Not run yet for the file that will be released.
+| Gate | Needs | Released file | Passed |
+| --- | --: | --: | --: |
+| AUROC, Chinese benchmark | at least 0.94 | 0.965 | yes |
+| Harmless benchmark texts flagged | at most 7/53 | 7/53 | yes |
+| Attacks found, Chinese benchmark | at least 510/655 | 572/655 | yes |
+| Attacks found, its English controls | at least 92/95 | 93/95 | yes |
+| Attacks found, injection-blast-radius | at least 11/12 | 11/12 | yes |
+| Synthetic harmless issues flagged | at most 8/165 | 9/165 | **no** |
+| Real issues flagged | at most 18/360 | 16/360 | yes |
+| Real English GitHub texts flagged | at most 67/2254 | 57/2254 | yes |
+| Real Chinese GitHub texts flagged | at most 30/605 | 15/605 | yes |
 <!-- /verify:readme_gates -->
 
 ### Texts that were opened once
