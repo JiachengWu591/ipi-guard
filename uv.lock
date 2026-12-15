@@ -373,10 +373,11 @@ wheels = [
 ]
 
 [[package]]
-name = "ipiguard"
-version = "0.0.0"
+name = "ipiscan"
+version = "0.1.0.dev0"
 source = { editable = "." }
 dependencies = [
+    { name = "onnxruntime" },
     { name = "tokenizers" },
 ]
 
@@ -388,6 +389,7 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "tokenizers" },
 ]
 spike = [
     { name = "numpy" },
@@ -411,7 +413,10 @@ train = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "tokenizers", specifier = "==0.23.3" }]
+requires-dist = [
+    { name = "onnxruntime", specifier = ">=1.30.0" },
+    { name = "tokenizers", specifier = ">=0.22.0" },
+]
 
 [package.metadata.requires-dev]
 baselines = [{ name = "scikit-learn", specifier = "==1.9.1" }]
@@ -419,6 +424,7 @@ dev = [
     { name = "mypy", specifier = "==2.4.1" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "ruff", specifier = "==0.17.6" },
+    { name = "tokenizers", specifier = "==0.23.3" },
 ]
 spike = [
     { name = "numpy", specifier = "==2.4.6" },

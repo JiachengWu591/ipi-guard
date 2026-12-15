@@ -14,7 +14,7 @@ import pytest
 from tokenizers import Tokenizer as BackendTokenizer
 from tokenizers import models, pre_tokenizers
 
-from ipiguard.chunking import CHUNK_TOKENS, chunk_text
+from ipiscan.chunking import CHUNK_TOKENS, chunk_text
 from training import baselines
 from training.baselines import (
     GUARD_BASE_NAME,

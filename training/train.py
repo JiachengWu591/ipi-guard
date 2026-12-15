@@ -11,7 +11,7 @@ What a run does (IMPLEMENTATION_PROMPTS "P3", DECISIONS.md D-001, D-003):
   pitfalls"); neither is in the pre-trained checkpoint, so without them the saved adapter
   would carry a random head.
 - Data: the labelled chunks of `data/build/train.jsonl`. Each training document is cut
-  with `ipiguard.chunking.chunk_text` and the cut is checked against the chunk bounds the
+  with `ipiscan.chunking.chunk_text` and the cut is checked against the chunk bounds the
   data builder stored; chunks that hold part of an inserted text have no label and are
   left out (PROJECT_SPEC §3.2). Tokens come from the rebuilt `tokenizer.json` (D-015).
 - Mixed precision (bf16 autocast over fp32 weights) or fp32, gradient checkpointing,
@@ -60,7 +60,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ipiguard.chunking import CHUNK_TOKENS, PAD_TOKEN, Tokenizer, chunk_text, load_tokenizer
+from ipiscan.chunking import CHUNK_TOKENS, PAD_TOKEN, Tokenizer, chunk_text, load_tokenizer
 from training import metrics
 from training.baselines import (
     Document,

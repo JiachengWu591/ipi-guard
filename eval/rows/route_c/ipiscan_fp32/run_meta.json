@@ -1,0 +1,11 @@
+{
+  "score": "each chunk alone, no padding, softmax in float64",
+  "device": "cpu (ONNX Runtime CPUExecutionProvider)",
+  "sha256": "1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69",
+  "packages": {
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "tokenizer_sha256": "3e95c94d4de293becc57d230b155669acad008c5adcda49f5c864058fb5f22f1",
+  "run_at_utc": "2026-12-15T13:34:28+00:00"
+}

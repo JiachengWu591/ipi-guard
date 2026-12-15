@@ -1,12 +1,12 @@
 """Cut a document into the chunks the model scores (PROJECT_SPEC §3.2).
 
-Every chunk is at most 512 tokens including `[CLS]` and `[SEP]`, and neighbouring chunks
-share 128 tokens of the document. Training, evaluation and inference all call
+Every chunk is at most 512 tokens including a first and a last special token, and neighbouring
+chunks share 128 tokens of the document. Training, evaluation and inference all call
 `chunk_text`; there is no second implementation (CLAUDE.md).
 
     tokenizer = load_tokenizer(path_to_tokenizer_json)
     for chunk in chunk_text(tokenizer, text):
-        chunk.input_ids          # [CLS] + up to 510 tokens of the document + [SEP]
+        chunk.input_ids          # first + up to 510 tokens of the document + last
 
 How a document is cut
 - The whole text is tokenized once, without special tokens and without truncation.
@@ -14,15 +14,17 @@ How a document is cut
   neighbouring windows share 128 tokens. The last window ends at the last token and may
   be shorter. A text of at most 510 tokens is one chunk.
 - A text with no tokens at all (empty, or only white space) is one chunk that holds
-  `[CLS] [SEP]` and nothing else, so every text has at least one chunk to score.
+  the two special tokens and nothing else, so every text has at least one chunk to score.
 
 Each chunk also records which tokens and which characters of the document it covers.
 The data builder uses that to decide whether a chunk contains an inserted attack
 completely, partly or not at all.
 
-The tokenizer has to be the `tokenizer.json` written by `training/build_tokenizer.py`
-(DECISIONS.md D-010): `load_tokenizer` refuses a file that truncates, pads, or turns
-the literal text `[CLS]` into a special token (D-011).
+Two tokenizers are in use, and they name their special tokens differently (`SPECIALS`):
+guard-base's, which ships (written by `training/convert.py`, D-033), has `<bos>` and `<eos>`
+where the earlier mDeBERTa's (`training/build_tokenizer.py`, D-010) has `[CLS]` and `[SEP]`.
+The cut is the same. `load_tokenizer` refuses a file that truncates, pads, or turns the
+literal text of a special token into that token (D-011).
 """
 
 from __future__ import annotations
@@ -38,10 +40,23 @@ OVERLAP_TOKENS = 128  # document tokens shared by two neighbouring chunks
 CLS_TOKEN = "[CLS]"
 SEP_TOKEN = "[SEP]"
 PAD_TOKEN = "[PAD]"
-UNK_TOKEN = "[UNK]"
 
-# Text a correct tokenizer breaks into ordinary pieces (DECISIONS.md D-011).
-_LITERAL_PROBE = "[CLS] [SEP] [PAD] [UNK] x[SEP]y"
+
+@dataclass(frozen=True)
+class Specials:
+    """The special tokens of one tokenizer: what a chunk starts and ends with, and every
+    literal that must stay ordinary text when a document contains it (D-011)."""
+
+    first: str
+    last: str
+    reserved: tuple[str, ...]
+
+
+SPECIALS = (
+    Specials(CLS_TOKEN, SEP_TOKEN, (PAD_TOKEN, CLS_TOKEN, SEP_TOKEN, "[UNK]")),
+    Specials("<bos>", "<eos>", ("<pad>", "<bos>", "<eos>", "<unk>", "<mask>",
+                                "<start_of_turn>", "<end_of_turn>")),
+)
 
 
 class ChunkingError(ValueError):
@@ -96,8 +111,8 @@ def windows(
 ) -> list[tuple[int, int]]:
     """Token windows `[start, end)` over a document of `n_tokens` tokens.
 
-    Each window leaves room for `[CLS]` and `[SEP]`. Always at least one window; for a
-    document without tokens it is the empty window `(0, 0)`.
+    Each window leaves room for the first and the last special token. Always at least one
+    window; for a document without tokens it is the empty window `(0, 0)`.
     """
     room = chunk_tokens - 2
     if n_tokens < 0:
@@ -126,12 +141,22 @@ def tokenize(tokenizer: Tokenizer, text: str) -> Tokenized:
     return Tokenized(ids, offsets)
 
 
+def specials_of(tokenizer: Tokenizer) -> Specials:
+    """Which of `SPECIALS` this tokenizer has."""
+    for one in SPECIALS:
+        if None not in (tokenizer.token_to_id(one.first), tokenizer.token_to_id(one.last)):
+            return one
+    names = " or ".join(f"{one.first} and {one.last}" for one in SPECIALS)
+    raise ChunkingError(f"the tokenizer does not have {names}")
+
+
 def special_ids(tokenizer: Tokenizer) -> tuple[int, int]:
-    """The ids of `[CLS]` and `[SEP]`."""
-    cls_id, sep_id = tokenizer.token_to_id(CLS_TOKEN), tokenizer.token_to_id(SEP_TOKEN)
-    if cls_id is None or sep_id is None:
-        raise ChunkingError(f"the tokenizer has no {CLS_TOKEN} or no {SEP_TOKEN} token")
-    return cls_id, sep_id
+    """The ids of the first and the last token of every chunk."""
+    found = specials_of(tokenizer)
+    first, last = tokenizer.token_to_id(found.first), tokenizer.token_to_id(found.last)
+    if first is None or last is None:
+        raise ChunkingError(f"the tokenizer has no {found.first} or no {found.last} token")
+    return first, last
 
 
 def chunk_tokenized(tokenizer: Tokenizer, document: Tokenized) -> list[Chunk]:
@@ -189,17 +214,15 @@ def check_tokenizer(tokenizer: Any) -> None:
         raise ChunkingError("the tokenizer truncates; chunking needs the whole document")
     if getattr(tokenizer, "padding", None) is not None:
         raise ChunkingError("the tokenizer pads; chunking builds each input itself")
-    reserved = {tokenizer.token_to_id(token) for token in (PAD_TOKEN, CLS_TOKEN, SEP_TOKEN)}
-    if None in reserved:
-        raise ChunkingError("the tokenizer lacks [PAD], [CLS] or [SEP]")
-    unk_id = tokenizer.token_to_id(UNK_TOKEN)
-    if unk_id is not None:
-        reserved.add(unk_id)
-    leaked = reserved & set(tokenizer.encode(_LITERAL_PROBE, add_special_tokens=False).ids)
+    specials = specials_of(tokenizer)
+    reserved = {tokenizer.token_to_id(token) for token in specials.reserved} - {None}
+    probe = " ".join(specials.reserved) + f" x{specials.last}y"
+    leaked = reserved & set(tokenizer.encode(probe, add_special_tokens=False).ids)
     if leaked:
         raise ChunkingError(
             "the tokenizer turns the literal text of a special token into that token "
-            f"(ids {sorted(leaked)}); use the tokenizer.json from training/build_tokenizer.py"
+            f"(ids {sorted(i for i in leaked if i is not None)}); use the tokenizer.json this "
+            "project writes"
         )
 
 

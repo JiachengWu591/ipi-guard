@@ -1,21 +1,32 @@
 [project]
-name = "ipiguard"
-version = "0.0.0"
-description = "Local prompt-injection detection for the text an LLM application reads as data."
+name = "ipiscan"
+version = "0.1.0.dev0"
+description = "Find instructions aimed at an AI in text it is about to read. Local, on the CPU, Chinese and English."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 # onnxruntime (the inference runtime, PROJECT_SPEC §1) needs Python >= 3.11.
 requires-python = ">=3.11"
-# The inference install depends on onnxruntime and tokenizers only (PROJECT_SPEC §1),
-# never on torch. onnxruntime joins this list when the package first imports it (P5).
-# tokenizers is pinned because the tokenizer file is built and hashed with this version
-# (training/build_tokenizer.py); P5 decides the range a release allows.
+# Two dependencies and no torch (PROJECT_SPEC §1). numpy comes with onnxruntime, and
+# huggingface_hub, which fetches the model, with tokenizers.
+# onnxruntime: the int8 file gives the scores it was evaluated with from 1.30.0 on. Versions from
+# 1.23.0 run it too and give others; the package refuses them when it starts (D-035).
 dependencies = [
-    "tokenizers==0.23.3",
+    "onnxruntime>=1.30.0",
+    "tokenizers>=0.22.0",
 ]
+
+[project.scripts]
+ipiscan = "ipiscan.cli:main"
+
+[project.urls]
+Repository = "https://github.com/JiachengWu591/ipi-guard"
 
 [dependency-groups]
 # Every direct dependency is pinned; uv.lock pins the rest.
+# tokenizers is pinned here: the tokenizer files are built and hashed with this version.
 dev = [
+    "tokenizers==0.23.3",
     "pytest==9.2.0",
     "ruff==0.17.6",
     "mypy==2.4.1",
@@ -42,8 +53,8 @@ baselines = [
 ]
 # P3 training (training/train.py): LoRA fine-tuning of mDeBERTa on the GPU. torch and
 # transformers are the versions `spike` already pins; on Windows torch comes from
-# PyTorch's CUDA 12.6 index (see [tool.uv.sources]). PROJECT_SPEC §5 later offers the
-# same libraries as `pip install ipiguard[train]` (P5).
+# PyTorch's CUDA 12.6 index (see [tool.uv.sources]). Training is history since D-030; the
+# released package has none of this.
 train = [
     "torch==2.14.1",
     "transformers==5.20.1",
@@ -74,7 +85,11 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ipiguard"]
+packages = ["src/ipiscan"]
+
+# Without this the source archive would hold the whole repository, results included.
+[tool.hatch.build.targets.sdist]
+only-include = ["src/ipiscan", "README.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

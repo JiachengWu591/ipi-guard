@@ -150,7 +150,7 @@ def time_files() -> dict[str, Any]:
 
 
 def run() -> None:
-    from ipiguard.chunking import load_tokenizer
+    from ipiscan.chunking import load_tokenizer
 
     tokenizer = load_tokenizer(TOKENIZER_JSON)
     for name, (_, build) in VARIANTS.items():

@@ -203,7 +203,7 @@ def score() -> None:
     import torch
     from transformers import AutoModelForSequenceClassification
 
-    from ipiguard.chunking import chunk_text
+    from ipiscan.chunking import chunk_text
     from training.baselines import guard_base_tokenizer
     from training.export_onnx import document_chunk_scores
     from training.pilot import guard_base_scorer, scoring_meta

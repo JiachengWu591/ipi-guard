@@ -499,7 +499,7 @@ def thresholds() -> dict[str, float]:
 
 def score() -> None:
     from eval.external_scores import read_chunk_scores
-    from ipiguard.chunking import chunk_text, load_tokenizer
+    from ipiscan.chunking import chunk_text, load_tokenizer
     from training.baselines import (
         guard_base_tokenizer,
         sha256_file,

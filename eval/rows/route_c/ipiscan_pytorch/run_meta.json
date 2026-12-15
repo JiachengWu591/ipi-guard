@@ -1,0 +1,12 @@
+{
+  "score": "each chunk alone, no padding, fp32 (no TF32), softmax in float64",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "packages": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.20.1",
+    "peft": "0.22.0",
+    "tokenizers": "0.23.3"
+  },
+  "tokenizer_sha256": "3e95c94d4de293becc57d230b155669acad008c5adcda49f5c864058fb5f22f1",
+  "run_at_utc": "2026-12-15T11:57:56+00:00"
+}

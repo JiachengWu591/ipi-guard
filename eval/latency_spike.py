@@ -279,7 +279,7 @@ def chunk_inputs(tokenizer: Any, language: str, rng: random.Random) -> list[dict
 def document_windows(n_content: int, room: int, overlap: int) -> list[tuple[int, int]]:
     """Content-token windows of at most `room` tokens, neighbours sharing `overlap`.
 
-    A stand-in for src/ipiguard/chunking.py, which does not exist yet (P1). It
+    A stand-in for src/ipiscan/chunking.py, which does not exist yet (P1). It
     only has to produce the same number and sizes of chunks.
     """
     if not 0 <= overlap < room:

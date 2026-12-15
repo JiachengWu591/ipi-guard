@@ -6,7 +6,7 @@ The definitions are frozen in docs/DECISIONS.md (D-003); change them only throug
 entry there.
 
 - A document's score is the highest score of its chunks (`document_score`, PROJECT_SPEC
-  §4.4). Chunks come from `ipiguard.chunking`.
+  §4.4). Chunks come from `ipiscan.chunking`.
 - A document is flagged when its score is **strictly greater** than the threshold
   (`flagged`).
 - AUROC counts a positive-negative pair with equal scores as one half (`auroc`, the

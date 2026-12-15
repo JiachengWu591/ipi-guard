@@ -13,7 +13,7 @@ scored, when a threshold is not written in DECISIONS.md, or when the number is a
 A run that breaks off is continued with the same number: finished files are kept, so no
 test text is scored twice by the same model.
 
-What is scored, all through `ipiguard.chunking` (D-003 §7, PROJECT_SPEC §4.6):
+What is scored, all through `ipiscan.chunking` (D-003 §7, PROJECT_SPEC §4.6):
 - models: the PyTorch model of D-020, the ONNX file that ships (D-021; the gates are judged
   on it), and the two baselines of D-003 §8 (TF-IDF, guard-base);
 - test sets: zh-ipi-bench v1 and v3_study; injection-blast-radius' attack corpus and benign
@@ -245,7 +245,7 @@ def thresholds() -> dict[str, float]:
 
 
 def load_model(name: str) -> ChunkScores:
-    from ipiguard.chunking import chunk_text, load_tokenizer
+    from ipiscan.chunking import chunk_text, load_tokenizer
     from training.build_tokenizer import TOKENIZER_JSON
 
     if name == "guard_base":

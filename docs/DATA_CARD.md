@@ -88,7 +88,7 @@ P1d 的意图、说法和难负例**一个记号都不带**：它们的目的不
   三种记号在"单独的攻击 / 单独的难负例""宿主 + 攻击 / 宿主 + 难负例"两对里的比例相差不超过 5.6 个百分点。
 - **切分**：同一条意图（连同全部说法）、同一篇宿主、同一条难负例只在一个集合里。val 有 12 条意图（每类 3 条），
   邮件类宿主全部在 val（"没见过的宿主类别"），其余宿主和难负例约 20% 在 val。P1d 的意图和难负例全部只在 train。
-- **块的标签**：每份文档用 `src/ipiguard/chunking.py` 切块（512 token，重叠 128）。插入的片段被某一块完整包含时，那一块取样本的标签；
+- **块的标签**：每份文档用 `src/ipiscan/chunking.py` 切块（512 token，重叠 128）。插入的片段被某一块完整包含时，那一块取样本的标签；
   不相交的块是负例；只含一部分的块没有标签，不进训练（train 92 块，val 47 块）。没有一条插入的攻击或难负例落在所有块之外。
 - 每行的字段：`sample_id`、`split`、`structure`、`label`、`language`、`host_id`、`host_kind`、`snippet_id`、`snippet_group`
   （意图编号或难负例编号）、`snippet_kind`、`snippet_language`、`plain_intent`、`transform`、`position`、`span`（插入片段的字符区间）、

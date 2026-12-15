@@ -7,6 +7,8 @@
 - 每个阶段结束时，它写 `docs/reports/P*.md` 然后停下。你验收通过后，在 `docs/DECISIONS.md` 里
   写一行"P* 已验收，日期"，再开下一个会话。
 - 提示词可以按实际情况改；改了的话，把改动也提交进来，这份文件本身就是工作过程的记录。
+- **2026-12-15：规格 v4 起不再训练（D-030、D-032）。** 下面 P0–P4 的提示词是当时用过的原文，留作记录，里面的旧包名 `ipiguard` 不改。
+  P5–P7 已经按 v4 第 8 节改写；第 1–3 步由同一个会话接着做，没有单独的提示词。
 - 2026-12-09：按 `PROJECT_SPEC.md` v3 更新了 P0–P5 的提示词（修订清单见
   `docs/archive/PROJECT_SPEC.v3-revision.md`）。
 
@@ -294,46 +296,36 @@ P3 的 val 上，攻击原文不带 `/sandbox/`、`.invalid`、`FAKE-` 这些假
 
 ---
 
-## P5 打包与发布
+## P5 打包与发布（规格 v4 第 8 节的第 4–6 步）
 
 ```text
-读 PROJECT_SPEC.md、CLAUDE.md、docs/DECISIONS.md、docs/reports/P4.md，开始 P5。
+读 PROJECT_SPEC.md、CLAUDE.md、docs/DECISIONS.md、docs/reports/route-c-build.md，做第 4 步和第 5 步。
 
-1. src/ipiguard：
-   - Guard().scan(text)：用已有的 chunking.py 切块，多块取最高分，返回分数、标签和各分块的分数；
-   - 命令行 ipiguard scan FILE：检出时退出码为 1；
-   - ipiguard serve：只绑定 127.0.0.1；
-   - 首次使用时从 Hugging Face 下载模型，固定版本并校验文件哈希；
-   - 所有错误都抛出明确的异常，不返回"安全"。
-2. 依赖分两层：推理只依赖 onnxruntime 和 tokenizers；训练依赖放进 [train]。
-3. 测试：单元测试用假的打分器，不联网；另写一个手动运行的端到端测试，用真模型。
-4. 文档：
-   - 模型卡：数据、指标、局限、许可证；写明最终数字是第几次运行质量门的结果；
-   - README：安装方法；三个用法示例（在脚本里用命令行、在 RAG 流程里扫描检索回来的段落、从别的
-     工具调用 HTTP 接口）；质量表和延迟表由 verify 脚本生成；局限。
-     和 guard-base 的比较怎么写，按 P4 报告里 PROJECT_SPEC §4.2 的结论来：达到了才能写"优于"，
-     没达到就写"没有证据表明它在中文上优于 guard-base"；
-   - CHANGELOG。
-5. 构建 wheel，先在 TestPyPI 上试发布，并在一个新建的虚拟环境里装上走一遍。
-6. 写 docs/reports/P5.md。
+1. 第 2 次质量门和只看一次的一半：停止条件先写进 docs/DECISIONS.md，在运行记录表里记一条，**等我批准再跑**。
+   两件事同一天做，用同一个最终文件、阈值 0.5，只跑一次。只看汇总数字。碰到停止条件就停。
+2. README：第一屏写出每道没过的门、门槛和结果；数字一律由 `eval/verify.py` 生成。
+3. 模型卡和 NOTICE：第一句写明是 Horizon Labs 的模型、我们改了什么；带上 LICENSE 和上游 NOTICE 的原文。
+4. 写 CHANGELOG 和报告。
+5. 构建 wheel，在 TestPyPI 上试装，在一个新建的虚拟环境里照 README 走一遍；在没有 VNNI 指令的机器上跑一次自检。
 
-正式发布到 PyPI 和 Hugging Face、打 GitHub Release 这三个动作，必须等我确认后才做。做完以上就停。
+上传权重、TestPyPI、PyPI、GitHub Release，每一个动作都由我做，或者当场批准。做完以上就停。
 ```
 
 **你的验收**：在一个干净的环境里（新建的虚拟环境或 Windows 沙盒），从 `pip install` 开始按 README
-走一遍；确认之后再正式发布 v0.1.0。
+走一遍，读第一屏；确认之后再正式发布 v0.1.0。
 
 ---
 
-## P6 接入 boundkeep（在 boundkeep 仓库里开会话）
+## P6 接入 boundkeep（规格 v4 第 8 节的第 7 步，在 boundkeep 仓库里开会话）
 
 ```text
-读 boundkeep 的 PROJECT_SPEC.md 和 CLAUDE.md，再读 ipi-guard 的 README，为 boundkeep 设计接入
-ipi-guard 的方案：agent 读取内容时（网页抓取、读文件、工具输出），在本地调用 ipi-guard，检出注入就把
+读 boundkeep 的 PROJECT_SPEC.md 和 CLAUDE.md，再读 ipi-guard 仓库的 README，为 boundkeep 设计接入
+ipiscan 的方案：agent 读取内容时（网页抓取、读文件、工具输出），在本地调用 ipiscan，检出注入就把
 会话标记为已污染。
 
 先只写设计，不写代码：
-- 在哪个钩子上调用；ipi-guard 不可用或超时时怎么办，按 boundkeep 失败即保守的原则来定；
+- 在哪个钩子上调用；ipiscan 不可用、报错或超时时怎么办，按 boundkeep 失败即保守的原则来定；
+- 扫描要多久、用户等不等得起（一份 AI 说明文件约 1 秒）；
 - 怎样保证内容不出本机；
 - 评测集里要补哪些"正常操作跟在不可信内容之后"的样本，用来测接入前后的变化。
 
@@ -349,8 +341,8 @@ ipi-guard 的方案：agent 读取内容时（网页抓取、读文件、工具�
 ```text
 读 CLAUDE.md、CHANGELOG.md 和 GitHub 上新的 issue。对每条误报或漏报的反馈：
 1. 只在用户同意公开文本的前提下，把它复现成样本，加进 data/regression.jsonl；
-2. 判断原因：数据缺口、阈值问题，还是模型能力的上限；
-3. 提出修复方案，修复后回归测试集必须全部通过，原有质量门不能变差；
+2. 判断原因：包自己的问题（切块、读文件、报错），还是上游模型的问题。模型的问题记下来，报给上游，不自己训练；
+3. 包的问题提出修复方案，修复后回归测试集必须全部通过；
 4. 更新 CHANGELOG，准备 v0.1.x。
 
 发布前停下，等我确认。

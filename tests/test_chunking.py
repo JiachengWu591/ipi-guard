@@ -1,4 +1,4 @@
-"""src/ipiguard/chunking.py: window arithmetic, offsets and the tokenizer checks.
+"""src/ipiscan/chunking.py: window arithmetic, offsets and the tokenizer checks.
 
 These tests run offline. They use a word-level stand-in tokenizer, and small tokenizers
 built in memory with the `tokenizers` library. The real mDeBERTa tokenizer is tested in
@@ -16,7 +16,7 @@ import pytest
 from tokenizers import Tokenizer as BackendTokenizer
 from tokenizers import models, pre_tokenizers
 
-from ipiguard.chunking import (
+from ipiscan.chunking import (
     CHUNK_TOKENS,
     OVERLAP_TOKENS,
     ChunkingError,

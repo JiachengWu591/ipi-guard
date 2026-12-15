@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from ipiguard.chunking import load_tokenizer
+from ipiscan.chunking import load_tokenizer
 from training import pilot
 from training.build_data import iter_documents
 from training.build_tokenizer import TOKENIZER_JSON

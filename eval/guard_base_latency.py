@@ -47,7 +47,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from ipiguard.chunking import CHUNK_TOKENS, OVERLAP_TOKENS, chunk_text, load_tokenizer, windows
+from ipiscan.chunking import CHUNK_TOKENS, OVERLAP_TOKENS, chunk_text, load_tokenizer, windows
 from training import metrics
 from training.baselines import (
     GUARD_BASE_MODEL,

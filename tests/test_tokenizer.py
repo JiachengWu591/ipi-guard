@@ -22,7 +22,7 @@ from typing import Any
 import pytest
 
 from eval.tokenizer_check import PROBES
-from ipiguard.chunking import CHUNK_TOKENS, chunk_text, load_tokenizer
+from ipiscan.chunking import CHUNK_TOKENS, chunk_text, load_tokenizer
 from training.build_tokenizer import (
     MODEL_ID,
     REVISION,
