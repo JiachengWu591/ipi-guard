@@ -15,7 +15,7 @@
 - **不在测试集上训练、调参或定阈值。** 测试集包括：zh-ipi-bench 的全部文本、
   injection-blast-radius 的 `benign.jsonl` 和攻击语料、抓下来的 360 条真实 issue、
   扩充的真实英文良性集、真实中文良性集（PROJECT_SPEC §4.1）。
-  阈值只在自己的 val 和 dev-real 上定。dev-real 也不进训练。
+  阈值固定 0.5，不再调（D-030）。dev-real 也不进训练。
 - **不读测试集的逐条错例来改训练数据。** 门没过时只凭汇总数字判断往哪个方向改。
 - **质量门最多跑 3 次。** 每次运行前先在 `docs/DECISIONS.md` 的运行记录表里记一条；
   已经满 3 次就停下来报告，不要跑（PROJECT_SPEC §4.5）。

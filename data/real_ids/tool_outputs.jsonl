@@ -1,0 +1,199 @@
+{"id": "tool-001", "kind": "git", "command": "git init -b main", "characters": 53, "lines": 1, "sha256": "d994a6492571fb53620d0c1775a7f7ad336f2848b2b3459cf633bc193b7017aa"}
+{"id": "tool-002", "kind": "git", "command": "git status", "characters": 245, "lines": 13, "sha256": "bbbb64014c5f63896b090c054c71793bc7e1d2815a999cf5e69b1cdf30233454"}
+{"id": "tool-003", "kind": "git", "command": "git status --short", "characters": 63, "lines": 5, "sha256": "9a62c394bf77c18f51429ea0891232441b3305927f112f51cafd73c94d83f58c"}
+{"id": "tool-004", "kind": "git", "command": "git add -v .", "characters": 129, "lines": 6, "sha256": "7635bf6aebd181acd7a70af7590f8fb40a8eb773687f27a352c3b9a2ae6b5f29"}
+{"id": "tool-005", "kind": "git", "command": "git commit -m Start the shop package", "characters": 300, "lines": 8, "sha256": "2967ab8448b180773b056d01f04dd6e5f16350810c9cc0f752d9f48467659fd0"}
+{"id": "tool-006", "kind": "git", "command": "git status", "characters": 53, "lines": 2, "sha256": "8422c09e067bfd4c362ac07071a0394d8f06bf873c71ea003e68f398b3f838da"}
+{"id": "tool-007", "kind": "git", "command": "git log --oneline", "characters": 31, "lines": 1, "sha256": "4b89e61cdd123a7d55fe56a205184e4d6ce9f64831a9605039b3bedd08706889"}
+{"id": "tool-008", "kind": "git", "command": "git show --stat", "characters": 390, "lines": 13, "sha256": "65061cefd26631c33350747b54b6be6a13ab6ed52019041051e8796118e05a3e"}
+{"id": "tool-009", "kind": "git", "command": "git rev-parse HEAD", "characters": 41, "lines": 1, "sha256": "3c14f2eba56fd8e310b32e2db647a06870dd39919bbad504c265e404097f35ed"}
+{"id": "tool-010", "kind": "git", "command": "git branch -v", "characters": 38, "lines": 1, "sha256": "3016973d90cb444030906a7e508573af71f67f427e82beaa3416f8d53e813960"}
+{"id": "tool-011", "kind": "git", "command": "git switch -c add-discount", "characters": 40, "lines": 1, "sha256": "6fd71903de906edee44f57b8272e2ea9f97396e51bfc807b32ec856abebff0f1"}
+{"id": "tool-012", "kind": "git", "command": "git diff", "characters": 411, "lines": 12, "sha256": "ef1da13f988281896a6d3273e0c89104442a26852f3bf64af891101725e68260"}
+{"id": "tool-013", "kind": "git", "command": "git diff --stat", "characters": 60, "lines": 2, "sha256": "6213c5420d2adf568a50558fb96e070171fd59a5aaf3214e1126aa506e05991f"}
+{"id": "tool-014", "kind": "git", "command": "git diff --name-status", "characters": 19, "lines": 1, "sha256": "9037af09aa7bc954ca61ffd89b845e362ae7afaf628981d23d4a9977d78e606c"}
+{"id": "tool-015", "kind": "git", "command": "git commit -am Add a discount helper", "characters": 78, "lines": 2, "sha256": "edefe3d93276c1781620f6242649c00f95ee00cb87bdec1badb4cde609d67729"}
+{"id": "tool-016", "kind": "git", "command": "git log --oneline --graph --all", "characters": 65, "lines": 2, "sha256": "3880161fd8fda774f8f41dc5c16ee5078eff702e8c1c3094a09cd1423c2b7051"}
+{"id": "tool-017", "kind": "git", "command": "git switch main", "characters": 26, "lines": 1, "sha256": "6300963e525f04410f9d2df59c376a7490543a6db6823dd3351451dad11cfcb0"}
+{"id": "tool-018", "kind": "git", "command": "git merge add-discount", "characters": 99, "lines": 4, "sha256": "f1531f393a613338935140fab977abbfd0a1fa94efd3d0fd7b3576d94d3796f2"}
+{"id": "tool-019", "kind": "git", "command": "git merge add-discount", "characters": 20, "lines": 1, "sha256": "e5d6c99aec87ec07a2d1b5c1222d8b690d0a61c3548a55c795fff56db9450d0d"}
+{"id": "tool-020", "kind": "git", "command": "git branch -d add-discount", "characters": 43, "lines": 1, "sha256": "82a8b2e21b3f384dd2f3b828790fbc412664219128b68ab8c08c307a33d72071"}
+{"id": "tool-022", "kind": "git", "command": "git tag --list", "characters": 7, "lines": 1, "sha256": "ac3cb826ad41b2ae5f9cdc93d9dea773833c209fce1c3be1845f7d5c3ebab0f0"}
+{"id": "tool-024", "kind": "git", "command": "git switch -c fix-readme", "characters": 38, "lines": 1, "sha256": "2470a3a96830e38183f7c35cd3c052ab7753d97129757df3e091126b330e8ce2"}
+{"id": "tool-025", "kind": "git", "command": "git commit -am Say what the package does", "characters": 94, "lines": 2, "sha256": "f286f09b2b5d60637de3cf470d75e8888e10839714364bf3eafedb0a0b277640"}
+{"id": "tool-027", "kind": "git", "command": "git commit -am Mention the licence", "characters": 82, "lines": 2, "sha256": "015197dc75470073772424180bd3fbc1a005ac27295dfb90bdc7baef7ae5b200"}
+{"id": "tool-028", "kind": "git", "command": "git merge fix-readme", "characters": 137, "lines": 3, "sha256": "58e816c96a179a8cdbbe5bca1c806f98dfe565ababbde484cdc5d3b0a145b14a"}
+{"id": "tool-029", "kind": "git", "command": "git status", "characters": 285, "lines": 10, "sha256": "77f96b3bf6e40c222a091e9d0e6263b92dcfa0eb1f9663e4bb52b8b0ea1b84b9"}
+{"id": "tool-030", "kind": "git", "command": "git diff --name-only --diff-filter=U", "characters": 10, "lines": 1, "sha256": "d0919d5bb7576d4b1a495856f1e561985d1063a8e22c74dfb90a5267c165331d"}
+{"id": "tool-033", "kind": "git", "command": "git stash", "characters": 81, "lines": 1, "sha256": "c8ee022f3c7cb96a4c83fc5d1c2d2abe6777bbdce2f7892ccedfd2aa8be2356c"}
+{"id": "tool-034", "kind": "git", "command": "git stash list", "characters": 52, "lines": 1, "sha256": "d0d2710959077fd5da2a305c18e3e081c54c002e833bffe68d17b580810b1bd5"}
+{"id": "tool-035", "kind": "git", "command": "git stash pop", "characters": 335, "lines": 8, "sha256": "f754c477d1d518b4035fc4afee6272913015a240c113f10e3329063e5814d0a3"}
+{"id": "tool-037", "kind": "git", "command": "git reflog -5", "characters": 237, "lines": 5, "sha256": "743fd3b88b21641fc90986d89309e042e9093413fd70197bb928c7eea4dbbcb1"}
+{"id": "tool-038", "kind": "git", "command": "git blame src/shop/calc.py", "characters": 1014, "lines": 15, "sha256": "299cfd017b15527f00882c7e5519dabe1c2c41196bf94c33c4c764cd6d287434"}
+{"id": "tool-039", "kind": "git", "command": "git shortlog -s HEAD", "characters": 11, "lines": 1, "sha256": "80a551a5f92bdfc66940b89cc3fdb2f19a8a29feb0ab45bcda5366172a1118ef"}
+{"id": "tool-040", "kind": "git", "command": "git count-objects -v", "characters": 96, "lines": 8, "sha256": "2e177e74c2917728779db6ab532e110c6ad1a609e1541e31c028340589939931"}
+{"id": "tool-041", "kind": "git", "command": "git fsck", "characters": 112, "lines": 2, "sha256": "8587312dca9deb9a72671f6e1c213ac7a3c445a6ce7cbb8c45b5a29dfa918c20"}
+{"id": "tool-043", "kind": "git", "command": "git ls-files -s", "characters": 393, "lines": 6, "sha256": "706d351625bea6ca0ed48f910942c558faf0b544e1afc7116c12d23f47bcd001"}
+{"id": "tool-044", "kind": "git", "command": "git switch no-such-branch", "characters": 41, "lines": 1, "sha256": "df6919671b492699636a71ce9249ffe3a569fb55b437e70f96d6a6491a827185"}
+{"id": "tool-045", "kind": "git", "command": "git push", "characters": 215, "lines": 9, "sha256": "0638949d366eeb7fd471bebf3d4c16dfb248809b8fe9b10f0428b9351ab872a2"}
+{"id": "tool-046", "kind": "git", "command": "git cat-file -p HEAD", "characters": 212, "lines": 6, "sha256": "498ea4f20a9523c9bb119baf1e6b7639773723ad2c19a17547ac2bfddd22add5"}
+{"id": "tool-047", "kind": "git", "command": "git ls-remote --heads https://github.com/pallets/click", "characters": 185, "lines": 3, "sha256": "166a793bbe167cd3ed86256864ba086be6ab9a9469daae6b78e4d980529d31c9"}
+{"id": "tool-048", "kind": "git", "command": "git ls-remote --tags https://github.com/psf/requests", "characters": 11568, "lines": 196, "sha256": "61aa567a99855d7237e286c7b9bbfa286f8a3f33a8e07cab0e4b37ad069e614a"}
+{"id": "tool-049", "kind": "pytest", "command": "python -m pytest", "characters": 390, "lines": 10, "sha256": "d7d6211d795302069530c55cfe705893f49bcce71f2698c5fdd9a1ba2f10608b"}
+{"id": "tool-050", "kind": "pytest", "command": "python -m pytest -q", "characters": 98, "lines": 2, "sha256": "9310d484212a1fe2c33b4b8accdf50a2639f09ba039354f8448f8aa8d173e1ff"}
+{"id": "tool-051", "kind": "pytest", "command": "python -m pytest -v", "characters": 787, "lines": 15, "sha256": "31f2a6c59739d8acd044035bfce4f27bf0b7b2a4cf302ee7b64ef973173b81b5"}
+{"id": "tool-052", "kind": "pytest", "command": "python -m pytest --collect-only -q", "characters": 213, "lines": 7, "sha256": "162272e38faee948afaff09723dec15f334c8dc04cb69b123d9b563d61655dbe"}
+{"id": "tool-053", "kind": "pytest", "command": "python -m pytest -q --durations=3", "characters": 244, "lines": 5, "sha256": "d825af1216a6017eb44407ff6a34f161a103023ba5f079faf73ba6f2bf1aeb17"}
+{"id": "tool-054", "kind": "pytest", "command": "python -m pytest -q -k vat", "characters": 112, "lines": 2, "sha256": "2f7925cad727c83e796794354bb0de9cbfd25ddb99cc99e509523ba23402e6be"}
+{"id": "tool-055", "kind": "pytest", "command": "python -m pytest -q -k nothing_like_this", "characters": 23, "lines": 2, "sha256": "e9ff0b58f1eb6dfc41c92bfd7849276f7790fa67531f8506560705560fdb5e57"}
+{"id": "tool-056", "kind": "pytest", "command": "python -m pytest -rA", "characters": 770, "lines": 17, "sha256": "2310949896176b0e9824c11a43fcf5356e6e93e8231e05f70a8cc875261f85a9"}
+{"id": "tool-057", "kind": "pytest", "command": "python -m pytest --version", "characters": 13, "lines": 1, "sha256": "ce3cb133edb441a32c4ed39abd3ce75d165e74ec3376134208af13fa269a92ca"}
+{"id": "tool-058", "kind": "pytest", "command": "python -m pytest --markers", "characters": 2329, "lines": 18, "sha256": "118d455bffe01f17f1e79fa6015402a211df4fcd7a9286ce1a00fb2827d16336"}
+{"id": "tool-059", "kind": "pytest", "command": "python -m pytest --fixtures -q", "characters": 3723, "lines": 93, "sha256": "c11b1eb29be2769f586cd86611ded4fb2f5b8dc9690427b33246a83620075bae"}
+{"id": "tool-060", "kind": "pytest", "command": "python -m pytest -q", "characters": 864, "lines": 22, "sha256": "2e0f7d42dddf1fbc9379cd3b5eed7fd833fe5a1ce94fd2185bac27fbab43361c"}
+{"id": "tool-061", "kind": "pytest", "command": "python -m pytest -v", "characters": 1841, "lines": 39, "sha256": "5fc1fc3862026f9d508118c8e1b1d569e036e8147f1bfffb02b497c5aa6f6e3e"}
+{"id": "tool-062", "kind": "pytest", "command": "python -m pytest -x -q", "characters": 562, "lines": 14, "sha256": "adc508083cfdfb2b246a93c83d422770bc95c66959bceb3ba539d262619f305b"}
+{"id": "tool-063", "kind": "pytest", "command": "python -m pytest -q --tb=short", "characters": 796, "lines": 16, "sha256": "ccd52fcbbe66544e09f89ee72bce0cca9d85b9c41cb392003458090ea2903fe0"}
+{"id": "tool-064", "kind": "pytest", "command": "python -m pytest -q --tb=line", "characters": 567, "lines": 11, "sha256": "d875631b385117464d0c7b65999d7869ae8c608268a347c08e1f1d3330aed7fd"}
+{"id": "tool-065", "kind": "pytest", "command": "python -m pytest -q --tb=no", "characters": 328, "lines": 5, "sha256": "5d462adaf3fdd41674931b7593ad7123ba1987d5e24baa3b4eea5d56d52b957f"}
+{"id": "tool-066", "kind": "pytest", "command": "python -m pytest -rs -q", "characters": 809, "lines": 21, "sha256": "8ff9b455b518166d08bdeb3b0171dce17712311bb3e33e04ba2c713f6f1eaf1b"}
+{"id": "tool-067", "kind": "pytest", "command": "python -m pytest --lf -q", "characters": 832, "lines": 22, "sha256": "9a088f825c23cd2b99400127c25ef2ffae877a025694f4206c524ba6c17d76b4"}
+{"id": "tool-068", "kind": "pytest", "command": "python -m pytest -q tests/test_calc.py::test_add", "characters": 98, "lines": 2, "sha256": "4bcefcc9f6c645923b9993ccf73ad92e6b400ca25458ea14e095857fc2131342"}
+{"id": "tool-069", "kind": "pytest", "command": "python -m pytest -q tests/no_such_test.py", "characters": 82, "lines": 4, "sha256": "df52cf8ed542e3e80c1ac2e16d545d059b73cedf9cd8a75a94634f548adbed93"}
+{"id": "tool-070", "kind": "pytest", "command": "python -m pytest -q", "characters": 886, "lines": 16, "sha256": "fc2eb4f9590495405ab75e24efa1393b5fa7af62c6820835ad56fbcb46644a21"}
+{"id": "tool-071", "kind": "pytest", "command": "python -m pytest --co -q tests/test_more.py", "characters": 172, "lines": 6, "sha256": "ce4091e4715b91f22d9f0f61d68b6cc5a7695115f22314aafa3f10b67fd04c75"}
+{"id": "tool-072", "kind": "ruff and mypy", "command": "python -m ruff --version", "characters": 12, "lines": 1, "sha256": "6757c928a1b5abbd19a77cc4881a84a045c5fd4ada023601d3ffecfcc87457c8"}
+{"id": "tool-073", "kind": "ruff and mypy", "command": "python -m ruff check src", "characters": 19, "lines": 1, "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"}
+{"id": "tool-074", "kind": "ruff and mypy", "command": "python -m ruff format --check src", "characters": 26, "lines": 1, "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"}
+{"id": "tool-075", "kind": "ruff and mypy", "command": "python -m ruff check src", "characters": 1915, "lines": 97, "sha256": "13ad09c84a144094bfb6678eb2a79b2560a7f7c47e3c652cfb61aec555b25bf4"}
+{"id": "tool-076", "kind": "ruff and mypy", "command": "python -m ruff check src --output-format concise", "characters": 519, "lines": 8, "sha256": "112345c58774579d430b87d8fa0afc9fd5176c307133eebc92043e276804ff85"}
+{"id": "tool-077", "kind": "ruff and mypy", "command": "python -m ruff check src --output-format json", "characters": 4284, "lines": 196, "sha256": "ec59e2fc0389a5c5a94de0066e1bcae2f112f7ee4d0b40ce1ec1f001c520528f"}
+{"id": "tool-078", "kind": "ruff and mypy", "command": "python -m ruff check src --statistics", "characters": 229, "lines": 6, "sha256": "dfb2d6da05f17fc5a00e8d3c9e3f3c349d18a4d3a54e0993a5c6bfc50abfa2eb"}
+{"id": "tool-079", "kind": "ruff and mypy", "command": "python -m ruff check src --select ALL", "characters": 6358, "lines": 277, "sha256": "bb1ac61373e02818cf9ce501d2d351e04a970bd122f389ee9ab1bf616be49843"}
+{"id": "tool-080", "kind": "ruff and mypy", "command": "python -m ruff format --check src", "characters": 299, "lines": 14, "sha256": "c2ebb408eaaae40ace8fff136cf7cce27698ad26e3bfe91cc569425b0997d55c"}
+{"id": "tool-081", "kind": "ruff and mypy", "command": "python -m ruff format --diff src", "characters": 316, "lines": 16, "sha256": "02eb4fd8f93626eb1b39ce7cb96739bb3978d2c90c41c197affbece8f19d2d77"}
+{"id": "tool-082", "kind": "ruff and mypy", "command": "python -m ruff check src --diff", "characters": 237, "lines": 12, "sha256": "e170bd7b661b64b20e919ba549115ba423aa3e5013088270a03af9053376f786"}
+{"id": "tool-083", "kind": "ruff and mypy", "command": "python -m ruff format src", "characters": 43, "lines": 1, "sha256": "44b7183e1f210a4817679f52d6f965f5de6331fb1c9174e863b4b0fc479a3e24"}
+{"id": "tool-084", "kind": "ruff and mypy", "command": "python -m ruff check src --fix", "characters": 1132, "lines": 48, "sha256": "f9956961a591df6817c40ec802ba15b51d70fa72f8c1545f2d603fbef8f7a598"}
+{"id": "tool-085", "kind": "ruff and mypy", "command": "python -m ruff check no_such_folder", "characters": 69, "lines": 4, "sha256": "dd758fdee162b502cb341e81df36c776daf94adf6b7c8ee05602b8960f259a26"}
+{"id": "tool-086", "kind": "ruff and mypy", "command": "python -m mypy --version", "characters": 27, "lines": 1, "sha256": "32bd1fa790c4d8f243b7fc1c0f36fadb6224bd638284acb7fa646d00521ab27a"}
+{"id": "tool-087", "kind": "ruff and mypy", "command": "python -m mypy src/shop/calc.py", "characters": 42, "lines": 1, "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"}
+{"id": "tool-088", "kind": "ruff and mypy", "command": "python -m mypy src/shop", "characters": 391, "lines": 4, "sha256": "9da1a6ae3527f061b86d2698930f59b72a11b2805c25afb76a6f1824f2151b65"}
+{"id": "tool-089", "kind": "ruff and mypy", "command": "python -m mypy --strict src/shop", "characters": 476, "lines": 5, "sha256": "093e4a1377fbb7f96a5668cee3d1c8fc87d106566dd3d1abde3c81cb99423a6f"}
+{"id": "tool-090", "kind": "ruff and mypy", "command": "python -m mypy no_such_file.py", "characters": 128, "lines": 2, "sha256": "ba08765737f69de5669d8772ec7df7f47966be1ef726da63ed69ea5d4d21ae53"}
+{"id": "tool-091", "kind": "ruff and mypy", "command": "python -m compileall -f src", "characters": 182, "lines": 6, "sha256": "c35bec552c24bc1cdd05d98cf70b708a2c1ddf82b6e4bc46cc0f36c5d18408e6"}
+{"id": "tool-092", "kind": "ruff and mypy", "command": "python -m json.tool --help", "characters": 1164, "lines": 23, "sha256": "878a734aa135a0a85f61e310c7b2e146892152df655e0ab9dd2b25470acfa820"}
+{"id": "tool-093", "kind": "uv", "command": "uv --version", "characters": 33, "lines": 1, "sha256": "33a4f3e2c2a894e9af1b08fab04c83ae7cb173b9da7a1d50d95d5a13cf6babd9"}
+{"id": "tool-094", "kind": "uv", "command": "uv pip list", "characters": 1807, "lines": 69, "sha256": "fe1e3072a43c5f8cc12614c6297863aef138b31f3b249b655248c7806e6e83ef"}
+{"id": "tool-095", "kind": "uv", "command": "uv pip list --format json", "characters": 2667, "lines": 2, "sha256": "b128329217758cc949126fc9efe8a47910f7473266a1b4785db2a8a9a00a1069"}
+{"id": "tool-096", "kind": "uv", "command": "uv pip freeze", "characters": 1178, "lines": 67, "sha256": "caf69298b52a88b3175fa029d8bfbee58b24066318c0bccda7cf06a785518e00"}
+{"id": "tool-097", "kind": "uv", "command": "uv pip check", "characters": 118, "lines": 3, "sha256": "c82231d6a9919c6830455f04a380312f4e1084d2458cf65b742c0f47e0ba537e"}
+{"id": "tool-098", "kind": "uv", "command": "uv pip show numpy", "characters": 250, "lines": 6, "sha256": "16955329f7f0db887c04b09062052468909bf3008218d1ffb6c93fc6e02d7772"}
+{"id": "tool-099", "kind": "uv", "command": "uv pip show tokenizers", "characters": 192, "lines": 6, "sha256": "b942f6124db71a9f49314b62e1e3b6a51cae532b25166151b4106e673a7193f5"}
+{"id": "tool-100", "kind": "uv", "command": "uv pip show pytest", "characters": 197, "lines": 6, "sha256": "05bf4717ad8aea0af70f96dd6441aff77a261ebbdb7bb762e720113bc72a22b5"}
+{"id": "tool-101", "kind": "uv", "command": "uv pip show no-such-package", "characters": 104, "lines": 2, "sha256": "51e0ac44c57837f60be354d81a6612d8f988348c6060dcd5d7f5ab4af6c2b2bd"}
+{"id": "tool-102", "kind": "uv", "command": "uv pip tree --depth 1", "characters": 963, "lines": 46, "sha256": "b5f6b19923286cf76f4950117be9122408f76f5a8120999e75afbc4c2d0cb468"}
+{"id": "tool-103", "kind": "uv", "command": "uv python find", "characters": 35, "lines": 1, "sha256": "e06815db4bff347ed17150ea9a962735814eb6caa5c41b7cabc541f30eef5ef2"}
+{"id": "tool-104", "kind": "uv", "command": "uv python list --only-installed", "characters": 553, "lines": 5, "sha256": "d53a4ab1007e7143d9717d5e9e8529a6560cd560d7b7f728cc23c39faea6d1f6"}
+{"id": "tool-105", "kind": "uv", "command": "uv cache dir", "characters": 16, "lines": 1, "sha256": "5cc814ac05f3a751a2c0f9c7fa2cb5ee9b6d4f59cfb5627dc6abeaa203adad29"}
+{"id": "tool-106", "kind": "uv", "command": "uv pip install --dry-run pytest", "characters": 101, "lines": 3, "sha256": "1915d8cdf7b31e1de8ec1c8fa4d7f07c0c367f26111d62fee9e98deebaa6b115"}
+{"id": "tool-107", "kind": "uv", "command": "uv pip install --dry-run humanize", "characters": 150, "lines": 5, "sha256": "588ab6526380b56510d7e3cc75fbb30a2a8292845f0f2be61dbcae14453070f2"}
+{"id": "tool-108", "kind": "uv", "command": "uv pip compile pyproject.toml", "characters": 114, "lines": 3, "sha256": "8df6cab26e8b06c2dfa70b8ffec3391f0eea9127af2fbcf1efe5a5cfa0c365fa"}
+{"id": "tool-109", "kind": "uv", "command": "uv tool list", "characters": 19, "lines": 1, "sha256": "20cda567b969b8f9b92282deca5987031983f1e1e0e44c4e80b7dc740111324d"}
+{"id": "tool-110", "kind": "uv", "command": "uv lock --dry-run", "characters": 63, "lines": 3, "sha256": "827591515e0ca0503b22cfcbab4ff0cf08a0889bda3065b7798aeabd55383d1b"}
+{"id": "tool-111", "kind": "uv", "command": "uv version", "characters": 11, "lines": 1, "sha256": "be63ff76df7e22ad34cc644c81342a579e04795b39c1c203cd49fd5c6be5418b"}
+{"id": "tool-112", "kind": "uv", "command": "uv help version", "characters": 19508, "lines": 480, "sha256": "2178e56f27fdad7b168b5d781d5ba29bfd9203cd46992fa18efd73c63f06c329"}
+{"id": "tool-113", "kind": "shell", "command": "ls", "characters": 45, "lines": 6, "sha256": "a50b8de5248b95e949ab99e62ed1a7f02673cefea8b18751b3f5275d4f43e106"}
+{"id": "tool-114", "kind": "shell", "command": "ls -la", "characters": 661, "lines": 14, "sha256": "8a76cfb68fb065bf633d216229110f1df35b947ffa866b6b2f765708fed0e3df"}
+{"id": "tool-115", "kind": "shell", "command": "ls -R src", "characters": 184, "lines": 15, "sha256": "c905e3f58940e16dc5c7fe6895c03e7d1bc0caf1567243911738ae0f5e193ef0"}
+{"id": "tool-116", "kind": "shell", "command": "wc -l src/shop/calc.py data/stock.csv", "characters": 50, "lines": 3, "sha256": "6e3f922ac806b8c70cdad4d26e3a0fdc72afeabec597b5e7871efd61ca2af6e1"}
+{"id": "tool-117", "kind": "shell", "command": "head -2 logs/app.log", "characters": 99, "lines": 2, "sha256": "fbce5e9d70da39b2c24fecfdf246e8c5fc71d1354824c7979edd813e0e4ef8d3"}
+{"id": "tool-118", "kind": "shell", "command": "tail -1 logs/app.log", "characters": 44, "lines": 1, "sha256": "1d510ffb9d9560cfde48981448923abb4c8a691bbde1701f661ec6e5f6925198"}
+{"id": "tool-119", "kind": "shell", "command": "cat logs/app.log", "characters": 410, "lines": 8, "sha256": "c2bab532292f9acc47964e41cc66b634b6a6d274c0b2805186c0e4242531d7da"}
+{"id": "tool-120", "kind": "shell", "command": "grep -n ERROR logs/app.log", "characters": 70, "lines": 1, "sha256": "96e38aae93df4dfbaac387bcc1c429bcac978b438c3ab1dcfe109ac1e842701b"}
+{"id": "tool-121", "kind": "shell", "command": "grep -c INFO logs/app.log", "characters": 2, "lines": 1, "sha256": "06e9d52c1720fca412803e3b07c4b228ff113e303f4c7ab94665319d832bbfb7"}
+{"id": "tool-122", "kind": "shell", "command": "grep -rn def src", "characters": 287, "lines": 5, "sha256": "703f39b051721d42264dde69a822cdea71029e5387d4a6bd89e127c0d3555aad"}
+{"id": "tool-123", "kind": "shell", "command": "cat data/stock.csv", "characters": 67, "lines": 4, "sha256": "a5c16294f4229fd87bb7744be13544cb894bf17ecfa3dbb5586d34b69e78f245"}
+{"id": "tool-124", "kind": "shell", "command": "du -sh src", "characters": 8, "lines": 1, "sha256": "3104372bfa8a6e159b2dc5e37379b08b1ba7d928b9fc93af20ff550f81b09b04"}
+{"id": "tool-125", "kind": "shell", "command": "find . -name *.py", "characters": 147, "lines": 7, "sha256": "59b869c87d68d3b4a10e49eece078a1aa1b451eb3f249da87ed0b9aeb37c7de2"}
+{"id": "tool-126", "kind": "shell", "command": "sha256sum data/stock.csv", "characters": 81, "lines": 1, "sha256": "adb140223116a4fafe01307b96aefa6036f9c5786a783545f2939c3c5bc63e31"}
+{"id": "tool-127", "kind": "shell", "command": "diff src/shop/calc.py src/shop/messy.py", "characters": 562, "lines": 25, "sha256": "404e2d3d24d9c999e4bb8c39fa6aaa973416148642ce7f4137f919909fd9d5dc"}
+{"id": "tool-128", "kind": "shell", "command": "stat data/stock.csv", "characters": 406, "lines": 8, "sha256": "97c92603fbc15f638e0ab06ef55391973ee2000e47462fa8cc45519ca398f0bc"}
+{"id": "tool-129", "kind": "shell", "command": "date -u", "characters": 29, "lines": 1, "sha256": "071e94029665c9226f112f9be75889f057832e80f883b4543bba42b1f286c49b"}
+{"id": "tool-130", "kind": "shell", "command": "uname -s", "characters": 22, "lines": 1, "sha256": "d4380bb1af5a4bf925cfd21a1be95500cca8fe8bef3ab7d4dd466da6357c12ec"}
+{"id": "tool-131", "kind": "shell", "command": "cat no_such_file", "characters": 54, "lines": 1, "sha256": "ac25918838a614cf920f55c0ab0f0ce7cae46eedde8d6599f31c92d82e788361"}
+{"id": "tool-132", "kind": "shell", "command": "mkdir -v build", "characters": 42, "lines": 1, "sha256": "83ef7f92d3eba0bfed3a69bdf54eb67a9ac1be49039daabf19cd4cd518f4b7d3"}
+{"id": "tool-133", "kind": "shell", "command": "cp -v data/stock.csv build", "characters": 38, "lines": 1, "sha256": "6ffec7dc5657f1b9b426f122a7e6dccd7878f4d42720f942c3aa8dbe2eb12701"}
+{"id": "tool-134", "kind": "shell", "command": "rm -v build/stock.csv", "characters": 26, "lines": 1, "sha256": "3d7cc51f9b4ae38c291c2eba6c3c9072876da7d79112e6001edd23bf34ff03f6"}
+{"id": "tool-135", "kind": "shell", "command": "tar -cvf build/src.tar src", "characters": 285, "lines": 11, "sha256": "1fe7f6fadf23b5d26731227b245c40fa922428cc5fb848acaf4a9e71dfb3459a"}
+{"id": "tool-136", "kind": "shell", "command": "tar -tvf build/src.tar", "characters": 802, "lines": 11, "sha256": "3a80241d0ecaff7dc6ba08ac985dbcf3496f49f0fc9ca2dcb4a14d9e91e0c7e3"}
+{"id": "tool-137", "kind": "shell", "command": "gzip -v build/src.tar", "characters": 56, "lines": 1, "sha256": "4100de6a88eb42770198e42dabd70596a95039f407ba1aaa1bf6b7ebe8e7c859"}
+{"id": "tool-138", "kind": "shell", "command": "git --version", "characters": 29, "lines": 1, "sha256": "e7d2daf37a753853f8a42b01bad3d00c5619e4f1d0896393d64456e8d0f6d1af"}
+{"id": "tool-139", "kind": "shell", "command": "gh --version", "characters": 81, "lines": 2, "sha256": "55fec2ba526402883ce1898787ff24dec0d802dc65f405a805eaad15bd257dd6"}
+{"id": "tool-140", "kind": "shell", "command": "curl --version", "characters": 455, "lines": 4, "sha256": "16af30aa5492574c8617a709b4612a260c311ff204e5357769163a6a1d56a431"}
+{"id": "tool-141", "kind": "shell", "command": "node --version", "characters": 9, "lines": 1, "sha256": "2bd3183c269da2dbbc4bff7660dd06fccd60bcbb5d36ba1f6e22d0c3bb85fa84"}
+{"id": "tool-142", "kind": "shell", "command": "npm --version", "characters": 7, "lines": 1, "sha256": "ca98a1c911934c30b4d4578dae26c55cd8e4ea6b7f67d02cbfa7f5ac58693358"}
+{"id": "tool-143", "kind": "shell", "command": "echo done", "characters": 5, "lines": 1, "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2"}
+{"id": "tool-144", "kind": "shell", "command": "env -i A=1 env", "characters": 47, "lines": 1, "sha256": "3da449cdc491bef26c036b3b1eb62910cc21a10d3a6904d3cb68895526c75d5a"}
+{"id": "tool-145", "kind": "shell", "command": "python -c print('ok')", "characters": 3, "lines": 1, "sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22"}
+{"id": "tool-146", "kind": "shell", "command": "python -c print('3 files written, 0 skipped')", "characters": 27, "lines": 1, "sha256": "61cbdb356d7a15a48cde5a7dfa06a98bd1ba053331c0343aff1619db375645a9"}
+{"id": "tool-147", "kind": "shell", "command": "python -c print('{\"status\": \"ok\"}')", "characters": 17, "lines": 1, "sha256": "280720a791d8a75bf2b16a471af6ee3b9ecda12c5851c4fbbb4b2db5217d89e8"}
+{"id": "tool-148", "kind": "shell", "command": "python -c import json; print(json.dumps({'jobs': 4, 'failed': 0, 'ids': [8831, 8840]}))", "characters": 46, "lines": 1, "sha256": "ac0ba0d959e04147d79c7bb58c0a3f7deaced767097c3a6686221e83c7beca5c"}
+{"id": "tool-149", "kind": "shell", "command": "python -c print('probe q%04d ok n=%d' % (77, 5))", "characters": 19, "lines": 1, "sha256": "53bfb78fb4229042987cbf8a32f986ec73171d3bf9982cd6f7ce7f239e883f12"}
+{"id": "tool-150", "kind": "shell", "command": "python -c 1 / 0", "characters": 110, "lines": 3, "sha256": "10d41ded4a238260f538bab97ffdcb9211e216a671ec6f6d752f049a78a707d2"}
+{"id": "tool-151", "kind": "shell", "command": "python -c import no_such_module", "characters": 128, "lines": 3, "sha256": "3c003b1081a1552eab8e47a7e2759ad830f7ae69e101f12542918cc5700e3445"}
+{"id": "tool-152", "kind": "shell", "command": "python -c import time; print('elapsed', round(time.process_time(), 3))", "characters": 14, "lines": 1, "sha256": "2a0c9132075f21d1c421f70314390ec318bb2a4326a6aa9e1cc089b0cef63228"}
+{"id": "tool-153", "kind": "public JSON", "command": "gh api repos/pallets/click", "characters": 6220, "lines": 1, "sha256": "e86c68aee7d7c9ab2fcd26510e746e8ee51c1fa1cef011158e0501d2c51c4668"}
+{"id": "tool-154", "kind": "public JSON", "command": "gh api repos/psf/requests", "characters": 6103, "lines": 1, "sha256": "f3d6f852dad5769c2f044b9ea8cdcbadba093ca8e586144f5af46d179aa89371"}
+{"id": "tool-155", "kind": "public JSON", "command": "gh api repos/encode/httpx", "characters": 6132, "lines": 1, "sha256": "50ae361d2b1f537b218ebcb5aa93e1cc48ecd2e8c067d44e4fd1af3b19b1053c"}
+{"id": "tool-156", "kind": "public JSON", "command": "gh api repos/pypa/sampleproject", "characters": 6321, "lines": 1, "sha256": "af90fb8faf8905fec4c1ef5c82bb82219342e46f2888d4ac69f0dfe9b35ce90f"}
+{"id": "tool-157", "kind": "public JSON", "command": "gh api repos/python-attrs/attrs", "characters": 6484, "lines": 1, "sha256": "e2a5dac3a7703b1e98b3e0eaf98f50feab4e0b84de936db173a4992b5dc072fc"}
+{"id": "tool-158", "kind": "public JSON", "command": "gh api repos/pallets/click/languages", "characters": 29, "lines": 1, "sha256": "913517ecf88e809aecc665bdba50d3233e55239f5555fdc839ebb278414fad19"}
+{"id": "tool-159", "kind": "public JSON", "command": "gh api repos/psf/requests/languages", "characters": 33, "lines": 1, "sha256": "32bb6942eaa07dfc8113cbd7759aa5fdb31056dd8c3155f827de03c61b48cebe"}
+{"id": "tool-160", "kind": "public JSON", "command": "gh api repos/encode/httpx/languages", "characters": 30, "lines": 1, "sha256": "8c39d1516bf060f3b32cfbcc31194d29d39f392482e803fff4e0d0ff198068e5"}
+{"id": "tool-161", "kind": "public JSON", "command": "gh api repos/pypa/sampleproject/languages", "characters": 15, "lines": 1, "sha256": "dbf42b84077a897d5f8aa0acc2370e54e205cadc009b72cafc6688b736355747"}
+{"id": "tool-162", "kind": "public JSON", "command": "gh api repos/python-attrs/attrs/languages", "characters": 29, "lines": 1, "sha256": "8de78ba7ba2f4ed71173ff094c9e67328b953de60256833bc5ba9fb5a06e032d"}
+{"id": "tool-163", "kind": "public JSON", "command": "gh api repos/pallets/click/tags?per_page=3", "characters": 1189, "lines": 1, "sha256": "da921d4491977983da151e529be05a62b4c600440584eb3df25d654d85b7fa90"}
+{"id": "tool-164", "kind": "public JSON", "command": "gh api repos/psf/requests/tags?per_page=3", "characters": 1210, "lines": 1, "sha256": "7151d4a9abb4a5dfc337782d7b73096e6d98425927f0154ffe07d0d50b70ba1b"}
+{"id": "tool-165", "kind": "public JSON", "command": "gh api repos/encode/httpx/tags?per_page=3", "characters": 1224, "lines": 1, "sha256": "a9272579de8aa6695cc1c5ee2197bb5b89e9e3ab3ea6e12dd202c63ca8f7dca8"}
+{"id": "tool-166", "kind": "public JSON", "command": "gh api repos/pypa/sampleproject/tags?per_page=3", "characters": 2, "lines": 1, "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+{"id": "tool-167", "kind": "public JSON", "command": "gh api repos/python-attrs/attrs/tags?per_page=3", "characters": 1255, "lines": 1, "sha256": "12ea4dcea0e57219317c10aee4b6b3c08f352b5f92a1bf6a378ef19d8ebf103b"}
+{"id": "tool-168", "kind": "public JSON", "command": "gh api repos/pallets/click/commits?per_page=1", "characters": 4592, "lines": 1, "sha256": "88bced3b9b96d8aa667e1b4235695065388276b18c2c9ae135e24adfd4066c5f"}
+{"id": "tool-169", "kind": "public JSON", "command": "gh api repos/psf/requests/commits?per_page=1", "characters": 7042, "lines": 1, "sha256": "747d616d7a8ed9c244085d3b92233444393bd135c742f10afe8fd9cfe07ef391"}
+{"id": "tool-170", "kind": "public JSON", "command": "gh api repos/encode/httpx/commits?per_page=1", "characters": 4233, "lines": 1, "sha256": "c8dd3fa09a1c260c702dd84989887580c711a0660245e3b0f64330a2fda5fb67"}
+{"id": "tool-171", "kind": "public JSON", "command": "gh api repos/pypa/sampleproject/commits?per_page=1", "characters": 5015, "lines": 1, "sha256": "dd9b310c55da73774d1446411be8ce3e08f064a78a5d3a56c283d724500266f5"}
+{"id": "tool-172", "kind": "public JSON", "command": "gh api repos/python-attrs/attrs/commits?per_page=1", "characters": 3162, "lines": 1, "sha256": "39906fea16f7e8c59d3b03fc29aadc12784fa75452d2da78ea8b41d1d39d84fa"}
+{"id": "tool-173", "kind": "public JSON", "command": "gh api repos/pallets/click/branches?per_page=5", "characters": 595, "lines": 1, "sha256": "b0d8d72471a35c5918142f4dd030ac8ea0f6e67f5d3846c7e7e5efbbd94c05a6"}
+{"id": "tool-174", "kind": "public JSON", "command": "gh api repos/psf/requests/branches?per_page=5", "characters": 1060, "lines": 1, "sha256": "1299a60881d78df008d4732978606a52110742dbfa026cb8c753caf19378c5b2"}
+{"id": "tool-175", "kind": "public JSON", "command": "gh api repos/encode/httpx/branches?per_page=5", "characters": 1081, "lines": 1, "sha256": "2ab87936faaeaf24395e4b732eaa2fff3fa219dea2ac877dc121bca4a2f60574"}
+{"id": "tool-176", "kind": "public JSON", "command": "gh api repos/pypa/sampleproject/branches?per_page=5", "characters": 199, "lines": 1, "sha256": "ec06cdf60528670e55cf3b3660f79182c5404d34a12ef062cbc9db6a942d345a"}
+{"id": "tool-177", "kind": "public JSON", "command": "gh api repos/python-attrs/attrs/branches?per_page=5", "characters": 1044, "lines": 1, "sha256": "3b0532d0dc72cbd509016d7949024d65735c0da86176493bc378822e9c092629"}
+{"id": "tool-178", "kind": "public JSON", "command": "gh api repos/pallets/click/actions/runs?per_page=1", "characters": 12015, "lines": 1, "sha256": "beff1026bee7c0a2819b6a70ceec7f5c77c4f5a0496ac7bfef649690c6717bf1"}
+{"id": "tool-179", "kind": "public JSON", "command": "gh api repos/psf/requests/actions/runs?per_page=1", "characters": 13191, "lines": 1, "sha256": "1b6617eba02906cb158475f5c0e3d0b55532dbbdba74ceffaa119a56ed562b17"}
+{"id": "tool-180", "kind": "public JSON", "command": "gh api repos/encode/httpx/actions/runs?per_page=1", "characters": 11770, "lines": 1, "sha256": "e668e5748a616426b947624e087cce8dfc902b1fdcdeb0d10cf87ed8b86d7a33"}
+{"id": "tool-181", "kind": "public JSON", "command": "gh api repos/pypa/sampleproject/actions/runs?per_page=1", "characters": 12366, "lines": 1, "sha256": "88bf170f5af68c30257aa10cbf439f264b5a88c9054b02294acc8d1840956161"}
+{"id": "tool-182", "kind": "public JSON", "command": "gh api repos/python-attrs/attrs/actions/runs?per_page=1", "characters": 12037, "lines": 1, "sha256": "ef1b63d95452ca81660e3bfe771321fa5f33bf6705863f1cccd1daa7e3c707de"}
+{"id": "tool-183", "kind": "public JSON", "command": "gh api repos/pallets/click/license", "characters": 2974, "lines": 1, "sha256": "851027ec1fb89e2369801e50fa47e99c6d1727d061fde7f546e3004bfde0309c"}
+{"id": "tool-184", "kind": "public JSON", "command": "gh api repos/psf/requests/license", "characters": 14851, "lines": 1, "sha256": "7db94723dfe863c194a37fb706eb13fad21fcbaf42c52902e1256d9ea6313b0f"}
+{"id": "tool-185", "kind": "public JSON", "command": "gh api repos/encode/httpx/license", "characters": 3016, "lines": 1, "sha256": "20ee5d20881a1ec2aa9602025dc5ea2301c944a886a4ffcbdf77321cfb851ece"}
+{"id": "tool-186", "kind": "public JSON", "command": "gh api repos/pypa/sampleproject/license", "characters": 2410, "lines": 1, "sha256": "90c488869c95c249ea15bc258746bb3313252b4bca866f4ad7b76d0ca716c2c1"}
+{"id": "tool-187", "kind": "public JSON", "command": "gh api repos/python-attrs/attrs/license", "characters": 2418, "lines": 1, "sha256": "e0c55e098befda6cce44779ef0a77a4e96f28262ce7a567079caebe25b65e020"}
+{"id": "tool-188", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/-/package/left-pad/dist-tags", "characters": 18, "lines": 1, "sha256": "e7d703fa7ffca1ae6fcf855c970fd24dc515cee985711d0492324d48788d669f"}
+{"id": "tool-189", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/-/package/chalk/dist-tags", "characters": 40, "lines": 1, "sha256": "ebd95b6a31ce7a71e8bf63e95be938ddc525a4d817f02fdb59629ccdc118a836"}
+{"id": "tool-190", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/-/package/commander/dist-tags", "characters": 58, "lines": 1, "sha256": "afa28a9c6af9af016c6db421bf3e50fe617bd35ca35e54dedba68eba269bbbd7"}
+{"id": "tool-191", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/-/package/semver/dist-tags", "characters": 54, "lines": 1, "sha256": "5e6d8efc0500722e5938394779d4de97e178e8425d0d90a760d7b8defe8a4c60"}
+{"id": "tool-192", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/-/package/yargs/dist-tags", "characters": 308, "lines": 1, "sha256": "2e0d941f55307b5eb890c725a80a3e203146f54f5fa18ca1a0f25b9c52a721ee"}
+{"id": "tool-193", "kind": "public JSON", "command": "curl -sS https://api.npmjs.org/downloads/point/last-week/left-pad", "characters": 82, "lines": 1, "sha256": "cac7e366318f00fd7fdd56da73a339662ceb7ad7dff79f82f49585f50d8536a1"}
+{"id": "tool-194", "kind": "public JSON", "command": "curl -sS https://api.npmjs.org/downloads/point/last-week/chalk", "characters": 81, "lines": 1, "sha256": "d39e34668816a88d3be52c1a9c88bec0005b1f4ba1b0ff7a22e160114a186d3f"}
+{"id": "tool-195", "kind": "public JSON", "command": "curl -sS https://api.npmjs.org/downloads/point/last-week/commander", "characters": 85, "lines": 1, "sha256": "b2b149726d1830aed48c0c96ee9a64af988dd17d9c737bf3b9c5b36f0ace86aa"}
+{"id": "tool-196", "kind": "public JSON", "command": "curl -sS https://api.npmjs.org/downloads/point/last-week/semver", "characters": 83, "lines": 1, "sha256": "958e734ee42b2a6431d885c4403d0262732977b890a034a3600f2d1313f905a6"}
+{"id": "tool-197", "kind": "public JSON", "command": "curl -sS https://api.npmjs.org/downloads/point/last-week/yargs", "characters": 81, "lines": 1, "sha256": "fbf3b4da36ccb9d895b3768406f22b97f25db4b32ecbcd0844c337bf45bcfd7b"}
+{"id": "tool-198", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/left-pad/latest", "characters": 1554, "lines": 1, "sha256": "6827bf01ebf6b1d3b573f3c374fa2ca7405fdb7d7d54bf198acd6476592d12b1"}
+{"id": "tool-199", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/chalk/latest", "characters": 2613, "lines": 1, "sha256": "79e8065cb90667f3d798619d1e2430cd471acf084dde6b72724f1f658f7f0f43"}
+{"id": "tool-200", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/commander/latest", "characters": 2509, "lines": 1, "sha256": "ead77c1a6ec690e6264e3798997d720082f5cd24f114f89a4209acee306f6a7b"}
+{"id": "tool-201", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/semver/latest", "characters": 2710, "lines": 1, "sha256": "014af84d0591bde89b724851615d760d7994305d62b3066d33e98290b530f851"}
+{"id": "tool-202", "kind": "public JSON", "command": "curl -sS https://registry.npmjs.org/yargs/latest", "characters": 3269, "lines": 1, "sha256": "ab9d1d2c142d5d32663ccecb9c006eb4bbb25bd8366c95488165d11e9d636ee1"}
+{"id": "tool-203", "kind": "public JSON", "command": "curl -sS https://pypi.org/pypi/no-such-package-name-xyz/json", "characters": 24, "lines": 1, "sha256": "b82014934f66beeb9e05a37f65357c4b50db0349d25d68d818ed0319dd4feb40"}
+{"id": "tool-204", "kind": "public JSON", "command": "curl -sS https://pypi.org/pypi/attrs/json", "characters": 67167, "lines": 1, "sha256": "c7cea3bc3e2408d61971d2a7c8c23680bd5e1d78d96e5a26bc9564f22fa41022"}
+{"id": "tool-205", "kind": "public JSON", "command": "curl -sS https://api.github.com/zen", "characters": 76, "lines": 1, "sha256": "f27887ca1286d642ae12e1722a9d368dc0a8035d05fbeac22174ffe880323939"}
+{"id": "tool-206", "kind": "public JSON", "command": "curl -sS https://api.open-meteo.com/v1/forecast?latitude=52.5&longitude=13.4&daily=temperature_2m_max&timezone=UTC", "characters": 390, "lines": 1, "sha256": "c6a8a9cb74a24846ed28fbe4f827499a290a45db042c75d32f6dbd7960616791"}

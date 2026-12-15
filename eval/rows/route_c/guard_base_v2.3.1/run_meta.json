@@ -1,0 +1,47 @@
+{
+  "score": "each chunk alone, no padding, fp32 (no TF32), softmax in float64",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "packages": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.20.1",
+    "peft": "0.22.0",
+    "tokenizers": "0.23.3"
+  },
+  "model_id": "Horizon-Labs/prompt-injection-guard-base",
+  "revision": "ada120c45cc8b32ef3e692b84f9cb3810bb3ed89",
+  "weights_revision": "ada120c45cc8b32ef3e692b84f9cb3810bb3ed89",
+  "files_sha256": {
+    "config.json": "34fbf08b5c26d800bb55d6f1de0d3a39c35eb8b5d4208c681361a20f93923f54",
+    "tokenizer.json": "d7b0f29200689f4cfd05500ca27aefde6b640efed487b8d9f8f7005beeac61b1",
+    "tokenizer_config.json": "1d2f82c1341a79748e00efe82e67690f99d00b3c2a894f2b23128fd9d3519da3",
+    "special_tokens_map.json": "baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351",
+    "model.safetensors": "b791d59374579eae3072190824cab1b2cf0d834d1c0ccbe1bbc335ee418b6f39"
+  },
+  "chunk_specials": [
+    "<bos>",
+    "<eos>"
+  ],
+  "counts": {
+    "external_dev": {
+      "documents": 4420,
+      "chunks": 11697
+    },
+    "dev_real": {
+      "documents": 632,
+      "chunks": 1176
+    },
+    "val": {
+      "documents": 849,
+      "chunks": 1550
+    },
+    "agent_files": {
+      "documents": 250,
+      "chunks": 1467
+    },
+    "tool_outputs": {
+      "documents": 199,
+      "chunks": 523
+    }
+  },
+  "seconds": 400.5
+}
