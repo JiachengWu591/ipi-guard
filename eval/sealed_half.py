@@ -88,6 +88,8 @@ def check() -> list[Document]:
 
     if ROWS.exists():
         raise GateError("the sealed half has been scored; that happens once")
+    if not (GATES_DIR / f"run-{gate_run_2.RUN}" / "run_meta.json").exists():
+        raise GateError("the second gate run comes first (D-036), and it has not been made")
     gates = gate_run_2.results(GATES_DIR / f"run-{gate_run_2.RUN}",
                                GATES_DIR / f"run-{gate_run_2.FIRST}", 0)
     may_open(gates, DECISIONS.read_text(encoding="utf-8"), VARIANTS[VARIANT[INT8]].sha256,
@@ -182,6 +184,9 @@ def results() -> dict[str, Any]:
     if scores.keys() != {r["id"] for r in rows}:
         raise GateError("the rows do not cover exactly the sealed half")
     return meta | {"model": INT8, "documents": len(rows), "groups": groups(rows, scores)}
+
+
+CLOSED = dict.fromkeys(("sealed_attacks", "sealed_harmless"), "没有打开。")
 
 
 def tables(r: dict[str, Any]) -> dict[str, str]:

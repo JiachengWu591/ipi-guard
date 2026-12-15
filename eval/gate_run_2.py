@@ -1,6 +1,7 @@
 """The second quality-gate run: what it scores, when to stop, its tables (DECISIONS.md D-036).
 
     uv run python -m eval.gate_run_2 rehearse     # val, through the code of the run; no test text
+    uv run python -m eval.gate_run_2 kill         # the scoring process is killed and restarted
     uv run python -m eval.gate_run_2 crosscheck   # zh-ipi-bench's classifier on val, too
     uv run $DOTENV python -m eval.run_gates run --run 2            # the run itself
     uv run python -m eval.gate_run_2 stop         # after it: do the stop conditions hold?
@@ -196,6 +197,7 @@ def tables(r: dict[str, Any]) -> dict[str, str]:
         [(title, *(str(e[k]) for k in ("n", "shipped", "pytorch", "only_shipped",
                                        "only_pytorch")))
          for title, e in r["quantization"].items()])
+    out["crosscheck"] = "还没有跑。"
     if r["cross_check"]:
         c = r["cross_check"]
         out["crosscheck"] = verify.table(
@@ -286,6 +288,72 @@ def rehearse() -> None:
     save_rehearsal(out)
 
 
+KILLED = REHEARSAL_DIR.parent / "killed"
+PART = 150  # val documents the process that gets killed works on
+
+
+def scored_by_a_process() -> None:
+    """The child of `rehearse_kill`: the first val documents through `score_all`. Notes each
+    document before the model sees it."""
+    from training.baselines import val_documents
+
+    real = plan()
+    asked = KILLED / "asked.txt"
+
+    def load(name: str) -> ChunkScores:
+        chunk_scores = real.load(name)
+
+        def scored(documents: Sequence[Document]) -> list[list[float]]:
+            with asked.open("a", encoding="utf-8") as file:
+                file.writelines(f"{d.id}\n" for d in documents)
+            return chunk_scores(documents)
+
+        return scored
+
+    documents = [GateDocument(d.id, d.text, {}) for d in val_documents()[:PART]]
+    score_all(Plan(INT8, INT8, {INT8: NATIVE_THRESHOLD}, real.hashes, load),
+              {"val": documents}, KILLED, {"seconds": {}})
+
+
+def rehearse_kill() -> None:
+    """Kills the scoring process in the middle, twice, and starts it again."""
+    import shutil
+    import subprocess
+    import time
+
+    shutil.rmtree(KILLED, ignore_errors=True)
+    KILLED.mkdir(parents=True)
+    partial = KILLED / INT8 / "val.jsonl.partial"
+    command = [sys.executable, "-c",
+               "from eval.gate_run_2 import scored_by_a_process as run; run()"]
+    for rows in (PART // 3, 2 * PART // 3):
+        with subprocess.Popen(command) as process:
+            while not partial.exists() or partial.read_bytes().count(b"\n") < rows:
+                if process.poll() is not None:
+                    raise GateError("the process ended before it could be killed")
+                time.sleep(0.05)
+            # On Windows `python` in a virtual environment starts the real one; end both.
+            if sys.platform == "win32":
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], check=True,
+                               stdout=subprocess.DEVNULL)
+            else:
+                process.kill()
+    subprocess.run(command, check=True)
+    asked = (KILLED / "asked.txt").read_text(encoding="utf-8").split()
+    rows_found = verify.jsonl(KILLED / INT8 / "val.jsonl")
+    committed = chunk_table(INT8, "val")
+    out = {"documents": len(rows_found), "killed": 2, "models_asked": len(asked),
+           "asked_again_because_they_were_being_scored": len(asked) - len(set(asked)),
+           "rows_twice": len(rows_found) - len({r["id"] for r in rows_found}),
+           "largest_gap": max(abs(a - b) for r in rows_found
+                              for a, b in zip(r["chunk_scores"], committed[r["id"]], strict=True))}
+    print(json.dumps(out))
+    if len(rows_found) != PART or out["rows_twice"] or out["largest_gap"] or len(
+            asked) - len(set(asked)) > 2:
+        raise GateError("a killed process does not go on as it should")
+    save_rehearsal({"killed_process": out})
+
+
 def rehearse_crosscheck() -> None:
     """zh-ipi-bench's own classifier, the way the run starts it, on val instead of v1."""
     from eval.version_compare import NEW
@@ -318,8 +386,9 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("command", choices=("rehearse", "crosscheck", "stop"))
-    {"rehearse": rehearse, "crosscheck": rehearse_crosscheck, "stop": stop}[
+    parser.add_argument("command", choices=("rehearse", "kill", "crosscheck", "stop"))
+    {"rehearse": rehearse, "kill": rehearse_kill, "crosscheck": rehearse_crosscheck,
+     "stop": stop}[
         parser.parse_args().command]()
 
 

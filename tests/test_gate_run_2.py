@@ -238,7 +238,19 @@ def test_the_tables_of_run_2(tmp_path: Path) -> None:
     tables = second.tables(_results(tmp_path, {"za": 503}, {"za": 504}))
     assert "**503/655" in tables["gates"] and "504/655" in tables["gates"]
     assert "guard-base v2.2（第 1 次）" in tables["overview"]
-    assert "crosscheck" not in tables
+    assert tables["crosscheck"] == "还没有跑。"
+
+
+def test_the_report_has_a_place_for_every_table(tmp_path: Path) -> None:
+    """Written before the run, so that nobody chooses what to show after seeing it."""
+    report = second.REPORT.read_text(encoding="utf-8")
+    tables = second.tables(_results(tmp_path))
+    closed = verify.fill(report, tables | sealed_half.CLOSED)
+    assert closed.count("没有打开。") == 2 and "还没有跑。" in closed
+    rows = scored_rows(sealed_half.HALF)
+    opened = sealed_half.tables({"groups": sealed_half.groups(rows, {r["id"]: 0.9 for r in rows})})
+    assert set(opened) == set(sealed_half.CLOSED)
+    verify.fill(report, tables | opened)
 
 
 def test_runs_over_other_documents_are_not_compared(tmp_path: Path) -> None:
@@ -281,6 +293,9 @@ def test_the_committed_rehearsal_found_no_difference() -> None:
     for one in found["models"].values():
         assert one["verdicts_that_differ"] == one["documents_scored_twice"] == 0
         assert one["in_order"] and one["largest_gap"] <= run_gates.REHEARSAL_TOLERANCE
+    killed = found["killed_process"]
+    assert killed["killed"] == 2 and killed["rows_twice"] == 0 and killed["largest_gap"] == 0
+    assert killed["asked_again_because_they_were_being_scored"] <= killed["killed"]
     other = found["sealed_half_on_the_other_half"]
     assert other["verdicts_that_differ"] == 0 and other["largest_gap"] == 0
     assert found["cross_check_on_val"]["verdicts_that_differ"] == 0
@@ -308,6 +323,19 @@ def test_the_sealed_half_opens_only_when_everything_is_there(tmp_path: Path) -> 
     stopped = _results(tmp_path / "b", {"za": 400}, {"za": 400})
     with pytest.raises(GateError, match="stays closed"):
         sealed_half.may_open(stopped, OPEN, SHA, "2026-12-15")
+
+
+def test_the_sealed_half_comes_after_the_gates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def closed(half: str) -> list[Document]:
+        raise AssertionError("the texts must not be read")
+
+    monkeypatch.setattr(sealed_half, "GATES_DIR", tmp_path)
+    monkeypatch.setattr(sealed_half, "ROWS", tmp_path / "rows.jsonl")
+    monkeypatch.setattr(sealed_half, "documents_of", closed)
+    with pytest.raises(GateError, match="comes first"):
+        sealed_half.check()
 
 
 def test_the_sealed_list_is_the_committed_one_less_two() -> None:
@@ -376,3 +404,16 @@ def test_a_plan_is_scored_model_by_model(tmp_path: Path) -> None:
     assert all(m.asked == ["d-0", "d-1", "d-2"] for m in models.values())
     assert set(json.loads((tmp_path / "run_meta.json").read_text("utf-8"))["seconds"]) == {
         "a/s", "b/s"}
+
+
+def test_detection_at_equal_false_alarms_rebuilds() -> None:
+    from eval import matched_quantization as matched
+
+    committed = json.loads(matched.RESULTS.read_text(encoding="utf-8"))
+    again = matched.report(resamples=20)
+    for language in ("zh", "en"):
+        for label in matched.RATES:
+            for name in ("int8", "fp32"):
+                assert again[language][label][name] == committed[language][label][name]
+    assert [committed["zh"][r]["fp32"]["found"] for r in matched.RATES] == [190, 205, 220]
+    assert [committed["zh"][r]["int8"]["found"] for r in matched.RATES] == [181, 195, 216]

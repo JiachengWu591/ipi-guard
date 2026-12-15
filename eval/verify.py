@@ -656,7 +656,7 @@ def products() -> list[Product]:
     if second.exists():
         again = gate_run_2.results(second, first)
         found.append(Product(gate_run_2.GATES_RESULTS, as_json(again), gate_run_2.REPORT,
-                             gate_run_2.tables(again)))
+                             gate_run_2.tables(again) | sealed_half.CLOSED))
     if sealed_half.ROWS.exists():
         sealed = sealed_half.results()
         found.append(Product(sealed_half.RESULTS, as_json(sealed), sealed_half.REPORT,
