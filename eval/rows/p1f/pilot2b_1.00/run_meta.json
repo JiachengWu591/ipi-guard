@@ -1,0 +1,19 @@
+{
+  "score": "each chunk alone, no padding, fp32 (no TF32), softmax in float64",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "packages": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.20.1",
+    "peft": "0.22.0",
+    "tokenizers": "0.23.3"
+  },
+  "ids_sha256": "e547bf050e91b5abcf6e9c43c0d185fd20fa3e6d36ff6c4066f9e8abc3e02520",
+  "strength": 1.0,
+  "checks": {
+    "strength_0_against_guard_base": 0.0,
+    "strength_1_against_the_unmerged_adapter": 3.6651858827951855e-06,
+    "strength_1_against_guard_base": 0.9965128421366315
+  },
+  "adapter_sha256": "f3f01287eacbda078b52296afa0c63b21bcafd510a874a908367e8043d1185e5",
+  "chunks": 1467
+}
