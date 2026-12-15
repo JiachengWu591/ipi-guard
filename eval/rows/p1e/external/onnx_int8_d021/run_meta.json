@@ -1,0 +1,32 @@
+{
+  "run_at_utc": "2026-12-14T11:47:11+00:00",
+  "data_version": "p1d-1",
+  "val_jsonl_sha256": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a",
+  "dev_real_ids_sha256": "8014de28dff1690b549f4e5aa9a68bf8870f52b8281b35e695659a0e903a348f",
+  "chunking": {
+    "chunk_tokens": 512,
+    "overlap_tokens": 128,
+    "document_score": "max over chunks"
+  },
+  "python": "3.12.11",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "external_dev_ids_sha256": "392e57b3300382a303d8797e4b1c25f1835481aa487ac9330bc966cb34359124",
+  "model": "onnx_int8_d021",
+  "files": {
+    "model.onnx": "18491a17cd855b0addacb8b8a16b546d4ab3958ce34117a8ce4fd1520599c0a4"
+  },
+  "score": "each chunk alone, no padding, softmax in float64",
+  "device": "cpu (ONNX Runtime CPUExecutionProvider)",
+  "counts": {
+    "external_dev": {
+      "documents": 4420,
+      "chunks": 10293
+    }
+  },
+  "val_and_dev_real": "the committed rows of P4, eval/rows/p4/onnx_int8_d021/",
+  "seconds": 2232.3,
+  "packages": {
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  }
+}

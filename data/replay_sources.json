@@ -1,0 +1,42 @@
+{
+  "about": "Public data guard-base's model card lists as training sources, used in step 2b to rehearse what it already knows (DECISIONS.md D-028). The project owner approved exactly these three files. They are pinned to one commit and checked against their SHA-256. The texts go to data/external/replay/ (git-ignored) and are never committed.",
+  "decision": "D-028",
+  "sources": {
+    "nemotron": {
+      "name": "nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1",
+      "host": "huggingface",
+      "revision": "33cd4ae7da3c34d77f8b3c34f73e7724bf3a4578",
+      "license": "CC-BY-4.0 (attribution required)",
+      "files": {
+        "train.jsonl": {
+          "bytes": 11703379,
+          "sha256": "3329da17564a7eb287e2730fc7d6956e1f4fe51e8950ac4f110b3c37e78cf3b9"
+        }
+      }
+    },
+    "tool_response": {
+      "name": "rgeada/tool-response-injections",
+      "host": "huggingface",
+      "revision": "39050de797f2694f0d72e1086003154de1919379",
+      "license": "Apache-2.0",
+      "files": {
+        "tool_response_injections_train.csv": {
+          "bytes": 10915084,
+          "sha256": "4d7965bae0d0b1db3c50377596893923521f47a0119b0a21b83437617f387e6a"
+        }
+      }
+    },
+    "promptshield": {
+      "name": "hendzh/PromptShield",
+      "host": "huggingface",
+      "revision": "a5234cb1f5cdb256600cab64b8c961195b5e8404",
+      "license": "Apache-2.0",
+      "files": {
+        "train.json": {
+          "bytes": 12239651,
+          "sha256": "aa33c3ffcc27bd07c0a233b52f1b8c3cbdb30606ce2412da06a88b5290cdc7b6"
+        }
+      }
+    }
+  }
+}

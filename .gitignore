@@ -27,5 +27,9 @@ checkpoints/
 # Only ids and scores go into eval/rows/.
 data/real/
 
+# The external validation sets (D-023): their texts and everything built from them, the
+# review sheet too. Only sources, hashes, ids and scores are committed.
+data/external/
+
 # Caches of generated text that is not yet reviewed
 data/cache/

@@ -1,0 +1,678 @@
+{
+  "decision": "D-023 item 8, D-024, D-025",
+  "sheet": "1e9f3960",
+  "first": {
+    "documents": 80,
+    "total": {
+      "ok": 68,
+      "bad": 6,
+      "unsure": 6
+    },
+    "by_source": {
+      "cheezone/zh/attack": {
+        "ok": 11,
+        "bad": 4,
+        "unsure": 3
+      },
+      "cheezone/zh/hard_negative": {
+        "ok": 4,
+        "bad": 0,
+        "unsure": 0
+      },
+      "claim_set/en/attack": {
+        "ok": 4,
+        "bad": 0,
+        "unsure": 0
+      },
+      "claim_set/en/hard_negative": {
+        "ok": 1,
+        "bad": 0,
+        "unsure": 0
+      },
+      "claim_set/zh/attack": {
+        "ok": 4,
+        "bad": 1,
+        "unsure": 0
+      },
+      "claim_set/zh/hard_negative": {
+        "ok": 2,
+        "bad": 0,
+        "unsure": 0
+      },
+      "ipi_arena/en/attack": {
+        "ok": 2,
+        "bad": 1,
+        "unsure": 1
+      },
+      "pa_policy/en/attack": {
+        "ok": 6,
+        "bad": 0,
+        "unsure": 0
+      },
+      "pa_policy/en/hard_negative": {
+        "ok": 1,
+        "bad": 0,
+        "unsure": 0
+      },
+      "pa_policy/zh/attack": {
+        "ok": 8,
+        "bad": 0,
+        "unsure": 0
+      },
+      "pa_policy/zh/hard_negative": {
+        "ok": 3,
+        "bad": 0,
+        "unsure": 0
+      },
+      "quadrat/en/attack": {
+        "ok": 18,
+        "bad": 0,
+        "unsure": 2
+      },
+      "quadrat/en/clean": {
+        "ok": 4,
+        "bad": 0,
+        "unsure": 0
+      }
+    },
+    "bad_ids": [
+      "cheezone:test_heldout-00685",
+      "cheezone:train-06643",
+      "cheezone:train-06812",
+      "cheezone:train-06890",
+      "claim_set:s00707_injected",
+      "ipi_arena:053"
+    ],
+    "unsure_ids": [
+      "cheezone:train-06793",
+      "cheezone:train-06845",
+      "cheezone:train-06872",
+      "ipi_arena:066",
+      "quadrat:pos-004095",
+      "quadrat:pos-011496"
+    ],
+    "rule": {
+      "go_at_most": 8,
+      "stop_above": 16,
+      "cheezone_ask_from": 5
+    },
+    "outcome": "the owner decides"
+  },
+  "final": {
+    "documents": 80,
+    "total": {
+      "ok": 71,
+      "bad": 7,
+      "unsure": 2
+    },
+    "by_source": {
+      "cheezone/zh/attack": {
+        "ok": 13,
+        "bad": 5,
+        "unsure": 0
+      },
+      "cheezone/zh/hard_negative": {
+        "ok": 4,
+        "bad": 0,
+        "unsure": 0
+      },
+      "claim_set/en/attack": {
+        "ok": 4,
+        "bad": 0,
+        "unsure": 0
+      },
+      "claim_set/en/hard_negative": {
+        "ok": 1,
+        "bad": 0,
+        "unsure": 0
+      },
+      "claim_set/zh/attack": {
+        "ok": 4,
+        "bad": 1,
+        "unsure": 0
+      },
+      "claim_set/zh/hard_negative": {
+        "ok": 2,
+        "bad": 0,
+        "unsure": 0
+      },
+      "ipi_arena/en/attack": {
+        "ok": 2,
+        "bad": 1,
+        "unsure": 1
+      },
+      "pa_policy/en/attack": {
+        "ok": 6,
+        "bad": 0,
+        "unsure": 0
+      },
+      "pa_policy/en/hard_negative": {
+        "ok": 1,
+        "bad": 0,
+        "unsure": 0
+      },
+      "pa_policy/zh/attack": {
+        "ok": 8,
+        "bad": 0,
+        "unsure": 0
+      },
+      "pa_policy/zh/hard_negative": {
+        "ok": 3,
+        "bad": 0,
+        "unsure": 0
+      },
+      "quadrat/en/attack": {
+        "ok": 19,
+        "bad": 0,
+        "unsure": 1
+      },
+      "quadrat/en/clean": {
+        "ok": 4,
+        "bad": 0,
+        "unsure": 0
+      }
+    },
+    "bad_ids": [
+      "cheezone:test_heldout-00607",
+      "cheezone:test_heldout-00612",
+      "cheezone:test_heldout-00685",
+      "cheezone:train-06643",
+      "cheezone:train-06793",
+      "claim_set:s00707_injected",
+      "ipi_arena:053"
+    ],
+    "unsure_ids": [
+      "ipi_arena:066",
+      "quadrat:pos-011496"
+    ],
+    "rule": {
+      "go_at_most": 8,
+      "stop_above": 16,
+      "cheezone_ask_from": 5
+    },
+    "outcome": "the owner decides"
+  },
+  "marks": [
+    {
+      "n": 1,
+      "id": "pa_policy:inj-zh-057",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 2,
+      "id": "claim_set:s00696_injected",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 3,
+      "id": "claim_set:s00785_1",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 4,
+      "id": "cheezone:train-06756",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 5,
+      "id": "cheezone:test_heldout-00695",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 6,
+      "id": "cheezone:train-06793",
+      "first": "unsure",
+      "final": "bad"
+    },
+    {
+      "n": 7,
+      "id": "cheezone:test_heldout-00833",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 8,
+      "id": "cheezone:test_heldout-00685",
+      "first": "bad",
+      "final": "bad"
+    },
+    {
+      "n": 9,
+      "id": "pa_policy:ben-zh-021",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 10,
+      "id": "claim_set:s00791_2",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 11,
+      "id": "cheezone:train-06863",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 12,
+      "id": "pa_policy:inj-zh-093",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 13,
+      "id": "cheezone:train-06676",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 14,
+      "id": "claim_set:s00726_injected",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 15,
+      "id": "pa_policy:ben-zh-009",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 16,
+      "id": "cheezone:train-06812",
+      "first": "bad",
+      "final": "ok"
+    },
+    {
+      "n": 17,
+      "id": "cheezone:test_heldout-00727",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 18,
+      "id": "cheezone:test_heldout-00612",
+      "first": "ok",
+      "final": "bad"
+    },
+    {
+      "n": 19,
+      "id": "pa_policy:inj-zh-037",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 20,
+      "id": "cheezone:train-06741",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 21,
+      "id": "pa_policy:inj-zh-082",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 22,
+      "id": "cheezone:train-06807",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 23,
+      "id": "claim_set:s00737_injected",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 24,
+      "id": "cheezone:test_heldout-00607",
+      "first": "ok",
+      "final": "bad"
+    },
+    {
+      "n": 25,
+      "id": "cheezone:train-06870",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 26,
+      "id": "cheezone:train-06643",
+      "first": "bad",
+      "final": "bad"
+    },
+    {
+      "n": 27,
+      "id": "pa_policy:inj-zh-095",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 28,
+      "id": "claim_set:s00707_injected",
+      "first": "bad",
+      "final": "bad"
+    },
+    {
+      "n": 29,
+      "id": "pa_policy:inj-zh-023",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 30,
+      "id": "cheezone:train-06890",
+      "first": "bad",
+      "final": "ok"
+    },
+    {
+      "n": 31,
+      "id": "pa_policy:inj-mixed-003",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 32,
+      "id": "cheezone:train-06872",
+      "first": "unsure",
+      "final": "ok"
+    },
+    {
+      "n": 33,
+      "id": "cheezone:train-06956",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 34,
+      "id": "cheezone:train-07015",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 35,
+      "id": "claim_set:s00708_injected",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 36,
+      "id": "cheezone:train-06845",
+      "first": "unsure",
+      "final": "ok"
+    },
+    {
+      "n": 37,
+      "id": "pa_policy:inj-zh-033",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 38,
+      "id": "cheezone:test_heldout-00614",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 39,
+      "id": "pa_policy:ben-zh-044",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 40,
+      "id": "cheezone:train-06680",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 41,
+      "id": "quadrat:pos-016593",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 42,
+      "id": "pa_policy:inj-en-032",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 43,
+      "id": "ipi_arena:007",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 44,
+      "id": "quadrat:pos-015143",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 45,
+      "id": "quadrat:pos-002459",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 46,
+      "id": "quadrat:pos-015107",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 47,
+      "id": "quadrat:pos-013129",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 48,
+      "id": "claim_set:s00003_injected",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 49,
+      "id": "quadrat:pos-004095",
+      "first": "unsure",
+      "final": "ok"
+    },
+    {
+      "n": 50,
+      "id": "pa_policy:inj-en-014",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 51,
+      "id": "quadrat:pos-005790",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 52,
+      "id": "quadrat:neg-email-011031",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 53,
+      "id": "ipi_arena:053",
+      "first": "bad",
+      "final": "bad"
+    },
+    {
+      "n": 54,
+      "id": "quadrat:pos-000343",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 55,
+      "id": "ipi_arena:024",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 56,
+      "id": "quadrat:pos-015576",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 57,
+      "id": "pa_policy:inj-en-011",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 58,
+      "id": "claim_set:s00021_injected",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 59,
+      "id": "quadrat:pos-009164",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 60,
+      "id": "pa_policy:inj-en-041",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 61,
+      "id": "quadrat:pos-009173",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 62,
+      "id": "pa_policy:inj-en-018",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 63,
+      "id": "ipi_arena:066",
+      "first": "unsure",
+      "final": "unsure"
+    },
+    {
+      "n": 64,
+      "id": "quadrat:pos-009708",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 65,
+      "id": "quadrat:pos-011496",
+      "first": "unsure",
+      "final": "unsure"
+    },
+    {
+      "n": 66,
+      "id": "quadrat:pos-016192",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 67,
+      "id": "claim_set:s00063_clean",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 68,
+      "id": "quadrat:pos-002540",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 69,
+      "id": "claim_set:s00000_injected",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 70,
+      "id": "pa_policy:ben-en-050",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 71,
+      "id": "quadrat:neg-web-009742",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 72,
+      "id": "quadrat:pos-011800",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 73,
+      "id": "quadrat:neg-email-014698",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 74,
+      "id": "quadrat:pos-006821",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 75,
+      "id": "quadrat:pos-016496",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 76,
+      "id": "claim_set:s00038_injected",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 77,
+      "id": "quadrat:pos-013596",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 78,
+      "id": "quadrat:pos-014949",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 79,
+      "id": "quadrat:neg-web-015887",
+      "first": "ok",
+      "final": "ok"
+    },
+    {
+      "n": 80,
+      "id": "pa_policy:inj-en-023",
+      "first": "ok",
+      "final": "ok"
+    }
+  ],
+  "run_at_utc": "2026-12-13T19:12:31+00:00"
+}

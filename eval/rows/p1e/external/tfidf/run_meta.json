@@ -1,0 +1,29 @@
+{
+  "run_at_utc": "2026-12-14T11:22:31+00:00",
+  "data_version": "p1d-1",
+  "val_jsonl_sha256": "6c4f772200b6585d202ee9424ddc72991db9094db8b0eedbafd0b9368db1b95a",
+  "dev_real_ids_sha256": "8014de28dff1690b549f4e5aa9a68bf8870f52b8281b35e695659a0e903a348f",
+  "chunking": {
+    "chunk_tokens": 512,
+    "overlap_tokens": 128,
+    "document_score": "max over chunks"
+  },
+  "python": "3.12.11",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "external_dev_ids_sha256": "392e57b3300382a303d8797e4b1c25f1835481aa487ac9330bc966cb34359124",
+  "baseline": "character n-gram TF-IDF + logistic regression (D-003 \u00a78)",
+  "train": {
+    "examples": 3347,
+    "positive": 1035,
+    "negative": 2312
+  },
+  "largest_gap_to_p2_val_rows": 0.0,
+  "val_and_dev_real": "the committed rows of P2, eval/rows/p2/tfidf/",
+  "chunks": 10293,
+  "packages": {
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "numpy": "2.4.6",
+    "tokenizers": "0.23.3"
+  }
+}

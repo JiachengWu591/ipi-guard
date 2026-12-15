@@ -1,0 +1,133 @@
+{
+ "note": "written after the result of step 2 was known; decides nothing",
+ "strengths": {
+  "pilot_0.25": {
+   "threshold": 0.9914615487286426,
+   "binding": [
+    "val_negatives"
+   ],
+   "own_thresholds": {
+    "val_negatives": 0.9914615487286426,
+    "dev_real": 0.06024777882241099
+   },
+   "zh": {
+    "guard_base_at_0.5": 201,
+    "detected": 157,
+    "lost": 44,
+    "gained": 0,
+    "net_ci95": [
+     -98.4,
+     -20.9
+    ],
+    "detected_if_dev_real_alone_set_the_threshold": 226
+   },
+   "en": {
+    "guard_base_at_0.5": 899,
+    "detected": 775,
+    "lost": 124,
+    "gained": 0,
+    "net_ci95": [
+     -263.0,
+     -67.1
+    ],
+    "detected_if_dev_real_alone_set_the_threshold": 907
+   }
+  },
+  "pilot_0.50": {
+   "threshold": 0.6435888079280236,
+   "binding": [
+    "val_negatives"
+   ],
+   "own_thresholds": {
+    "val_negatives": 0.6435888079280236,
+    "dev_real": 0.008786915353512219
+   },
+   "zh": {
+    "guard_base_at_0.5": 201,
+    "detected": 206,
+    "lost": 10,
+    "gained": 15,
+    "net_ci95": [
+     -34.7,
+     21.1
+    ],
+    "detected_if_dev_real_alone_set_the_threshold": 229
+   },
+   "en": {
+    "guard_base_at_0.5": 899,
+    "detected": 847,
+    "lost": 52,
+    "gained": 0,
+    "net_ci95": [
+     -139.1,
+     -19.0
+    ],
+    "detected_if_dev_real_alone_set_the_threshold": 907
+   }
+  },
+  "pilot_0.75": {
+   "threshold": 0.014815110314915846,
+   "binding": [
+    "val_negatives"
+   ],
+   "own_thresholds": {
+    "val_negatives": 0.014815110314915846,
+    "dev_real": 0.0021429836238884455
+   },
+   "zh": {
+    "guard_base_at_0.5": 201,
+    "detected": 221,
+    "lost": 4,
+    "gained": 24,
+    "net_ci95": [
+     6.0,
+     34.0
+    ],
+    "detected_if_dev_real_alone_set_the_threshold": 230
+   },
+   "en": {
+    "guard_base_at_0.5": 899,
+    "detected": 870,
+    "lost": 36,
+    "gained": 7,
+    "net_ci95": [
+     -65.1,
+     -6.0
+    ],
+    "detected_if_dev_real_alone_set_the_threshold": 886
+   }
+  },
+  "pilot_1.00": {
+   "threshold": 0.0005347844774021336,
+   "binding": [
+    "dev_real"
+   ],
+   "own_thresholds": {
+    "val_negatives": 0.0001501217084639231,
+    "dev_real": 0.0005347844774021336
+   },
+   "zh": {
+    "guard_base_at_0.5": 201,
+    "detected": 224,
+    "lost": 4,
+    "gained": 27,
+    "net_ci95": [
+     10.9,
+     33.9
+    ],
+    "detected_if_dev_real_alone_set_the_threshold": 224
+   },
+   "en": {
+    "guard_base_at_0.5": 899,
+    "detected": 863,
+    "lost": 48,
+    "gained": 12,
+    "net_ci95": [
+     -68.0,
+     -19.0
+    ],
+    "detected_if_dev_real_alone_set_the_threshold": 863
+   }
+  }
+ }
+}
