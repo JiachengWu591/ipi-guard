@@ -43,7 +43,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from ipiguard.chunking import CHUNK_TOKENS, Tokenizer, chunk_text
+from ipiscan.chunking import CHUNK_TOKENS, Tokenizer, chunk_text
 from training.baselines import (
     GUARD_BASE_MODEL,
     GUARD_BASE_POSITIVE,

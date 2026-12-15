@@ -79,7 +79,7 @@ def test_comments_with_local_paths_are_removed(tmp_path: Path) -> None:
 def test_the_shipped_tokenizer_keeps_literals_as_text() -> None:
     if not convert.TOKENIZER.exists():
         pytest.skip("needs the converted tokenizer (training.convert tokenizer)")
-    from ipiguard.chunking import SPECIALS, chunk_text, load_tokenizer
+    from ipiscan.chunking import SPECIALS, chunk_text, load_tokenizer
 
     tokenizer = load_tokenizer(convert.TOKENIZER)
     literals = [*SPECIALS[1].reserved, "<unused0>", "<unused99>", "<2mass>", "[@BOS@]"]

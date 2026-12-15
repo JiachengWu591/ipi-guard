@@ -189,7 +189,7 @@ def transformers_config() -> dict[str, Any]:
     transformers registers the named special tokens as added tokens when it loads the
     file, and added tokens are cut out of raw text. `split_special_tokens` turns that
     off, which is what D-011 requires. Loading `tokenizer.json` with the `tokenizers`
-    library alone, as ipiguard does, needs no such switch.
+    library alone, as ipiscan does, needs no such switch.
     """
     return {
         "backend": "tokenizers",

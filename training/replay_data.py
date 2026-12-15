@@ -54,7 +54,7 @@ from eval.external_sets import (
     read_jsonl,
     write_jsonl,
 )
-from ipiguard.chunking import Tokenizer, chunk_text
+from ipiscan.chunking import Tokenizer, chunk_text
 from training.contamination import THRESHOLD, Text, real_test_texts, test_texts
 
 ROOT = Path(__file__).resolve().parents[1]

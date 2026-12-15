@@ -13,7 +13,7 @@ What the baselines are for (PROJECT_SPEC §3.3, §4.6; IMPLEMENTATION_PROMPTS "P
   (`Horizon-Labs/prompt-injection-guard-base` at the revision P0 used).
 
 Evaluation is per document, the way the product scores (PROJECT_SPEC §4.4): every
-document is cut by `ipiguard.chunking.chunk_text` (512 tokens, 128 shared), every chunk
+document is cut by `ipiscan.chunking.chunk_text` (512 tokens, 128 shared), every chunk
 is scored, and the document's score is the highest chunk score (`training.metrics`).
 
 The TF-IDF baseline (settings fixed in `TFIDF` before it was first run):
@@ -29,7 +29,7 @@ The TF-IDF baseline (settings fixed in `TFIDF` before it was first run):
 reports only val AUROC. It is there to show how much the check depends on these choices;
 the check itself uses `TFIDF`.
 
-guard-base is scored with `ipiguard.chunking` on its own tokenizer: its `<bos>` and
+guard-base is scored with `ipiscan.chunking` on its own tokenizer: its `<bos>` and
 `<eos>` stand where mDeBERTa has `[CLS]` and `[SEP]`, so each chunk is `<bos>`, at most
 510 tokens of the document, `<eos>`. The score of a chunk is the softmax probability of
 its `INJECTION` label. This is not the window zh-ipi-bench used for D-009 (2048 tokens,
@@ -59,7 +59,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-from ipiguard.chunking import (
+from ipiscan.chunking import (
     CHUNK_TOKENS,
     CLS_TOKEN,
     OVERLAP_TOKENS,

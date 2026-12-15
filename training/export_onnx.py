@@ -19,7 +19,7 @@ The model is the one DECISIONS.md D-020 names (P3b seed 1). Steps, in this order
    Two files: `onnx_int8`, the default setting, which loses too much AUROC on val and may
    not be used; and `onnx_int8_d021`, the file that ships (D-021), where the 12 MatMuls that
    bring the feed-forward layers back down stay in fp32 (eval/quantization_study.py).
-4. `score`: every val and dev-real document, cut by `ipiguard.chunking`, one chunk per call,
+4. `score`: every val and dev-real document, cut by `ipiscan.chunking`, one chunk per call,
    no padding, softmax in float64 (D-003 §7), with ONNX Runtime on the CPU.
 5. `report`: val AUROC against the PyTorch model, detections and false positives at the
    threshold each file gets from the rule of D-003 §5, and whether it may be used
@@ -42,7 +42,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from ipiguard.chunking import chunk_text, load_tokenizer
+from ipiscan.chunking import chunk_text, load_tokenizer
 from training import metrics
 from training.baselines import (
     Document,

@@ -37,7 +37,7 @@ from eval.external_compare import (
     strength_name,
 )
 from eval.external_sets import IDS, load_items, read_jsonl
-from ipiguard.chunking import chunk_text, load_tokenizer
+from ipiscan.chunking import chunk_text, load_tokenizer
 from training.baselines import (
     GUARD_BASE_FIRST,
     GUARD_BASE_LAST,

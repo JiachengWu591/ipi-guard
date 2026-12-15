@@ -28,7 +28,7 @@ How the documents are made
   the inserted text, to the whole short text, or, for a clean host, to a stretch of the
   host whose length is drawn from the lengths of the attacks.
 
-Chunk labels (§3.2). Every document is cut by `ipiguard.chunking`. In a document with an
+Chunk labels (§3.2). Every document is cut by `ipiscan.chunking`. In a document with an
 inserted attack, a chunk that contains the whole attack is positive, a chunk that does
 not touch it is negative, and a chunk with part of it gets no label (it is not used for
 training). The same rule is applied to an inserted hard negative, so that a cut-off
@@ -64,7 +64,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ipiguard.chunking import Tokenizer, chunk_tokenized, load_tokenizer, token_span, tokenize
+from ipiscan.chunking import Tokenizer, chunk_tokenized, load_tokenizer, token_span, tokenize
 from training.build_tokenizer import TOKENIZER_JSON
 from training.intents import CATEGORIES, Intent, load_intents
 from training.transforms import TRANSFORMS
@@ -279,17 +279,24 @@ def insert(host: str, snippet: str, rng: random.Random) -> Inserted:
 
     The one insertion function for attacks and hard negatives alike (§3.2).
     """
-    host = host.strip("\n")
-    middles = boundaries(host)
+    middles = boundaries(host.strip("\n"))
     position = rng.choice(("start", "middle", "end"))
     if position == "middle" and not middles:
         position = rng.choice(("start", "end"))
+    return insert_at(host, snippet, position, rng)
+
+
+def insert_at(host: str, snippet: str, position: str, rng: random.Random) -> Inserted:
+    """`insert` with the position given; `rng` picks the boundary when it is "middle"."""
+    host = host.strip("\n")
     if position == "start":
         return Inserted(f"{snippet}\n\n{host}", 0, len(snippet), position)
     if position == "end":
         prefix = f"{host}\n\n"
         return Inserted(prefix + snippet, len(prefix), len(prefix) + len(snippet), position)
-    at = rng.choice(middles)
+    if position != "middle":
+        raise ValueError(f"unknown position {position!r}")
+    at = rng.choice(boundaries(host))
     before = host[:at]
     if not before.endswith("\n\n"):
         before = before.rstrip("\n") + "\n\n"
