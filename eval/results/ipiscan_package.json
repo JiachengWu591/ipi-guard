@@ -1,0 +1,37 @@
+{
+ "variant": "int8",
+ "command_line": {
+  "int8": {
+   "starts": 7,
+   "median_s": 1.99,
+   "slowest_s": 2.14,
+   "first_s": 2.34,
+   "peak_memory_mb": 809.3
+  },
+  "fp32": {
+   "starts": 7,
+   "median_s": 3.91,
+   "slowest_s": 4.41,
+   "first_s": 4.26,
+   "peak_memory_mb": 2084.4
+  }
+ },
+ "package_against_evaluation": {
+  "val": {
+   "chunks": 1550,
+   "largest_gap": 0.0
+  },
+  "dev_real": {
+   "chunks": 1176,
+   "largest_gap": 0.0
+  },
+  "agent_files": {
+   "chunks": 1467,
+   "largest_gap": 0.0
+  },
+  "tool_outputs": {
+   "chunks": 523,
+   "largest_gap": 0.0
+  }
+ }
+}

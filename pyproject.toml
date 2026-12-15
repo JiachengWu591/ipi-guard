@@ -9,10 +9,10 @@ license-files = ["LICENSE"]
 requires-python = ">=3.11"
 # Two dependencies and no torch (PROJECT_SPEC §1). numpy comes with onnxruntime, and
 # huggingface_hub, which fetches the model, with tokenizers.
-# onnxruntime: 1.23.0 is the first version whose CPU provider has the `Attention` operator of
-# ONNX opset 23, which the model uses (D-033).
+# onnxruntime: the int8 file gives the scores it was evaluated with from 1.30.0 on. Versions from
+# 1.23.0 run it too and give others; the package refuses them when it starts (D-035).
 dependencies = [
-    "onnxruntime>=1.23.0",
+    "onnxruntime>=1.30.0",
     "tokenizers>=0.22.0",
 ]
 

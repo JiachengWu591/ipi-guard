@@ -8,8 +8,9 @@ trained by this project (DECISIONS.md D-033 in the repository). Two files hold t
 
 Every file is checked against the SHA-256 below each time it is loaded, wherever it came from.
 A file that differs is refused. After loading, a few fixed texts are scored and compared with
-the scores recorded for this file: on processors without VNNI instructions int8 arithmetic can
-overflow and give other scores without any error. A model that fails is refused too.
+the scores recorded for this file. int8 arithmetic is not the same everywhere: ONNX Runtime
+before 1.30 gives other scores for the int8 file, and on processors without VNNI instructions it
+can overflow, both without any error. A model that fails is refused too.
 """
 
 from __future__ import annotations
@@ -182,8 +183,8 @@ def self_check(model: Model, recorded: Sequence[dict[str, Any]],
             raise ModelError(
                 "on this machine the model does not give its recorded scores (off by "
                 f"{' and '.join(f'{gap:.3f}' for gap in gaps)}). This happens with the int8 "
-                "file on processors without VNNI instructions; try the fp32 file (variant "
-                "'fp32')")
+                "file on ONNX Runtime before 1.30 and can happen on older processors; update "
+                "onnxruntime or use the fp32 file (variant 'fp32')")
 
 
 def load(variant: str = DEFAULT_VARIANT, model_dir: str | Path | None = None, threads: int = 0,

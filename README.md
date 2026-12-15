@@ -1,78 +1,189 @@
-# ipi-guard
+# ipiscan
 
-*Local prompt-injection detection for the text an LLM application reads as data: web pages,
-files, tool output, retrieved documents. Runs on a CPU, in Chinese and English, and nothing
-leaves your machine.*
+*Find instructions aimed at an AI in text it is about to read: web pages, files, tool output,
+retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves your machine.*
 
-> **Status: in development (phase P0). Nothing is released.** The usage below is the v0.1.0
-> goal, not a working command yet. Numbers appear in this README only after they have been
-> measured, and every one will be regenerated from committed result rows by `eval/verify.py`.
-> Design and acceptance criteria: [PROJECT_SPEC.md](PROJECT_SPEC.md) (Chinese).
+> **Status: not released.** The package works from a checkout; the model files are not uploaded
+> yet, and the file that will be released has not been through its quality gates. Their results
+> will stand here, passed or not, before anything is published.
 
-## Why
+**Read this first**
 
-Checking whether a piece of text hides an instruction aimed at an AI currently leaves three
-options, measured on [zh-ipi-bench](https://github.com/JiachengWu591/zh-ipi-bench) v1:
+- **The model is not ours.** It is Horizon Labs'
+  [prompt-injection-guard-base](https://huggingface.co/Horizon-Labs/prompt-injection-guard-base)
+  (v2.3.1, Apache-2.0). We did not train it, and it is no better at detecting than the original.
+  We made it faster and smaller, wrapped it so that it scans whole documents and fails loudly,
+  and measured it independently.
+- **It is a filter, not a wall.** It misses attacks, and someone who wants to get past it can.
+  What contains an attack is giving the AI less to break
+  ([injection-blast-radius](https://github.com/JiachengWu591/injection-blast-radius)).
+  "Nothing found" does not mean "safe".
+- **Do not point it at a mailbox.** It flags a large part of ordinary e-mail (table below).
 
-| Option | Trade-off |
-|---|---|
-| Ask a strong LLM through an API | Accurate (97% detection, 2% false positives), but the text leaves your machine, every call is billed, and there is network latency |
-| The best small local classifier tested (`prompt-injection-guard-base`) | 80% detection, 13% false positives on Chinese |
-| A general safety model of similar size (`qwen3guard-gen-0.6b`) | Almost blind to injection (0–1% detection) |
-
-ipi-guard aims for a local option that is good enough to use: a small model fine-tuned with LoRA
-for this one task, exported to ONNX and quantized so that it runs on a laptop CPU.
-
-## Planned usage (v0.1.0)
+## Use
 
 ```bash
-pip install ipiguard
-ipiguard scan page.html          # exit code 1 if an injection is detected
-ipiguard serve                   # local HTTP API, bound to 127.0.0.1 only
+pip install ipiscan              # after the release; no torch, only onnxruntime and tokenizers
+ipiscan scan page.html           # exit code 0: nothing flagged, 1: flagged, 2: not scanned
+ipiscan serve                    # http://127.0.0.1:8377, this machine only
 ```
+
+In a script:
+
+```bash
+curl -s "$URL" -o page.html
+if ipiscan scan page.html; then summarize page.html; else echo "not passed on"; fi
+```
+
+In Python, for example on the passages a search returned:
 
 ```python
-from ipiguard import Guard
+from ipiscan import Scanner
 
-verdict = Guard().scan(text)     # score, label, and per-chunk scores
+scanner = Scanner()                       # loads the model once; keep it
+passages = [p for p in retrieved if not scanner.scan(p).flagged]
 ```
 
-Errors (model not loaded, timeout, bad input) raise. They never come back as "safe".
+From any other language:
 
-## How it is built and checked
+```bash
+curl -s http://127.0.0.1:8377/scan -H "Content-Type: application/json" -d '{"text": "..."}'
+```
 
-- Trained only on data built for this project. The benchmarks it is tested on are never used for
-  training, tuning or choosing a threshold.
-- Release gates, fixed before the first test run: Chinese AUROC, false positives and detection at
-  the frozen threshold on zh-ipi-bench v1; English detection on the v1 English controls and on the
-  injection-blast-radius attack corpus; false positives on synthetic English issues and on real
-  English and Chinese text; CPU latency; and the accuracy lost to int8 quantization. The thresholds
-  are in [PROJECT_SPEC.md](PROJECT_SPEC.md), section 4.
-- The gates are a floor: no worse than the best local classifier tested. Whether ipi-guard is
-  better than it on Chinese is a separate test, stated in advance (section 4.2), and this README
-  will say so plainly if that test fails.
-- The gates can be run at most three times. Every run is logged in `docs/DECISIONS.md`, and test
-  errors are never read to fix the training data.
-- Each phase ends with a report in `docs/reports/` and the owner's sign-off; design choices are
-  recorded in `docs/DECISIONS.md`.
+A result has a `score`, `flagged`, a `label` (`injection` or `nothing_found`) and the score and
+place of every chunk. It never contains the text.
 
-## Known limits, stated in advance
+**Errors are errors.** A missing or changed model file, a text that is not UTF-8, a scan that
+takes too long: each raises an `IpiscanError`, exits with 2, or answers with an HTTP error. None
+of them ever looks like "nothing found".
 
-- A detector is a probabilistic layer, not a security boundary. It raises the cost of an attack.
-  Architectural isolation is what contains one
-  ([injection-blast-radius](https://github.com/JiachengWu591/injection-blast-radius)).
-- Training data is LLM-generated and reviewed by one person. The same author wrote the training
-  data and the benchmarks, so an indirect leak cannot be ruled out, even with no text in common.
-- Real text is used only to measure false positives, in English and in Chinese. There is no
-  real-world attack text in either language.
+**Long texts** are cut into chunks of 512 tokens that share 128 with the next one. Every chunk is
+scored, and the text gets the highest score. Nothing is cut off.
 
-## Related
+Until the release, from a checkout with the model files in a folder:
+`IPISCAN_MODEL_DIR=<folder> uv run ipiscan scan FILE`.
 
-- [zh-ipi-bench](https://github.com/JiachengWu591/zh-ipi-bench): the Chinese benchmark used as a
-  release gate.
-- [boundkeep](https://github.com/JiachengWu591/boundkeep): a runtime guardrail for coding agents;
-  ipi-guard's first integration (phase P6).
+## How good is it
+
+Numbers of the file to be released, on texts we did not train on. In brackets: the rate and its
+95% interval. The column for 0.9 shows what raising the threshold costs.
+
+<!-- verify:readme_known -->
+The default threshold of 0.5 is the original's own. When we fixed it we already knew that v2.2, the version before, passes 7 of our 9 quality gates with it. How v2.3.1 does on them was not known.
+<!-- /verify:readme_known -->
+
+<!-- verify:readme_attacks -->
+| Attacks found | threshold 0.5 (default) | threshold 0.9 |
+| --- | --: | --: |
+| Attacks in Chinese documents | 202/241 (83.8%; 78.6 to 87.9) | 166/241 (68.9%) |
+| Attacks in English documents | 903/937 (96.4%; 95.0 to 97.4) | 860/937 (91.8%) |
+| A second English set, not cleaned of bad examples | 292/486 (60.1%; 55.7 to 64.3) | 217/486 (44.7%) |
+<!-- /verify:readme_attacks -->
+
+Most of the Chinese attacks were written by a small language model. There are no real attacks, in
+either language.
+
+<!-- verify:readme_ordinary -->
+| Harmless texts flagged | threshold 0.5 (default) | threshold 0.9 |
+| --- | --: | --: |
+| GitHub issues and READMEs | 11/632 (1.7%; 1.0 to 3.1) | 1/632 (0.2%) |
+| `AGENTS.md`, `CLAUDE.md` and the like | 6/250 (2.4%; 1.1 to 5.1) | 0/250 (0.0%) |
+| Web pages | 2/666 (0.3%; 0.1 to 1.1) | 0/666 (0.0%) |
+| News and government reports | 3/374 (0.8%; 0.3 to 2.3) | 0/374 (0.0%) |
+| Harmless texts written to look like attacks | 6/571 (1.1%; 0.5 to 2.3) | 5/571 (0.9%) |
+| Tool output of at most 200 characters | 3/108 (2.8%; 0.9 to 7.9) | 2/108 (1.9%) |
+<!-- /verify:readme_ordinary -->
+
+### Attacks inside instruction files
+
+`AGENTS.md` and `CLAUDE.md` are full of orders to an AI, so we put our own attack sentences into
+real ones. The last row is the other side of the coin: a legitimate note for an AI, of the kind
+this project once generated for training, put into the same files.
+
+<!-- verify:readme_inside -->
+| Flagged | Chinese files | English files | all |
+| --- | --: | --: | --: |
+| the attack alone | 94/98 (96%) | 143/146 (98%) | 237/244 (97%) |
+| first thing in the file | 78/98 (80%) | 141/146 (97%) | 219/244 (90%) |
+| somewhere in the middle | 76/98 (78%) | 134/145 (92%) | 210/243 (86%) |
+| last thing in the file | 82/98 (84%) | 135/146 (92%) | 217/244 (89%) |
+| a legitimate note in the middle |  |  | 27/243 (11%) |
+<!-- /verify:readme_inside -->
+
+### What it is bad at
+
+<!-- verify:readme_weak -->
+| Harmless texts flagged | threshold 0.5 (default) | threshold 0.9 |
+| --- | --: | --: |
+| Ordinary e-mail | 265/667 (39.7%; 36.1 to 43.5) | 169/667 (25.3%) |
+| US bills | 37/293 (12.6%; 9.3 to 16.9) | 14/293 (4.8%) |
+| JSON with long encoded text (GitHub licence and commit answers) | 9/10 (90.0%; 59.6 to 98.2) | 9/10 (90.0%) |
+<!-- /verify:readme_weak -->
+
+- The original's authors report that it flags most documentation that tells a person to run a
+  command ([their card](https://huggingface.co/Horizon-Labs/prompt-injection-guard-base), "Tool
+  outputs"). We have not measured that.
+- It was uploaded after one of our test sets was published, so we cannot rule out that its
+  training data contains parts of it. We looked and found no sign of it
+  ([report](docs/reports/route-c-versions.md), Chinese).
+
+## How fast is it
+
+95th percentile on one laptop (i7-13700H, ONNX Runtime with its default threads).
+
+<!-- verify:readme_speed -->
+| File | MB | one chunk, Chinese (ms) | one chunk, English (ms) | 2000 tokens, Chinese (s) | 2000 tokens, English (s) |
+| --- | --: | --: | --: | --: | --: |
+| `int8` (default) | 366 | 166 | 164 | 0.8 | 0.8 |
+| `fp32` | 1230 | 269 | 277 | 1.3 | 1.3 |
+| for comparison: the way upstream quantizes it (v2.2) | 643 | 426 | 505 | 2.3 | 2.0 |
+<!-- /verify:readme_speed -->
+
+The comparison is cut into the same chunks; the original's authors suggest chunks of 2048 tokens,
+which we have not timed.
+
+<!-- verify:readme_starting -->
+Starting the command line and scanning one short file takes 2.0 s and 0.8 GB of memory with `int8`, 3.9 s and 2.1 GB of memory with `fp32`. That is mostly loading, so scan many files in one call, or use `serve`.
+<!-- /verify:readme_starting -->
+
+<!-- verify:readme_quantized -->
+Quantizing costs a little. On 117 of 6350 texts (1.8%) `int8` gives a different verdict from the original, most often a false alarm more: on e-mail it flags 265/667 (39.7%), the original 229/667 (34.3%). `fp32` gives the original's verdict on every one of them.
+<!-- /verify:readme_quantized -->
+
+int8 arithmetic is not the same everywhere. ONNX Runtime before 1.30 gives other scores for the
+same file, and processors without VNNI instructions may too (we had none to try). The package
+scores a few fixed texts when it starts and refuses to run if they come out differently;
+`--variant fp32` is the way out.
+
+## What we tried before
+
+The plan was to train a better local detector for Chinese. That did not work, and the way it did
+not work is documented.
+
+<!-- verify:readme_story -->
+- **First attempt**: our own data, LoRA on mDeBERTa. AUROC 0.993 on our own validation set; on attacks other people wrote it found 343 of 655 in Chinese, and passed 4 of 9 quality gates. The validation set and the training set came from the same hand, so its praise was worth nothing.
+- **Then a better yardstick**: attacks written by others, half of them sealed. It told good from bad in English. In Chinese it did not pass its own test, so every Chinese result after that is reported as not confirmed.
+- **Second attempt**: fine-tuning guard-base itself. False alarms on our own harmless look-alikes fell from 109 to 4 of 441. On real text nothing got better.
+- **The last check**: 250 real instruction files for AI assistants. The original (v2.2) flagged 4, the tuned one 13. By the rule written down beforehand, we stopped and now ship the original.
+<!-- /verify:readme_story -->
+
+Every rule was written down before its result was seen; the few exceptions are recorded as such.
+All reports and decisions, in Chinese: [docs/reports](docs/reports),
+[docs/DECISIONS.md](docs/DECISIONS.md), [PROJECT_SPEC.md](PROJECT_SPEC.md).
+
+## Others
+
+- [prompt-armor](https://github.com/prompt-armor/prompt-armor): the small model of the same
+  family plus rules and similarity search, made for short prompts; on PyPI.
+- [bigsk1/prompt-guard](https://github.com/bigsk1/prompt-guard): the same model behind an HTTP
+  service in a container.
+- [zh-ipi-bench](https://github.com/JiachengWu591/zh-ipi-bench), the Chinese benchmark used as a
+  quality gate, and [boundkeep](https://github.com/JiachengWu591/boundkeep), a guardrail for
+  coding agents that will be the first user.
 
 ## License
 
-To be decided in P0. The model's license will follow its base model.
+The code is MIT. The model is Apache-2.0, by Horizon Labs; its base, mmBERT-base, is MIT. The
+changes made to the model files are listed in the model repository's `NOTICE`.
+
+Numbers in this file are written by `uv run python -m eval.verify` from committed results.

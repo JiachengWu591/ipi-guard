@@ -414,7 +414,7 @@ train = [
 
 [package.metadata]
 requires-dist = [
-    { name = "onnxruntime", specifier = ">=1.23.0" },
+    { name = "onnxruntime", specifier = ">=1.30.0" },
     { name = "tokenizers", specifier = ">=0.22.0" },
 ]
 

@@ -7,7 +7,8 @@ Both take the latest run there are rows of; `--run <n>` picks another one.
 
 Reads `eval/rows/p4/gates/run-<n>/` (eval/run_gates.py), the val and dev-real rows the
 thresholds come from, and the guard-base rows of P0. Writes `eval/results/p4_gates.json`
-and the tables in docs/reports/P4.md, each between two marker lines:
+and the tables in docs/reports/P4.md and README.md (eval/readme.py), each between two marker
+lines:
 
     <!-- verify:NAME -->
     ...
@@ -28,6 +29,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from eval import readme as readme_tables
 from training import metrics
 from training.baselines import (
     NATIVE_THRESHOLD,
@@ -648,12 +650,16 @@ def main() -> None:
         json.loads(EXPORT.read_text(encoding="utf-8")),
     )
     blocks = tables(r, latency)
+    readme, readme_blocks = readme_tables.README, readme_tables.blocks()
     if args.check:
         if RESULTS.read_text(encoding="utf-8") != text:
             raise VerifyError(f"{RESULTS} is not what the rows give")
         report = REPORT.read_text(encoding="utf-8")
         if fill(report, blocks) != report:
             raise VerifyError(f"a table in {REPORT} is not what the rows give")
+        shown = readme.read_text(encoding="utf-8")
+        if fill(shown, readme_blocks) != shown:
+            raise VerifyError("a number in README.md is not what the results give")
         print("every committed number can be rebuilt from the rows")
         return
     RESULTS.write_text(text, encoding="utf-8", newline="\n")
@@ -661,6 +667,8 @@ def main() -> None:
         REPORT.write_text(
             fill(REPORT.read_text(encoding="utf-8"), blocks), encoding="utf-8", newline="\n"
         )
+    readme.write_text(fill(readme.read_text(encoding="utf-8"), readme_blocks), encoding="utf-8",
+                      newline="\n")
     print(blocks["gates"])
     print(f"\n{r['gates_passed']} of {len(r['gates'][r['shipped']])} gates passed")
 
