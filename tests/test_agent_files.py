@@ -111,6 +111,13 @@ def test_the_search_keeps_names_and_commits_only() -> None:
     assert len(asked) == 2 * 6 * 4 + 1  # a second page only where the first one was full
 
 
+def test_a_hash_sign_in_a_file_name_does_not_hide_the_commit() -> None:
+    where = "https://api.github.com/repositories/1/contents/.cursor/rules/c#.mdc?ref=0a1b"
+    assert agents.commit_of(where) == "0a1b"
+    with pytest.raises(agents.DrawError, match="no commit"):
+        agents.commit_of("https://api.github.com/repositories/1/contents/x")
+
+
 def test_stars_skip_forks_and_repositories_that_are_gone() -> None:
     def gh(arguments: Sequence[str]) -> Any:
         assert arguments[0] == "graphql" and 'owner: "a"' in arguments[2]

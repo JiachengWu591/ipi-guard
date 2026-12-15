@@ -34,6 +34,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import subprocess
 import time
 import urllib.parse
@@ -138,6 +139,18 @@ class Candidate:
     kind: str
 
 
+COMMIT = re.compile(r"[?&]ref=([0-9a-f]+)$")
+
+
+def commit_of(url: str) -> str:
+    """The commit at the end of a search result's address. Not through `urlsplit`: GitHub
+    leaves a `#` in a file name as it is, and the rest would count as a fragment."""
+    found = COMMIT.search(url)
+    if found is None:
+        raise DrawError(f"no commit in {url}")
+    return found[1]
+
+
 def search(gh: Gh = run_gh, pause: Callable[[float], None] = time.sleep) -> list[Candidate]:
     """Where such files are. Only names, paths and commits are kept."""
     found: dict[tuple[str, str], Candidate] = {}
@@ -149,9 +162,8 @@ def search(gh: Gh = run_gh, pause: Callable[[float], None] = time.sleep) -> list
                                  "-F", f"per_page={PAGE_SIZE}", "-F", f"page={page}"])
                     items = (answer or {}).get("items", [])
                     for item in items:
-                        ref = urllib.parse.parse_qs(urllib.parse.urlsplit(item["url"]).query)
                         one = Candidate(item["repository"]["full_name"], item["path"],
-                                        ref["ref"][0], kind)
+                                        commit_of(item["url"]), kind)
                         found.setdefault((one.repo.lower(), one.path), one)
                     pause(SEARCH_INTERVAL_S)
                     if len(items) < PAGE_SIZE:
