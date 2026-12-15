@@ -1,0 +1,8 @@
+{
+  "ids_sha256": "e547bf050e91b5abcf6e9c43c0d185fd20fa3e6d36ff6c4066f9e8abc3e02520",
+  "files": {
+    "model.onnx": "18491a17cd855b0addacb8b8a16b546d4ab3958ce34117a8ce4fd1520599c0a4"
+  },
+  "device": "cpu (ONNX Runtime CPUExecutionProvider)",
+  "chunks": 1517
+}

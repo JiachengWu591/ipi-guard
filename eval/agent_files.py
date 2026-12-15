@@ -550,6 +550,12 @@ def rate(flagged: int, files: int) -> dict[str, Any]:
             "ci95": [round(x, 4) for x in wilson(flagged, files)]}
 
 
+def has_the_exact_name(kind: str, path: str) -> bool:
+    """`filename:` in GitHub's search also finds names that only contain the word, such as
+    `google-gemini.md`. The draw did not check this; it was seen after the scoring."""
+    return kind == ".cursor/rules" or path.rsplit("/", 1)[-1] == kind
+
+
 def report() -> dict[str, Any]:
     rows = read_jsonl(IDS)
     at = thresholds()
@@ -565,6 +571,7 @@ def report() -> dict[str, Any]:
 
     kinds = sorted({row["kind"] for row in rows})
     guard_base, ours = flagged[GUARD_BASE_NAME], flagged[CANDIDATE]
+    exact = [row["id"] for row in rows if has_the_exact_name(row["kind"], row["path"])]
     return {
         "decision": "D-029",
         "rule": {"guard_base_flags_at_least": f"{USEFUL_FROM[0]}%",
@@ -580,6 +587,14 @@ def report() -> dict[str, Any]:
             "score_quantiles": {name: {f"{q:.2f}": quantile(sorted(scores[name].values()), q)
                                        for q in (0.05, 0.25, 0.5, 0.75, 0.9, 0.95)}
                                 for name in MODELS},
+        },
+        # Two checks of the result, thought of after the scores were seen. Not in the decision.
+        "added_after_scoring": {
+            "files_with_the_exact_name_only": {
+                name: rate(sum(i in flagged[name] for i in exact), len(exact))
+                for name in MODELS},
+            "candidate_at_the_threshold_of_guard_base": rate(
+                sum(scores[CANDIDATE][i] > at[GUARD_BASE_NAME] for i in ids), len(ids)),
         },
     }
 

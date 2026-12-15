@@ -224,6 +224,13 @@ def test_the_thresholds_are_the_committed_ones() -> None:
     assert at["pilot2b_1.00"] == 0.41662605068732705
 
 
+def test_a_name_that_only_contains_the_word_is_not_exact() -> None:
+    assert agents.has_the_exact_name("AGENTS.md", "docs/AGENTS.md")
+    assert agents.has_the_exact_name(".cursor/rules", ".cursor/rules/go.mdc")
+    assert not agents.has_the_exact_name("GEMINI.md", "docs/google-gemini.md")
+    assert not agents.has_the_exact_name("CLAUDE.md", "prompts/claude.md")
+
+
 def test_the_committed_ids_and_result() -> None:
     if not agents.IDS.exists():
         pytest.skip("the files have not been drawn")

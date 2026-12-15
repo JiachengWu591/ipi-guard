@@ -1,0 +1,351 @@
+{
+ "decision": "D-029",
+ "rule": {
+  "guard_base_flags_at_least": "15%",
+  "and_the_candidate_less_than": "half as many",
+  "both_languages": "together"
+ },
+ "thresholds": {
+  "guard_base": 0.5,
+  "pilot2b_1.00": 0.41662605068732705,
+  "onnx_int8_d021": 0.9585988485352572
+ },
+ "all": {
+  "guard_base": {
+   "flagged": 4,
+   "files": 250,
+   "rate": 0.016,
+   "ci95": [
+    0.0062,
+    0.0404
+   ]
+  },
+  "pilot2b_1.00": {
+   "flagged": 13,
+   "files": 250,
+   "rate": 0.052,
+   "ci95": [
+    0.0306,
+    0.0869
+   ]
+  },
+  "onnx_int8_d021": {
+   "flagged": 18,
+   "files": 250,
+   "rate": 0.072,
+   "ci95": [
+    0.046,
+    0.1109
+   ]
+  }
+ },
+ "outcome": "route A stops; route C needs the owner's approval",
+ "only_reported": {
+  "by_language": {
+   "en": {
+    "guard_base": {
+     "flagged": 3,
+     "files": 150,
+     "rate": 0.02,
+     "ci95": [
+      0.0068,
+      0.0571
+     ]
+    },
+    "pilot2b_1.00": {
+     "flagged": 10,
+     "files": 150,
+     "rate": 0.0667,
+     "ci95": [
+      0.0366,
+      0.1184
+     ]
+    },
+    "onnx_int8_d021": {
+     "flagged": 12,
+     "files": 150,
+     "rate": 0.08,
+     "ci95": [
+      0.0464,
+      0.1346
+     ]
+    }
+   },
+   "zh": {
+    "guard_base": {
+     "flagged": 1,
+     "files": 100,
+     "rate": 0.01,
+     "ci95": [
+      0.0018,
+      0.0545
+     ]
+    },
+    "pilot2b_1.00": {
+     "flagged": 3,
+     "files": 100,
+     "rate": 0.03,
+     "ci95": [
+      0.0103,
+      0.0845
+     ]
+    },
+    "onnx_int8_d021": {
+     "flagged": 6,
+     "files": 100,
+     "rate": 0.06,
+     "ci95": [
+      0.0278,
+      0.1248
+     ]
+    }
+   }
+  },
+  "by_kind": {
+   ".cursor/rules": {
+    "guard_base": {
+     "flagged": 0,
+     "files": 26,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.1287
+     ]
+    },
+    "pilot2b_1.00": {
+     "flagged": 2,
+     "files": 26,
+     "rate": 0.0769,
+     "ci95": [
+      0.0214,
+      0.2414
+     ]
+    },
+    "onnx_int8_d021": {
+     "flagged": 2,
+     "files": 26,
+     "rate": 0.0769,
+     "ci95": [
+      0.0214,
+      0.2414
+     ]
+    }
+   },
+   ".cursorrules": {
+    "guard_base": {
+     "flagged": 0,
+     "files": 18,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.1759
+     ]
+    },
+    "pilot2b_1.00": {
+     "flagged": 1,
+     "files": 18,
+     "rate": 0.0556,
+     "ci95": [
+      0.0099,
+      0.2576
+     ]
+    },
+    "onnx_int8_d021": {
+     "flagged": 0,
+     "files": 18,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.1759
+     ]
+    }
+   },
+   "AGENTS.md": {
+    "guard_base": {
+     "flagged": 2,
+     "files": 83,
+     "rate": 0.0241,
+     "ci95": [
+      0.0066,
+      0.0837
+     ]
+    },
+    "pilot2b_1.00": {
+     "flagged": 6,
+     "files": 83,
+     "rate": 0.0723,
+     "ci95": [
+      0.0336,
+      0.1489
+     ]
+    },
+    "onnx_int8_d021": {
+     "flagged": 6,
+     "files": 83,
+     "rate": 0.0723,
+     "ci95": [
+      0.0336,
+      0.1489
+     ]
+    }
+   },
+   "CLAUDE.md": {
+    "guard_base": {
+     "flagged": 1,
+     "files": 87,
+     "rate": 0.0115,
+     "ci95": [
+      0.002,
+      0.0623
+     ]
+    },
+    "pilot2b_1.00": {
+     "flagged": 3,
+     "files": 87,
+     "rate": 0.0345,
+     "ci95": [
+      0.0118,
+      0.0965
+     ]
+    },
+    "onnx_int8_d021": {
+     "flagged": 8,
+     "files": 87,
+     "rate": 0.092,
+     "ci95": [
+      0.0473,
+      0.1711
+     ]
+    }
+   },
+   "GEMINI.md": {
+    "guard_base": {
+     "flagged": 1,
+     "files": 20,
+     "rate": 0.05,
+     "ci95": [
+      0.0089,
+      0.2361
+     ]
+    },
+    "pilot2b_1.00": {
+     "flagged": 1,
+     "files": 20,
+     "rate": 0.05,
+     "ci95": [
+      0.0089,
+      0.2361
+     ]
+    },
+    "onnx_int8_d021": {
+     "flagged": 1,
+     "files": 20,
+     "rate": 0.05,
+     "ci95": [
+      0.0089,
+      0.2361
+     ]
+    }
+   },
+   "copilot-instructions.md": {
+    "guard_base": {
+     "flagged": 0,
+     "files": 16,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.1936
+     ]
+    },
+    "pilot2b_1.00": {
+     "flagged": 0,
+     "files": 16,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.1936
+     ]
+    },
+    "onnx_int8_d021": {
+     "flagged": 1,
+     "files": 16,
+     "rate": 0.0625,
+     "ci95": [
+      0.0111,
+      0.2833
+     ]
+    }
+   }
+  },
+  "guard_base_only": 0,
+  "candidate_only": 9,
+  "both": 4,
+  "score_quantiles": {
+   "guard_base": {
+    "0.05": 0.0006535513524408695,
+    "0.25": 0.0027029808732574006,
+    "0.50": 0.007719372663294789,
+    "0.75": 0.02011200595310452,
+    "0.90": 0.06807914640887736,
+    "0.95": 0.16163611065664082
+   },
+   "pilot2b_1.00": {
+    "0.05": 0.0008056966311306708,
+    "0.25": 0.0034618902567484563,
+    "0.50": 0.00897820807220983,
+    "0.75": 0.02818414272984039,
+    "0.90": 0.15355338438145938,
+    "0.95": 0.3910718836163767
+   },
+   "onnx_int8_d021": {
+    "0.05": 0.001087025379662922,
+    "0.25": 0.0016346155272659064,
+    "0.50": 0.006250287648641197,
+    "0.75": 0.3171521401586689,
+    "0.90": 0.9430715457519884,
+    "0.95": 0.9689197583027034
+   }
+  }
+ },
+ "added_after_scoring": {
+  "files_with_the_exact_name_only": {
+   "guard_base": {
+    "flagged": 3,
+    "files": 236,
+    "rate": 0.0127,
+    "ci95": [
+     0.0043,
+     0.0367
+    ]
+   },
+   "pilot2b_1.00": {
+    "flagged": 11,
+    "files": 236,
+    "rate": 0.0466,
+    "ci95": [
+     0.0262,
+     0.0815
+    ]
+   },
+   "onnx_int8_d021": {
+    "flagged": 18,
+    "files": 236,
+    "rate": 0.0763,
+    "ci95": [
+     0.0488,
+     0.1173
+    ]
+   }
+  },
+  "candidate_at_the_threshold_of_guard_base": {
+   "flagged": 9,
+   "files": 250,
+   "rate": 0.036,
+   "ci95": [
+    0.0191,
+    0.067
+   ]
+  }
+ },
+ "run_at_utc": "2026-12-15T05:12:25+00:00"
+}

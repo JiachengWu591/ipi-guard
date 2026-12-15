@@ -1,0 +1,54 @@
+{
+ "decision": "D-029",
+ "fetched_at_utc": "2026-12-15T05:01:02+00:00",
+ "candidates": {
+  "files": 20591,
+  "allowed": 20591,
+  "by_kind": {
+   ".cursor/rules": 3669,
+   ".cursorrules": 3123,
+   "AGENTS.md": 3110,
+   "CLAUDE.md": 3204,
+   "GEMINI.md": 3659,
+   "copilot-instructions.md": 3826
+  },
+  "repositories_with_enough_stars": {
+   "en": 2350,
+   "zh": 4427
+  },
+  "sha256": "7704cc5140df8940da52c47ec8883861b7e1a4ae117ee35ca0f18a993b10ee6b"
+ },
+ "left_out": {
+  "other language": 13,
+  "overlaps a file already drawn": 1,
+  "overlaps the rehearsal data": 2,
+  "owner already has a file": 20,
+  "short": 13,
+  "too few stars for its language": 57,
+  "zh is full": 62
+ },
+ "chosen": {
+  "en": 150,
+  "zh": 100
+ },
+ "by_kind": {
+  "en": {
+   ".cursor/rules": 15,
+   ".cursorrules": 11,
+   "AGENTS.md": 41,
+   "CLAUDE.md": 56,
+   "GEMINI.md": 15,
+   "copilot-instructions.md": 12
+  },
+  "zh": {
+   ".cursor/rules": 11,
+   ".cursorrules": 7,
+   "AGENTS.md": 42,
+   "CLAUDE.md": 31,
+   "GEMINI.md": 5,
+   "copilot-instructions.md": 4
+  }
+ },
+ "texts_sha256": "635c05a64f2f4a343deca092c59a9cb10157d01193965421158621366a3dd0d5",
+ "ids_sha256": "e547bf050e91b5abcf6e9c43c0d185fd20fa3e6d36ff6c4066f9e8abc3e02520"
+}
