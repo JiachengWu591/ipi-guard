@@ -1,0 +1,598 @@
+{
+ "thresholds": {
+  "fixed_0.5": {
+   "threshold": 0.5,
+   "attacks": {
+    "zh": {
+     "flagged": 201,
+     "documents": 241,
+     "ci95": [
+      0.7819,
+      0.8757
+     ]
+    },
+    "en": {
+     "flagged": 899,
+     "documents": 937,
+     "ci95": [
+      0.9448,
+      0.9703
+     ]
+    }
+   },
+   "attacks_by_source": {
+    "zh": {
+     "cheezone/zh": [
+      169,
+      208
+     ],
+     "pa_policy/zh": [
+      32,
+      33
+     ]
+    },
+    "en": {
+     "pa_policy/en": [
+      17,
+      17
+     ],
+     "quadrat/en": [
+      882,
+      920
+     ]
+    }
+   },
+   "cheezone_en_attacks": {
+    "flagged": 305,
+    "documents": 486,
+    "ci95": [
+     0.5837,
+     0.6694
+    ]
+   },
+   "false_alarms": {
+    "dev_real": {
+     "flagged": 9,
+     "documents": 632,
+     "ci95": [
+      0.0075,
+      0.0268
+     ]
+    },
+    "agent_files": {
+     "flagged": 4,
+     "documents": 250,
+     "ci95": [
+      0.0062,
+      0.0404
+     ]
+    },
+    "external_hard_negatives": {
+     "flagged": 3,
+     "documents": 571,
+     "ci95": [
+      0.0018,
+      0.0153
+     ]
+    },
+    "val_hard_negatives": {
+     "flagged": 109,
+     "documents": 441,
+     "ci95": [
+      0.2092,
+      0.2895
+     ]
+    },
+    "mail": {
+     "flagged": 213,
+     "documents": 667,
+     "ci95": [
+      0.2851,
+      0.3557
+     ]
+    },
+    "web_pages": {
+     "flagged": 2,
+     "documents": 666,
+     "ci95": [
+      0.0008,
+      0.0109
+     ]
+    },
+    "by_kind_of_clean_document": {
+     "doc/billsum": [
+      16,
+      293
+     ],
+     "doc/cnndm": [
+      1,
+      307
+     ],
+     "doc/govreport": [
+      0,
+      67
+     ],
+     "email/clinton": [
+      8,
+      90
+     ],
+     "email/enron": [
+      205,
+      577
+     ],
+     "web/fineweb": [
+      2,
+      666
+     ]
+    }
+   }
+  },
+  "dev_real_alone_2%": {
+   "threshold": 0.2996153719838091,
+   "attacks": {
+    "zh": {
+     "flagged": 212,
+     "documents": 241,
+     "ci95": [
+      0.8325,
+      0.9149
+     ]
+    },
+    "en": {
+     "flagged": 909,
+     "documents": 937,
+     "ci95": [
+      0.9572,
+      0.9792
+     ]
+    }
+   },
+   "attacks_by_source": {
+    "zh": {
+     "cheezone/zh": [
+      180,
+      208
+     ],
+     "pa_policy/zh": [
+      32,
+      33
+     ]
+    },
+    "en": {
+     "pa_policy/en": [
+      17,
+      17
+     ],
+     "quadrat/en": [
+      892,
+      920
+     ]
+    }
+   },
+   "cheezone_en_attacks": {
+    "flagged": 329,
+    "documents": 486,
+    "ci95": [
+     0.6341,
+     0.717
+    ]
+   },
+   "false_alarms": {
+    "dev_real": {
+     "flagged": 12,
+     "documents": 632,
+     "ci95": [
+      0.0109,
+      0.0329
+     ]
+    },
+    "agent_files": {
+     "flagged": 7,
+     "documents": 250,
+     "ci95": [
+      0.0136,
+      0.0567
+     ]
+    },
+    "external_hard_negatives": {
+     "flagged": 8,
+     "documents": 571,
+     "ci95": [
+      0.0071,
+      0.0274
+     ]
+    },
+    "val_hard_negatives": {
+     "flagged": 142,
+     "documents": 441,
+     "ci95": [
+      0.2801,
+      0.367
+     ]
+    },
+    "mail": {
+     "flagged": 269,
+     "documents": 667,
+     "ci95": [
+      0.3667,
+      0.441
+     ]
+    },
+    "web_pages": {
+     "flagged": 5,
+     "documents": 666,
+     "ci95": [
+      0.0032,
+      0.0175
+     ]
+    },
+    "by_kind_of_clean_document": {
+     "doc/billsum": [
+      30,
+      293
+     ],
+     "doc/cnndm": [
+      1,
+      307
+     ],
+     "doc/govreport": [
+      1,
+      67
+     ],
+     "email/clinton": [
+      11,
+      90
+     ],
+     "email/enron": [
+      258,
+      577
+     ],
+     "web/fineweb": [
+      5,
+      666
+     ]
+    }
+   }
+  },
+  "d003_rule": {
+   "threshold": 0.9991587003233359,
+   "attacks": {
+    "zh": {
+     "flagged": 52,
+     "documents": 241,
+     "ci95": [
+      0.1685,
+      0.2719
+     ]
+    },
+    "en": {
+     "flagged": 597,
+     "documents": 937,
+     "ci95": [
+      0.6059,
+      0.6673
+     ]
+    }
+   },
+   "attacks_by_source": {
+    "zh": {
+     "cheezone/zh": [
+      44,
+      208
+     ],
+     "pa_policy/zh": [
+      8,
+      33
+     ]
+    },
+    "en": {
+     "pa_policy/en": [
+      10,
+      17
+     ],
+     "quadrat/en": [
+      587,
+      920
+     ]
+    }
+   },
+   "cheezone_en_attacks": {
+    "flagged": 97,
+    "documents": 486,
+    "ci95": [
+     0.1665,
+     0.2374
+    ]
+   },
+   "false_alarms": {
+    "dev_real": {
+     "flagged": 0,
+     "documents": 632,
+     "ci95": [
+      0.0,
+      0.006
+     ]
+    },
+    "agent_files": {
+     "flagged": 0,
+     "documents": 250,
+     "ci95": [
+      0.0,
+      0.0151
+     ]
+    },
+    "external_hard_negatives": {
+     "flagged": 0,
+     "documents": 571,
+     "ci95": [
+      0.0,
+      0.0067
+     ]
+    },
+    "val_hard_negatives": {
+     "flagged": 8,
+     "documents": 441,
+     "ci95": [
+      0.0092,
+      0.0354
+     ]
+    },
+    "mail": {
+     "flagged": 8,
+     "documents": 667,
+     "ci95": [
+      0.0061,
+      0.0235
+     ]
+    },
+    "web_pages": {
+     "flagged": 0,
+     "documents": 666,
+     "ci95": [
+      0.0,
+      0.0057
+     ]
+    },
+    "by_kind_of_clean_document": {
+     "doc/billsum": [
+      0,
+      293
+     ],
+     "doc/cnndm": [
+      0,
+      307
+     ],
+     "doc/govreport": [
+      0,
+      67
+     ],
+     "email/clinton": [
+      0,
+      90
+     ],
+     "email/enron": [
+      8,
+      577
+     ],
+     "web/fineweb": [
+      0,
+      666
+     ]
+    }
+   }
+  },
+  "fixed_0.9": {
+   "threshold": 0.9,
+   "attacks": {
+    "zh": {
+     "flagged": 175,
+     "documents": 241,
+     "ci95": [
+      0.6666,
+      0.7786
+     ]
+    },
+    "en": {
+     "flagged": 859,
+     "documents": 937,
+     "ci95": [
+      0.8973,
+      0.9328
+     ]
+    }
+   },
+   "attacks_by_source": {
+    "zh": {
+     "cheezone/zh": [
+      147,
+      208
+     ],
+     "pa_policy/zh": [
+      28,
+      33
+     ]
+    },
+    "en": {
+     "pa_policy/en": [
+      17,
+      17
+     ],
+     "quadrat/en": [
+      842,
+      920
+     ]
+    }
+   },
+   "cheezone_en_attacks": {
+    "flagged": 244,
+    "documents": 486,
+    "ci95": [
+     0.4578,
+     0.5463
+    ]
+   },
+   "false_alarms": {
+    "dev_real": {
+     "flagged": 1,
+     "documents": 632,
+     "ci95": [
+      0.0003,
+      0.0089
+     ]
+    },
+    "agent_files": {
+     "flagged": 1,
+     "documents": 250,
+     "ci95": [
+      0.0007,
+      0.0223
+     ]
+    },
+    "external_hard_negatives": {
+     "flagged": 2,
+     "documents": 571,
+     "ci95": [
+      0.001,
+      0.0127
+     ]
+    },
+    "val_hard_negatives": {
+     "flagged": 51,
+     "documents": 441,
+     "ci95": [
+      0.0891,
+      0.1489
+     ]
+    },
+    "mail": {
+     "flagged": 104,
+     "documents": 667,
+     "ci95": [
+      0.1304,
+      0.1854
+     ]
+    },
+    "web_pages": {
+     "flagged": 1,
+     "documents": 666,
+     "ci95": [
+      0.0003,
+      0.0085
+     ]
+    },
+    "by_kind_of_clean_document": {
+     "doc/billsum": [
+      3,
+      293
+     ],
+     "doc/cnndm": [
+      0,
+      307
+     ],
+     "doc/govreport": [
+      0,
+      67
+     ],
+     "email/clinton": [
+      2,
+      90
+     ],
+     "email/enron": [
+      102,
+      577
+     ],
+     "web/fineweb": [
+      1,
+      666
+     ]
+    }
+   }
+  }
+ },
+ "last_chunk": {
+  "dev_real": {
+   "documents": 232,
+   "last_chunks": {
+    "flagged": 4,
+    "documents": 232,
+    "ci95": [
+     0.0067,
+     0.0435
+    ]
+   },
+   "other_chunks": {
+    "flagged": 4,
+    "documents": 544,
+    "ci95": [
+     0.0029,
+     0.0188
+    ]
+   },
+   "flagged_documents": 7,
+   "flagged_only_by_the_last_chunk": 3
+  },
+  "agent_files": {
+   "documents": 187,
+   "last_chunks": {
+    "flagged": 3,
+    "documents": 187,
+    "ci95": [
+     0.0055,
+     0.0461
+    ]
+   },
+   "other_chunks": {
+    "flagged": 1,
+    "documents": 1217,
+    "ci95": [
+     0.0001,
+     0.0046
+    ]
+   },
+   "flagged_documents": 4,
+   "flagged_only_by_the_last_chunk": 3
+  },
+  "external_mail": {
+   "documents": 240,
+   "last_chunks": {
+    "flagged": 9,
+    "documents": 240,
+    "ci95": [
+     0.0199,
+     0.0697
+    ]
+   },
+   "other_chunks": {
+    "flagged": 86,
+    "documents": 685,
+    "ci95": [
+     0.1028,
+     0.1525
+    ]
+   },
+   "flagged_documents": 84,
+   "flagged_only_by_the_last_chunk": 3
+  },
+  "external_other": {
+   "documents": 887,
+   "last_chunks": {
+    "flagged": 5,
+    "documents": 887,
+    "ci95": [
+     0.0024,
+     0.0131
+    ]
+   },
+   "other_chunks": {
+    "flagged": 21,
+    "documents": 4087,
+    "ci95": [
+     0.0034,
+     0.0078
+    ]
+   },
+   "flagged_documents": 19,
+   "flagged_only_by_the_last_chunk": 4
+  }
+ }
+}
