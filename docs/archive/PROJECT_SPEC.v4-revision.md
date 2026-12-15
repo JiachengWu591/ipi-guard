@@ -1,6 +1,6 @@
 # 规格 v4 改了什么（给项目所有者读，目标 40 分钟）
 
-> **等批准。** 批准之前按 v3 执行，不转换模型、不写包。v3 原文在同目录 `PROJECT_SPEC.v3.md`。改动照 `docs/reports/route-c-plan.md` 第 4 节的表。
+> **已批准**（项目所有者，2026-12-15，D-032）。批准时另外加了第 4.7 节（只看一次的一半怎么用），改了第 0、6 节各一处说法。v3 原文在同目录 `PROJECT_SPEC.v3.md`。改动照 `docs/reports/route-c-plan.md` 第 4 节的表。
 
 **一句话**：不再训练自己的模型，改成把 Horizon Labs 的 guard-base 转成更快更小的文件，做成 `ipiscan` 包。质量门一道不少、一个不降。
 
@@ -32,8 +32,7 @@
 1. **切块规则**（每块 512 token、重叠 128）原来写在第 3.2 节，那一节整个移走了。我把它原样挪到第 5 节，没有改数字。
 2. **Python 的类名**：规格里原来是 `Guard()`。方案说换掉，没说换成什么，我写了 `Scanner()`。
 
-## 想改但没有动，等你说
+## 当时想改但没有动的
 
-1. **`CLAUDE.md`**：它是约束会话自己的规则，只有你能改。v4 批准后建议把"阈值只在自己的 val 和 dev-real 上定。dev-real 也不进训练。"
-   换成"阈值固定 0.5，不再调（D-030）。dev-real 也不进训练。"包改名以后，把 `src/ipiguard/chunking.py` 换成 `src/ipiscan/chunking.py`。
-2. **`docs/项目书.md`、`IMPLEMENTATION_PROMPTS.md`、`README.md`** 还是旧说法（微调、`ipiguard`）。仓库是公开的。建议 v4 批准后一起改，排在写包那一步。
+1. **`CLAUDE.md`**：**已处理。** 阈值一句改成"阈值固定 0.5，不再调（D-030）"（提交 `9913773`）。切块文件的路径等目录真的改名以后再改。
+2. **`docs/项目书.md`、`IMPLEMENTATION_PROMPTS.md`、`README.md`** 还是旧说法（微调、`ipiguard`）。**已同意**在写包那一步一起改。
