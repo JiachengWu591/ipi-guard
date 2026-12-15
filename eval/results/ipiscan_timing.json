@@ -1,0 +1,107 @@
+{
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+  "logical_cores": 20,
+  "physical_cores": 14,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.11",
+  "packages": {
+   "torch": "2.14.1+cu126",
+   "transformers": "5.20.1",
+   "tokenizers": "0.23.3",
+   "onnx": "1.23.2",
+   "onnxruntime": "1.32.0",
+   "numpy": "2.4.6"
+  }
+ },
+ "timings": {
+  "ipiscan_fp32": {
+   "chunk": {
+    "zh": {
+     "runs": 50,
+     "p50_ms": 263.27,
+     "p95_ms": 268.78,
+     "mean_ms": 263.28,
+     "min_ms": 255.37,
+     "max_ms": 275.46
+    },
+    "en": {
+     "runs": 50,
+     "p50_ms": 272.69,
+     "p95_ms": 277.31,
+     "mean_ms": 273.34,
+     "min_ms": 269.16,
+     "max_ms": 287.48
+    }
+   },
+   "document": {
+    "zh": {
+     "runs": 10,
+     "p50_ms": 1323.31,
+     "p95_ms": 1338.55,
+     "mean_ms": 1324.42,
+     "min_ms": 1310.61,
+     "max_ms": 1345.81
+    },
+    "en": {
+     "runs": 10,
+     "p50_ms": 1342.72,
+     "p95_ms": 1348.88,
+     "mean_ms": 1342.77,
+     "min_ms": 1334.78,
+     "max_ms": 1350.83
+    }
+   },
+   "cpu_busy_percent": {
+    "before": 7.3,
+    "after": 7.2
+   },
+   "megabytes": 1230.2,
+   "sha256": "1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69"
+  },
+  "ipiscan_int8": {
+   "chunk": {
+    "zh": {
+     "runs": 50,
+     "p50_ms": 159.1,
+     "p95_ms": 165.7,
+     "mean_ms": 159.83,
+     "min_ms": 154.22,
+     "max_ms": 170.5
+    },
+    "en": {
+     "runs": 50,
+     "p50_ms": 160.61,
+     "p95_ms": 164.43,
+     "mean_ms": 161.03,
+     "min_ms": 158.15,
+     "max_ms": 167.8
+    }
+   },
+   "document": {
+    "zh": {
+     "runs": 10,
+     "p50_ms": 782.66,
+     "p95_ms": 814.96,
+     "mean_ms": 789.78,
+     "min_ms": 779.6,
+     "max_ms": 827.74
+    },
+    "en": {
+     "runs": 10,
+     "p50_ms": 791.67,
+     "p95_ms": 800.16,
+     "mean_ms": 792.74,
+     "min_ms": 788.61,
+     "max_ms": 802.92
+    }
+   },
+   "cpu_busy_percent": {
+    "before": 8.3,
+    "after": 7.4
+   },
+   "megabytes": 366.2,
+   "sha256": "f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf"
+  }
+ }
+}

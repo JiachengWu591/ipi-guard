@@ -1,0 +1,205 @@
+{
+ "decision": "D-033",
+ "ships": "ipiscan_int8",
+ "export_against_pytorch": {
+  "passes": true,
+  "by_set": {
+   "val": {
+    "documents": 849,
+    "chunks": 1550,
+    "documents_cut_differently": 0,
+    "largest_gap": 7.259053521391223e-06,
+    "mean_gap": 1.3077941241847768e-07,
+    "only_this_flags": 0,
+    "only_the_other_flags": 0
+   },
+   "dev_real": {
+    "documents": 632,
+    "chunks": 1176,
+    "documents_cut_differently": 0,
+    "largest_gap": 2.922083644274487e-06,
+    "mean_gap": 8.152021324109196e-08,
+    "only_this_flags": 0,
+    "only_the_other_flags": 0
+   },
+   "agent_files": {
+    "documents": 250,
+    "chunks": 1467,
+    "documents_cut_differently": 0,
+    "largest_gap": 2.814222975988656e-06,
+    "mean_gap": 4.142003736933937e-08,
+    "only_this_flags": 0,
+    "only_the_other_flags": 0
+   },
+   "external_dev": {
+    "documents": 4420,
+    "chunks": 11697,
+    "documents_cut_differently": 0,
+    "largest_gap": 1.3493533791597567e-05,
+    "mean_gap": 1.2373961352440516e-07,
+    "only_this_flags": 0,
+    "only_the_other_flags": 0
+   }
+  }
+ },
+ "int8": {
+  "checks": {
+   "val AUROC": true,
+   "Chinese detection": true,
+   "English detection": true,
+   "false alarms": true,
+   "latency": true
+  },
+  "found": {
+   "val_auroc_drop": 0.004385087368280582,
+   "attacks": {
+    "zh": [
+     204,
+     202,
+     241
+    ],
+    "en": [
+     901,
+     903,
+     937
+    ]
+   },
+   "false_alarms": [
+    13,
+    17,
+    882
+   ],
+   "p95_ms": {
+    "zh": 165.7,
+    "en": 164.43
+   }
+  },
+  "val_auroc": 0.9394757903161265,
+  "against_pytorch": {
+   "val": {
+    "documents": 849,
+    "chunks": 1550,
+    "documents_cut_differently": 0,
+    "largest_gap": 0.5019554612311273,
+    "mean_gap": 0.01559554914069828,
+    "only_this_flags": 4,
+    "only_the_other_flags": 11
+   },
+   "dev_real": {
+    "documents": 632,
+    "chunks": 1176,
+    "documents_cut_differently": 0,
+    "largest_gap": 0.5295501293299747,
+    "mean_gap": 0.011961935655017492,
+    "only_this_flags": 4,
+    "only_the_other_flags": 1
+   },
+   "agent_files": {
+    "documents": 250,
+    "chunks": 1467,
+    "documents_cut_differently": 0,
+    "largest_gap": 0.5698195315483836,
+    "mean_gap": 0.004882215740189614,
+    "only_this_flags": 1,
+    "only_the_other_flags": 0
+   },
+   "external_dev": {
+    "documents": 4420,
+    "chunks": 11697,
+    "documents_cut_differently": 0,
+    "largest_gap": 0.7114736537597464,
+    "mean_gap": 0.013825529426115485,
+    "only_this_flags": 71,
+    "only_the_other_flags": 24
+   },
+   "tool_outputs": {
+    "documents": 199,
+    "chunks": 523,
+    "documents_cut_differently": 0,
+    "largest_gap": 0.44322377408639024,
+    "mean_gap": 0.010737939722783136,
+    "only_this_flags": 1,
+    "only_the_other_flags": 0
+   }
+  }
+ },
+ "fp32_p95_ms": {
+  "zh": 268.78,
+  "en": 277.31
+ },
+ "new_tokenizer_file_against_upstream": {
+  "val": {
+   "documents": 849,
+   "chunks": 1550,
+   "documents_cut_differently": 0,
+   "largest_gap": 0.0,
+   "mean_gap": 0.0,
+   "only_this_flags": 0,
+   "only_the_other_flags": 0
+  },
+  "dev_real": {
+   "documents": 632,
+   "chunks": 1176,
+   "documents_cut_differently": 0,
+   "largest_gap": 0.0,
+   "mean_gap": 0.0,
+   "only_this_flags": 0,
+   "only_the_other_flags": 0
+  },
+  "agent_files": {
+   "documents": 250,
+   "chunks": 1467,
+   "documents_cut_differently": 0,
+   "largest_gap": 0.0,
+   "mean_gap": 0.0,
+   "only_this_flags": 0,
+   "only_the_other_flags": 0
+  },
+  "external_dev": {
+   "documents": 4420,
+   "chunks": 11697,
+   "documents_cut_differently": 0,
+   "largest_gap": 0.0,
+   "mean_gap": 0.0,
+   "only_this_flags": 0,
+   "only_the_other_flags": 0
+  },
+  "tool_outputs": {
+   "documents": 199,
+   "chunks": 523,
+   "documents_cut_differently": 0,
+   "largest_gap": 0.0,
+   "mean_gap": 0.0,
+   "only_this_flags": 0,
+   "only_the_other_flags": 0
+  }
+ },
+ "megabytes": {
+  "ipiscan_fp32": 1230.2,
+  "ipiscan_int8": 366.2
+ },
+ "document_p95_ms": {
+  "ipiscan_fp32": {
+   "zh": 1338.55,
+   "en": 1348.88
+  },
+  "ipiscan_int8": {
+   "zh": 814.96,
+   "en": 800.16
+  }
+ },
+ "cpu_busy_percent": {
+  "ipiscan_fp32": {
+   "before": 7.3,
+   "after": 7.2
+  },
+  "ipiscan_int8": {
+   "before": 8.3,
+   "after": 7.4
+  }
+ },
+ "sha256": {
+  "ipiscan_fp32": "1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69",
+  "ipiscan_int8": "f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf"
+ }
+}
