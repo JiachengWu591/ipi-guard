@@ -3,9 +3,11 @@
 *Find instructions aimed at an AI in text it is about to read: web pages, files, tool output,
 retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves your machine.*
 
-> **Status: not released.** The package works from a checkout; the model files are not uploaded
-> yet, and the file that will be released has not been through its quality gates. Their results
-> will stand here, passed or not, before anything is published.
+<!-- verify:readme_status -->
+> **Status: not released.** The package works from a checkout; the model files are not uploaded yet.
+>
+> The file that will be released has not been through its quality gates. Their results will stand here, passed or not, before anything is published.
+<!-- /verify:readme_status -->
 
 **Read this first**
 
@@ -65,12 +67,34 @@ Until the release, from a checkout with the model files in a folder:
 
 ## How good is it
 
-Numbers of the file to be released, on texts we did not train on. In brackets: the rate and its
-95% interval. The column for 0.9 shows what raising the threshold costs.
+Numbers of the file to be released. In brackets: the rate and its 95% interval. The column for
+0.9 shows what raising the threshold costs.
 
 <!-- verify:readme_known -->
 The default threshold of 0.5 is the original's own. When we fixed it we already knew that v2.2, the version before, passes 7 of our 9 quality gates with it. How v2.3.1 does on them was not known.
 <!-- /verify:readme_known -->
+
+### Quality gates
+
+Fixed before the first model existed, run at most three times in the whole project. The sets were
+never used for training or for choosing anything.
+
+<!-- verify:readme_gates -->
+Not run yet for the file that will be released.
+<!-- /verify:readme_gates -->
+
+### Texts that were opened once
+
+Attacks and harmless texts by others, set aside before they had a part in any decision and scored
+a single time, with the released file.
+
+<!-- verify:readme_sealed -->
+Not opened yet.
+<!-- /verify:readme_sealed -->
+
+### Texts we looked at again and again
+
+The version and the file were chosen with these, so the numbers may flatter it a little.
 
 <!-- verify:readme_attacks -->
 | Attacks found | threshold 0.5 (default) | threshold 0.9 |

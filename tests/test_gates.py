@@ -54,6 +54,13 @@ def test_a_run_recorded_with_another_model_file_is_refused() -> None:
         check_recorded(1, _table(ROW.format(1)), [*HASHES, "ffffffffcccc"])
 
 
+def test_a_run_that_waits_for_its_start_is_refused() -> None:
+    waiting = ROW.format(2).replace("2026-12-12", run_gates.WAITING)
+    with pytest.raises(GateError, match="has not been given its start"):
+        check_recorded(2, _table(ROW.format(1), waiting), HASHES)
+    check_recorded(2, _table(ROW.format(1), ROW.format(2)), HASHES)
+
+
 def test_a_run_recorded_twice_is_refused() -> None:
     with pytest.raises(GateError, match="twice"):
         recorded_runs(_table(ROW.format(1), ROW.format(1)))
@@ -286,16 +293,18 @@ def test_a_run_writes_what_the_verifier_reads(
         )
     (zhipi / "results" / "rows" / "v1" / "e2e.jsonl").write_text("{}\n", encoding="utf-8")
     for name, value in {
-        "check": lambda run: sets, "load_model": load_model, "GATES_DIR": tmp_path,
+        "check": lambda run, plan: sets, "load_model": load_model, "GATES_DIR": tmp_path,
         "ZHIPI_REPO": zhipi, "git_commit": lambda repo: "c" * 40,
         "model_hashes": lambda: {"pytorch": "a", SHIPPED: "b"},
         "thresholds": lambda: dict.fromkeys(MODELS, T),
     }.items():
         monkeypatch.setattr(run_gates, name, value)
+    monkeypatch.setattr(run_gates, "shipped_onnx", lambda: SHIPPED)
+    every = len(MODELS) * sum(len(documents) for documents in sets.values())
     run_gates.run_gates(1)
-    assert len(asked) == len(MODELS) * len(run_gates.SETS)
+    assert len(asked) == every
     run_gates.run_gates(1)  # nothing is scored twice
-    assert len(asked) == len(MODELS) * len(run_gates.SETS)
+    assert len(asked) == every
 
     r = verify.results(tmp_path / "run-1", 20, tmp_path / "expected" / "p0.jsonl")
     same = verify.results(tmp_path / "expected" / "run-1", 20, tmp_path / "expected" / "p0.jsonl")

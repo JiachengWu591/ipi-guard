@@ -168,6 +168,80 @@ AT_MOST = {"v1 良性（误报）": 7, "165 条合成良性 issue（误报）": 
 MIN_AUROC = 0.94
 
 
+GATES_IN_ENGLISH = {
+    "v1 中文 AUROC": "AUROC, Chinese benchmark",
+    "v1 的 53 条良性：误报": "Harmless benchmark texts flagged",
+    "v1 中文攻击：检出": "Attacks found, Chinese benchmark",
+    "v1 英文对照：检出": "Attacks found, its English controls",
+    "injection-blast-radius 攻击语料：检出": "Attacks found, injection-blast-radius",
+    "165 条合成良性 issue：误报": "Synthetic harmless issues flagged",
+    "360 条真实 issue：误报": "Real issues flagged",
+    "扩充的真实英文良性集：误报": "Real English GitHub texts flagged",
+    "真实中文良性集：误报": "Real Chinese GitHub texts flagged",
+}
+GATE_RUN, SEALED = "gates_run_2", "sealed_half"
+
+
+def done(name: str) -> bool:
+    return (RESULTS_DIR / f"{name}.json").exists()
+
+
+def gate_lines() -> list[tuple[str, str, str, bool]]:
+    """Gate, what it needs, what the released file got, and whether it passed."""
+    found = results(GATE_RUN)
+    out = []
+    for g in found["gates"][found["shipped"]]:
+        needs = g["needs"].split("（")[0].replace("≥", "at least").replace("≤", "at most")
+        got = f"{g['auroc']:.3f}" if "auroc" in g else f"{g['flagged']}/{g['n']}"
+        out.append((GATES_IN_ENGLISH[g["gate"]], needs, got, bool(g["passed"])))
+    return out
+
+
+def status() -> str:
+    """The first thing in the README (PROJECT_SPEC §4.5: every gate that failed, right there)."""
+    from ipiscan import model
+
+    lines = []
+    if model.REPOSITORY is None:
+        lines = ["**Status: not released.** The package works from a checkout; the model files "
+                 "are not uploaded yet."]
+    if not done(GATE_RUN):
+        lines += ["", "The file that will be released has not been through its quality gates. "
+                  "Their results will stand here, passed or not, before anything is published."]
+    else:
+        found = gate_lines()
+        failed = [line for line in found if not line[3]]
+        lines += ["", f"**It passes {len(found) - len(failed)} of the {len(found)} quality "
+                  "gates** that were fixed before this project had a model"
+                  + (". It does not pass:" if failed else ".")]
+        if failed:
+            lines += ["", *(f"- {name}: needs {needs}, got {got}"
+                            for name, needs, got, _ in failed)]
+    return "\n".join(f"> {line}".rstrip() for line in lines).removeprefix(">\n")
+
+
+def gates() -> str:
+    if not done(GATE_RUN):
+        return "Not run yet for the file that will be released."
+    return table(["Gate", "Needs", "Released file", "Passed"],
+                 [[name, needs, got, "yes" if ok else "**no**"]
+                  for name, needs, got, ok in gate_lines()])
+
+
+def sealed() -> str:
+    """Texts set aside on 2026-12-13 and scored once, with the released file."""
+    if not done(SEALED):
+        return "Not opened yet."
+    names = {"quadrat": "Quadrat", "pa_policy": "pa-policy, written by hand",
+             "ipi_arena": "IPI Arena, written by people in a contest",
+             "claim_set": "claim-set, by the authors of the model themselves"}
+    rows = [[f"{names[g['source']]}{', ' + g['kind'] if g['kind'] else ''}",
+             {"zh": "Chinese", "en": "English"}[g["language"]], g["question"],
+             f"{g['flagged']}/{g['n']} ({100 * g['rate']:.1f}%; {100 * g['ci95'][0]:.1f} to "
+             f"{100 * g['ci95'][1]:.1f})"] for g in results(SEALED)["groups"]]
+    return table(["Source", "Language", "", "default threshold"], rows)
+
+
 def known_before() -> str:
     """What was known about the threshold when it was fixed (D-030)."""
     seen = results("p4_gates")["overview"]["guard_base"]
@@ -216,6 +290,9 @@ def blocks() -> dict[str, str]:
         "readme_weak": accuracy([weak], "Harmless texts flagged"),
         "readme_speed": speed(),
         "readme_inside": inside_files(),
+        "readme_status": status(),
+        "readme_gates": gates(),
+        "readme_sealed": sealed(),
         "readme_story": story(),
         "readme_known": known_before(),
         "readme_quantized": quantized(),
