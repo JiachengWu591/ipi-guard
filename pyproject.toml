@@ -87,6 +87,10 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/ipiscan"]
 
+# Without this the source archive would hold the whole repository, results included.
+[tool.hatch.build.targets.sdist]
+only-include = ["src/ipiscan", "README.md", "LICENSE"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers"
