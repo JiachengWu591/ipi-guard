@@ -245,6 +245,7 @@ def test_the_report_has_a_place_for_every_table(tmp_path: Path) -> None:
     """Written before the run, so that nobody chooses what to show after seeing it."""
     report = second.REPORT.read_text(encoding="utf-8")
     tables = second.tables(_results(tmp_path))
+    tables["doubt"] = readme.doubt_in_chinese()
     closed = verify.fill(report, tables | sealed_half.CLOSED)
     assert closed.count("没有打开。") == 2 and "还没有跑。" in closed
     rows = scored_rows(sealed_half.HALF)
@@ -435,11 +436,55 @@ def test_the_check_of_the_conversion_can_be_redone_from_the_rows() -> None:
         "fp32_to_pytorch_largest_gap_elsewhere"]
 
 
-def test_the_half_that_is_scored_once_stays_closed() -> None:
-    """Run 2 met a stop condition: a date in place of the waiting mark does not open it."""
+# --- the one exception (D-037) ----------------------------------------------------------
+
+NINE = {"ib": 9}  # of the 165, where the gate allows 8
+GRANTED = (OPEN + f"\n{sealed_half.EXCEPTION_DECISION} x\n\n{sealed_half.EXCEPTION_WORDS}\n"
+           f"> {sealed_half.EXCEPTION}\n{SHA}\n")
+
+
+def test_only_the_one_condition_of_the_decision_is_let_through(tmp_path: Path) -> None:
+    met = _results(tmp_path / "nine", KNOWN_V22 | NINE, KNOWN_V22 | NINE)
+    assert met["stop_conditions"] == [sealed_half.EXCEPTION]
+    sealed_half.may_open(met, GRANTED, SHA, "2026-12-15")
+    others = {
+        "ten": {"ib": 10}, "none but another": {"za": 469}, "nine and another": NINE | {"za": 469},
+        "nine and real issues": NINE | {"r": 19}}
+    for name, changed in others.items():
+        one = _results(tmp_path / name, KNOWN_V22 | changed, KNOWN_V22 | changed)
+        with pytest.raises(GateError, match="stays closed"):
+            sealed_half.may_open(one, GRANTED, SHA, "2026-12-15")
+
+
+def test_the_exception_needs_its_decision_and_changes_nothing_else(tmp_path: Path) -> None:
+    met = _results(tmp_path, KNOWN_V22 | NINE, KNOWN_V22 | NINE)
+    for without in (sealed_half.EXCEPTION_DECISION, sealed_half.EXCEPTION_WORDS,
+                    sealed_half.EXCEPTION, SHA):
+        with pytest.raises(GateError, match="stays closed"):
+            sealed_half.may_open(met, GRANTED.replace(without, ""), SHA, "2026-12-15")
+    waiting = GRANTED.replace("2026-12-15", run_gates.WAITING)
+    with pytest.raises(GateError, match="given its start"):
+        sealed_half.may_open(met, waiting, SHA, "2026-12-15")
+    with pytest.raises(GateError, match="ask before opening"):
+        sealed_half.may_open(met, GRANTED, SHA, "2026-12-16")
+    with pytest.raises(GateError, match="without the file"):
+        sealed_half.may_open(met, GRANTED, "2" * 64, "2026-12-15")
+
+
+def test_the_exception_is_the_result_of_run_2_and_stands_in_the_decisions() -> None:
     gates = json.loads(second.GATES_RESULTS.read_text(encoding="utf-8"))
-    decisions = run_gates.DECISIONS.read_text(encoding="utf-8").replace(
-        f"**{run_gates.WAITING}**", gates["started_on"])
-    with pytest.raises(GateError, match="a stop condition of the gate run is met"):
-        sealed_half.may_open(gates, decisions, gates["models"][INT8], gates["started_on"])
-    assert not sealed_half.ROWS.exists()
+    decisions = run_gates.DECISIONS.read_text(encoding="utf-8")
+    sha = gates["models"][INT8]
+    assert gates["stop_conditions"] == [sealed_half.EXCEPTION]
+    sealed_half.may_open(gates, decisions, sha, "2026-12-15")
+    with pytest.raises(GateError, match="stays closed"):
+        sealed_half.may_open(gates, decisions.split("\n## D-037 ")[0], sha, "2026-12-15")
+
+
+def test_the_caveat_about_the_chinese_gates_has_the_numbers_of_the_rows() -> None:
+    rows = {r["set"]: (r["old"], r["new"], r["n"], r["gained"], r["lost"])
+            for r in readme.versions_on_chinese()}
+    assert rows == {"benchmark": (77, 89, 95, 12, 0), "others": (201, 204, 241, 9, 6),
+                    "own": (195, 195, 205, 5, 5)}
+    assert "AUROC 0.931, 503/655" in readme.doubt()
+    assert "AUROC 0.931，检出 503/655" in readme.doubt_in_chinese()

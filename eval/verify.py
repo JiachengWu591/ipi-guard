@@ -48,6 +48,7 @@ RESULTS = ROOT / "eval" / "results" / "p4_gates.json"
 LATENCY = ROOT / "eval" / "results" / "p4_quantization_timing.json"
 EXPORT = ROOT / "eval" / "results" / "p4_export.json"
 REPORT = ROOT / "docs" / "reports" / "P4.md"
+GATES_2_REPORT = ROOT / "docs" / "reports" / "route-c-gates.md"
 DECISIONS = ROOT / "docs" / "DECISIONS.md"
 P0_GUARD_BASE = ROOT / "eval/rows/p0/zhipi_v1/prompt-injection-guard-base__t0.5.jsonl"
 
@@ -685,6 +686,7 @@ def main() -> None:
     shown: dict[Path, dict[str, str]] = {}
     for one in made:
         shown.setdefault(one.report, {}).update(one.blocks)
+    shown.setdefault(GATES_2_REPORT, {})["doubt"] = readme_tables.doubt_in_chinese()
     shown[readme_tables.README] = readme_tables.blocks()
     for path, blocks in shown.items():
         if not path.exists():

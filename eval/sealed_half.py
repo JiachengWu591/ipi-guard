@@ -12,6 +12,11 @@ version, not the file, not the threshold. The released int8 file is scored on it
 met, and it was started on the same day. The order matters: a stop condition may mean that the
 conversion is wrong and the file has to change, and then this half would be spent for nothing.
 
+One exception, by the owner (D-037): run 2 met exactly one condition, 9 of the 165 synthetic
+issues flagged where the gate allows 8. The conversion was checked and found right, so the file
+stays, and the reason for waiting is gone. `may_open` lets that one condition pass, and only while
+the decision stands in DECISIONS.md; everything else is refused as before.
+
 Scored are the 3436 documents of the committed list less the 2 the owner's spot check marked as
 bad examples (D-024, D-025); nothing else is added or left out. Only this script reads the
 texts; what it writes are ids and scores. What is reported was fixed beforehand (`results`): per
@@ -48,6 +53,8 @@ REHEARSED = gate_run_2.REHEARSAL_DIR.parent / "sealed_half.jsonl"  # git-ignored
 HALF, REPEATED = "holdout", "dev"
 DOCUMENTS = 3434  # the committed list less two that were marked as bad examples
 SECTION = "## 只看一次的一半：打开记录"
+EXCEPTION = "165 条合成良性 issue：误报 9/165，门槛 ≤ 8/165，没过"  # as `stop_conditions` words it
+EXCEPTION_DECISION, EXCEPTION_WORDS = "## D-037 ", "破例打开封存的一半"
 SOURCES = {"quadrat": "Quadrat", "pa_policy": "pa-policy（手写）",
            "ipi_arena": "IPI Arena（真人写的）", "claim_set": "claim-set（**上游作者自己出的题**）",
            "cheezone": "CheezOne"}
@@ -66,16 +73,26 @@ def opening_line(decisions: str) -> str:
     return lines[0]
 
 
+def exception_granted(decisions: str, sha256: str) -> bool:
+    """D-037 is written down, with the one condition it lets pass and the file it is for."""
+    parts = ("\n" + decisions).split("\n" + EXCEPTION_DECISION)
+    if len(parts) != 2:
+        return False
+    decision = parts[1].split("\n## ", 1)[0]
+    return all(words in decision for words in (EXCEPTION_WORDS, EXCEPTION, sha256))
+
+
 def may_open(gates: dict[str, Any], decisions: str, sha256: str, today: str) -> None:
-    """Raises unless everything D-036 asks for is there."""
+    """Raises unless everything D-036 asks for is there, but for the one exception of D-037."""
     line = opening_line(decisions)
     if sha256[:8] not in line:
         raise GateError(f"the opening is recorded without the file {sha256[:8]}…")
     if WAITING in line:
         raise GateError(f"the opening is recorded and has not been given its start ({WAITING})")
-    if gates["stop_conditions"]:
+    met = gates["stop_conditions"]
+    if met and not (met == [EXCEPTION] and exception_granted(decisions, sha256)):
         raise GateError("a stop condition of the gate run is met; the sealed half stays closed: "
-                        + "; ".join(gates["stop_conditions"]))
+                        + "; ".join(met))
     if gates["models"][INT8] != sha256:
         raise GateError("the gate run was made with another file")
     if gates["started_on"] != today:

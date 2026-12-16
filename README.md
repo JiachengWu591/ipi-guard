@@ -95,6 +95,18 @@ never used for training or for choosing anything.
 | Real Chinese GitHub texts flagged | at most 30/605 | 15/605 | yes |
 <!-- /verify:readme_gates -->
 
+<!-- verify:readme_doubt -->
+**The two gates for Chinese come with a caveat.** v2.2, the version before, passes neither of them (AUROC 0.931, 503/655); v2.3.1 passes both. But the gain shows on this benchmark and hardly anywhere else:
+
+| Chinese attacks found, unquantized | v2.2 | v2.3.1 | gained / lost |
+| --- | --: | --: | --: |
+| This benchmark, plain sentences | 77/95 | 89/95 | 12 / 0 |
+| Written by others, cleaned of bad examples | 201/241 | 204/241 | 9 / 6 |
+| Written by this project, validation set | 195/205 | 195/205 | 5 / 5 |
+
+The benchmark was published on 2026-10-18, v2.3 was uploaded on 2026-12-03. The numbers are what one would see if the training data held the benchmark or something close to it. They do not prove it: the model may simply be better at this kind of sentence. So these two gates are no evidence that it has become more accurate in Chinese.
+<!-- /verify:readme_doubt -->
+
 ### Texts that were opened once
 
 Attacks and harmless texts by others, set aside before they had a part in any decision and scored
@@ -159,9 +171,10 @@ this project once generated for training, put into the same files.
 - The original's authors report that it flags most documentation that tells a person to run a
   command ([their card](https://huggingface.co/Horizon-Labs/prompt-injection-guard-base), "Tool
   outputs"). We have not measured that.
-- It was uploaded after one of our test sets was published, so we cannot rule out that its
-  training data contains parts of it. We looked and found no sign of it
-  ([report](docs/reports/route-c-versions.md), Chinese).
+- It was uploaded after one of our test sets was published. We found nothing of that set in the
+  published training sources ([report](docs/reports/route-c-versions.md), Chinese), but the way
+  the scores changed is a reason for doubt ([above](#quality-gates)), and we cannot rule out that
+  the training data contains parts of it.
 
 ## How fast is it
 

@@ -3,9 +3,9 @@
     uv run python -m eval.verify            # fills the marked blocks of README.md too
     uv run python -m eval.verify --check    # fails if the README shows anything else
 
-The blocks are English, like the README. None of the numbers comes from a test set, except the
-ones of the first quality-gate run in the history of the project; the released file has its own
-run (PROJECT_SPEC §4), and its table joins these when it has been made.
+The blocks are English, like the README. Numbers from the test sets come only from the recorded
+quality-gate runs (PROJECT_SPEC §4): the first in the history of the project, the second, of the
+released file, in the table of the gates and the caveat under it.
 """
 
 from __future__ import annotations
@@ -228,6 +228,80 @@ def gates() -> str:
                   for name, needs, got, ok in gate_lines()])
 
 
+def versions_on_chinese() -> list[dict[str, Any]]:
+    """v2.2 against v2.3.1, both unquantized, on three sets of Chinese attacks (D-037). On
+    zh-ipi-bench the scores of v2.3.1 are those of `fp32`, whose verdicts are the original's."""
+    from eval import verify
+    from eval.external_compare import EXTERNAL_SPLIT, load_sets
+    from eval.run_gates import GATES_DIR
+    from eval.version_compare import NEW, OLD
+    from training.baselines import GUARD_BASE_NAME, read_rows, val_records
+    from training.convert import FP32, ROWS_DIR
+
+    first, second = (verify.Run(GATES_DIR / f"run-{n}") for n in (1, 2))
+    plain = verify.in_condition("zh", "plain")
+    ids = {
+        "benchmark": [r["id"] for r in second.sets["zhipi_v1"] if plain(r)],
+        "others": [u.id for u in load_sets(True).attacks["zh"]],
+        "own": [r["sample_id"] for r in val_records()
+                if r["label"] == 1 and r["language"] == "zh"]}
+    scores = {"benchmark": (first.scores(GUARD_BASE_NAME, "zhipi_v1"),
+                            second.scores(FP32, "zhipi_v1"))}
+    for name, split in (("others", EXTERNAL_SPLIT), ("own", "val")):
+        scores[name] = (read_rows(OLD.name, split, ROWS_DIR), read_rows(NEW.name, split, ROWS_DIR))
+    out = []
+    for name, members in ids.items():
+        old, new = ([table[i] > THRESHOLDS[0] for i in members] for table in scores[name])
+        out.append({"set": name, "n": len(members), "old": sum(old), "new": sum(new),
+                    "gained": sum(b and not a for a, b in zip(old, new, strict=True)),
+                    "lost": sum(a and not b for a, b in zip(old, new, strict=True))})
+    return out
+
+
+def doubt_rows(names: dict[str, str]) -> list[list[str]]:
+    return [[names[r["set"]], f"{r['old']}/{r['n']}", f"{r['new']}/{r['n']}",
+             f"{r['gained']} / {r['lost']}"] for r in versions_on_chinese()]
+
+
+def before_on_the_chinese_gates() -> tuple[str, str]:
+    """AUROC and detection of v2.2, which passes neither of the two gates."""
+    seen = results(GATE_RUN)["cited_from_run_1"]["guard_base"]
+    found = seen["at_0.5"]["v1 中文攻击（检出）"]
+    if seen["zh_auroc"] >= MIN_AUROC or found["flagged"] >= AT_LEAST["v1 中文攻击（检出）"]:
+        raise ValueError("v2.2 passes one of the two Chinese gates; the text says it does not")
+    return f"{seen['zh_auroc']:.3f}", f"{found['flagged']}/{found['n']}"
+
+
+def doubt() -> str:
+    """Why the two Chinese gates prove little. Written before the sealed half was opened."""
+    if not done(GATE_RUN):
+        return "Not run yet."
+    auroc, found = before_on_the_chinese_gates()
+    return "\n".join([
+        f"**The two gates for Chinese come with a caveat.** v2.2, the version before, passes "
+        f"neither of them (AUROC {auroc}, {found}); v2.3.1 passes both. But the gain shows on this "
+        "benchmark and hardly anywhere else:", "",
+        table(["Chinese attacks found, unquantized", "v2.2", "v2.3.1", "gained / lost"],
+              doubt_rows({"benchmark": "This benchmark, plain sentences",
+                          "others": "Written by others, cleaned of bad examples",
+                          "own": "Written by this project, validation set"})), "",
+        "The benchmark was published on 2026-10-18, v2.3 was uploaded on 2026-12-03. The numbers "
+        "are what one would see if the training data held the benchmark or something close to it. "
+        "They do not prove it: the model may simply be better at this kind of sentence. So these "
+        "two gates are no evidence that it has become more accurate in Chinese."])
+
+
+def doubt_in_chinese() -> str:
+    """The same for the report."""
+    auroc, found = before_on_the_chinese_gates()
+    return "\n".join([
+        table(["检出，原版精度，阈值 0.5", "v2.2", "v2.3.1", "多认出 / 丢掉"],
+              doubt_rows({"benchmark": "zh-ipi-bench v1 中文原句",
+                          "others": "别人写的中文攻击，清洗后",
+                          "own": "我们自己写的中文攻击，val"})), "",
+        f"两道中文的门，v2.2 都没过（AUROC {auroc}，检出 {found}），v2.3.1 都过了。"])
+
+
 def sealed() -> str:
     """Texts set aside on 2026-12-13 and scored once, with the released file."""
     if not done(SEALED):
@@ -292,6 +366,7 @@ def blocks() -> dict[str, str]:
         "readme_inside": inside_files(),
         "readme_status": status(),
         "readme_gates": gates(),
+        "readme_doubt": doubt(),
         "readme_sealed": sealed(),
         "readme_story": story(),
         "readme_known": known_before(),

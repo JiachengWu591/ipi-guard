@@ -44,7 +44,7 @@ from training.convert import FP32, INT8, MODELS_DIR, RESULTS, chunk_table
 ROOT = Path(__file__).resolve().parents[1]
 RUN, FIRST = 2, 1
 GATES_RESULTS = ROOT / "eval" / "results" / "gates_run_2.json"
-REPORT = ROOT / "docs" / "reports" / "route-c-gates.md"
+REPORT = verify.GATES_2_REPORT
 REHEARSAL = ROOT / "eval" / "results" / "gate_run_2_rehearsal.json"
 REHEARSAL_DIR = ROOT / "data" / "real" / "rehearsal" / "gates"  # git-ignored
 VARIANT = {INT8: "int8", FP32: "fp32"}
