@@ -259,10 +259,10 @@ def bars() -> str:
         f"{len(first['gates'][first['shipped']])}.", "",
         "The sets were never used for training, to fit the threshold, or to choose between "
         "versions or files. But they were not blind to this model. The results of v2.2 on them "
-        "were one reason we turned to it. And the three bars for attacks found are v2.2's own results, so "
-        "passing those means \"no worse than the version before\", not \"good\". (They were "
-        "measured with the chunks of 2048 tokens its authors suggest; in our chunks of 512, v2.2 "
-        f"finds {ours} in Chinese.)"])
+        "were one reason we turned to it. And the three bars for attacks found are v2.2's own "
+        "results, so passing those means \"no worse than the version before\", not \"good\". "
+        "(They were measured with the chunks of 2048 tokens its authors suggest; in our chunks "
+        f"of 512, v2.2 finds {ours} in Chinese.)"])
 
 
 def versions_on_chinese() -> list[dict[str, Any]]:
