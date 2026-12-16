@@ -42,6 +42,13 @@ jobs:
           WHERE: ${{ inputs.where }}
           VERSION: ${{ inputs.version }}
         run: uv run --no-sync python -m eval.release may-publish "$WHERE" "$VERSION"
+      # GitHub makes an environment that is missing by itself, without any protection, and the
+      # upload would not wait for anybody. No extra permission is needed: what is asked is public.
+      - name: The environment exists and waits for a reviewer
+        env:
+          WHERE: ${{ inputs.where }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run --no-sync python -m eval.release approval "$WHERE"
       - run: uv run --no-sync pytest -q
       - run: uv run --no-sync python -m eval.release packages
       - run: uv run --no-sync python -m eval.release check

@@ -3,7 +3,8 @@
     uv run python -m eval.release model      # dist/model/: the folder for the model repository
     uv run python -m eval.release packages   # dist/: the wheel and the source archive
     uv run python -m eval.release check      # both: the right files, and nothing personal inside
-    uv run python -m eval.release may-publish testpypi 0.1.0rc1   # what the workflow asks first
+    uv run python -m eval.release may-publish testpypi 0.1.0rc1   # what the workflow asks first:
+    uv run python -m eval.release approval testpypi               # both of these
 
 Nothing here uploads anything, and nothing needs an account. `check` looks in every file, and in
 the headers of the archives, for the name of this user and machine, for paths of this machine, and
@@ -15,16 +16,21 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import json
 import mmap
+import os
 import platform
 import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import urllib.error
+import urllib.request
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 from ipiscan.model import TOKENIZER, VARIANTS, sha256_of
 from training.convert import MODELS_DIR
@@ -35,6 +41,7 @@ DIST = ROOT / "dist"  # git-ignored
 MODEL_FOLDER = DIST / "model"
 CARD_FILES = ("README.md", "LICENSE", "NOTICE")
 SUMS = "SHA256SUMS"
+HOME = "JiachengWu591/ipi-guard"  # where the workflow runs
 PACKAGE_FILES = {"LICENSE", "README.md", "CHANGELOG.md", "PKG-INFO", "pyproject.toml", ".gitignore"}
 
 
@@ -134,7 +141,6 @@ def look_in_source(path: Path, patterns: Patterns) -> dict[str, list[str]]:
 
 def check_model() -> dict[str, list[str]]:
     from eval.readme import CARD
-    from eval.version_compare import NEW, fetched
 
     wanted = {*CARD_FILES, *model_files(), SUMS}
     present = {p.relative_to(MODEL_FOLDER).as_posix() for p in files_in(MODEL_FOLDER)}
@@ -149,9 +155,22 @@ def check_model() -> dict[str, list[str]]:
     looked = look_in_folder(MODEL_FOLDER, patterns)
     if looked[TOKENIZER.path]:
         looked[TOKENIZER.path] = more_than_upstream(
-            (MODEL_FOLDER / TOKENIZER.path).read_bytes(),
-            fetched(NEW, "tokenizer.json").read_bytes(), patterns)
+            (MODEL_FOLDER / TOKENIZER.path).read_bytes(), original_tokenizer(), patterns)
     return looked
+
+
+def original_tokenizer() -> bytes:
+    """As its authors published it. Only looked for on this machine, never fetched."""
+    from eval.version_compare import NEW, fetched
+
+    try:
+        return fetched(NEW, "tokenizer.json").read_bytes()
+    except OSError as error:  # what huggingface_hub raises for a missing file is one too
+        raise ReleaseError(
+            "the original tokenizer, to compare ours with, is not in the Hugging Face cache "
+            f"({os.environ.get('HF_HOME') or 'the default one; HF_HOME is not set'}). Set the "
+            "variable HF_HOME to the cache folder of this project and run this again; "
+            "docs/release-checklist.md, step 1, has the line") from error
 
 
 def one_file(pattern: str) -> Path:
@@ -210,6 +229,48 @@ def may_publish(where: str, asked: str, version: str, repository: str | None,
                            "model yet (src/ipiscan/model.py)")
 
 
+SETTINGS = "https://api.github.com/repos/{repository}/environments/{name}"
+
+
+def environment_of(repository: str, name: str) -> dict[str, Any] | None:
+    """The settings of a GitHub environment, or None if there is none of that name. Those of a
+    public repository are public; a token only raises the number of questions allowed."""
+    request = urllib.request.Request(SETTINGS.format(repository=repository, name=name),
+                                     headers={"Accept": "application/vnd.github+json"})
+    if token := os.environ.get("GITHUB_TOKEN"):
+        request.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as answer:
+            found: dict[str, Any] = json.load(answer)
+            return found
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise ReleaseError(f"GitHub did not show the environment {name}: {error}") from error
+    except (OSError, ValueError) as error:
+        raise ReleaseError(f"could not ask GitHub about the environment {name}: {error}") from error
+
+
+def needs_approval(name: str, settings: dict[str, Any] | None) -> None:
+    """Refuses an environment that would let an upload through without the owner. GitHub makes a
+    missing one by itself when a workflow names it, and that one has no protection at all."""
+    if settings is None:
+        raise ReleaseError(f"there is no environment {name}; make it and set its reviewers first")
+    reviewers = [one for rule in settings.get("protection_rules") or []
+                 if rule.get("type") == "required_reviewers" for one in rule.get("reviewers") or []]
+    if not reviewers:
+        raise ReleaseError(f"the environment {name} has no required reviewers, so an upload "
+                           "would not wait for anybody")
+    if not settings.get("deployment_branch_policy"):
+        raise ReleaseError(f"the environment {name} is open to every branch; allow only main")
+
+
+def approval(name: str, repository: str,
+             ask: Callable[[str, str], dict[str, Any] | None] = environment_of) -> None:
+    needs_approval(name, ask(repository, name))
+    print(f"the environment {name} of {repository} waits for a reviewer")
+
+
 def main() -> None:
     from ipiscan import __version__, model
 
@@ -220,10 +281,15 @@ def main() -> None:
     last = commands.add_parser("may-publish")
     last.add_argument("where", choices=("testpypi", "pypi"))
     last.add_argument("version")
+    asks = commands.add_parser("approval")
+    asks.add_argument("where", choices=("testpypi", "pypi"))
+    asks.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", HOME))
     args = parser.parse_args()
     try:
         if args.command == "may-publish":
             may_publish(args.where, args.version, __version__, model.REPOSITORY, model.REVISION)
+        elif args.command == "approval":
+            approval(args.where, args.repository)
         else:
             {"model": put_together_model, "packages": put_together_packages,
              "check": check}[args.command]()

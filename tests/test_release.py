@@ -5,8 +5,12 @@ from __future__ import annotations
 import io
 import json
 import tarfile
+import urllib.error
+import urllib.request
 import zipfile
+from email.message import Message
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -67,6 +71,69 @@ def test_a_version_goes_to_its_own_index_and_never_before_the_model() -> None:
     ):
         with pytest.raises(release.ReleaseError, match=words):
             release.may_publish(where, asked, version, repository, revision)
+
+
+REVIEWED = {"protection_rules": [{"type": "required_reviewers", "reviewers": [{"type": "User"}]},
+                                 {"type": "branch_policy"}],
+            "deployment_branch_policy": {"custom_branch_policies": True}}
+
+
+def test_an_upload_always_waits_for_somebody() -> None:
+    release.needs_approval("pypi", REVIEWED)
+    no_rules = REVIEWED | {"protection_rules": []}
+    nobody = REVIEWED | {"protection_rules": [{"type": "required_reviewers", "reviewers": []}]}
+    only_a_branch = REVIEWED | {"protection_rules": [{"type": "branch_policy"}]}
+    for settings, words in ((None, "there is no environment"), ({}, "no required reviewers"),
+                            (no_rules, "no required reviewers"), (nobody, "no required reviewers"),
+                            (only_a_branch, "no required reviewers"),
+                            (REVIEWED | {"deployment_branch_policy": None}, "every branch")):
+        with pytest.raises(release.ReleaseError, match=words):
+            release.needs_approval("pypi", settings)
+
+
+@pytest.mark.parametrize(("error", "words"), [
+    (urllib.error.HTTPError("u", 403, "rate limit", Message(), None), "did not show"),
+    (urllib.error.URLError("no route"), "could not ask"),
+    (TimeoutError("slow"), "could not ask")])
+def test_no_answer_about_the_environment_is_a_refusal(
+    monkeypatch: pytest.MonkeyPatch, error: Exception, words: str
+) -> None:
+    def broken(*_: Any, **__: Any) -> None:
+        raise error
+
+    monkeypatch.setattr(urllib.request, "urlopen", broken)
+    with pytest.raises(release.ReleaseError, match=words):
+        release.approval("testpypi", "a/b")
+
+
+def test_a_missing_environment_is_a_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing(*_: Any, **__: Any) -> None:
+        raise urllib.error.HTTPError("u", 404, "Not Found", Message(), None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", missing)
+    with pytest.raises(release.ReleaseError, match="there is no environment testpypi"):
+        release.approval("testpypi", "a/b")
+
+
+def test_the_workflow_asks_both_questions_before_it_uploads() -> None:
+    text = (ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8")
+    build, rest = text.split("\n  install:\n")
+    assert 'eval.release may-publish "$WHERE" "$VERSION"' in build
+    assert 'eval.release approval "$WHERE"' in build
+    assert "needs: [build, install]" in rest and "environment: ${{ inputs.where }}" in rest
+
+
+def test_without_the_original_tokenizer_it_says_what_to_set(
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from eval import version_compare
+
+    def missing(*_: Any, **__: Any) -> Path:
+        raise FileNotFoundError("not in the cache")
+
+    monkeypatch.setattr(version_compare, "fetched", missing)
+    with pytest.raises(release.ReleaseError, match="HF_HOME"):
+        release.original_tokenizer()
 
 
 def test_the_licence_files_of_the_model_keep_the_original_notice() -> None:
