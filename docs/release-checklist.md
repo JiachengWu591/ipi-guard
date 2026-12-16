@@ -1,7 +1,8 @@
 # 发布清单：ipiscan 0.1.0
 
 写给项目所有者，照顺序做。**每一次上传都由你自己做，或者由你点批准。** 会话不碰你的账号、密码和令牌。
-写于 2026-12-15。网站的按钮名字可能会改，找不到就停下来问，不要猜。
+写于 2026-12-15，2026-12-16 改过。网站的按钮名字可能会改，找不到就停下来问，不要猜。
+顺序、私有仓库和仓库名已由项目所有者批准（D-038）。**上传模型、转公开、发到 TestPyPI 和 PyPI，每一件仍然要当场批准。**
 
 标着**你**的步骤要你动手，标着**会话**的由会话做完再告诉你。
 
@@ -12,7 +13,7 @@
 ```
 
 - **模型必须先传。** 包里要写死"从哪个仓库、哪一次提交下载"，没有传就没有这个提交号。
-- **建议模型先放私有仓库，不用本地文件夹试。**
+- **模型先放私有仓库，不用本地文件夹试。**
   - 从网上下载模型是唯一一段从来没有真的跑过的代码。用本地文件夹试装，这一段要到正式发布以后才第一次跑。
   - 私有转公开时，文件和提交号都不变，代码不用再改。
   - 私有时发现问题，删掉重来没有人看见。
@@ -25,15 +26,48 @@
 2. **写权限的令牌**：<https://huggingface.co/settings/tokens> → Create new token → 类型选 **Write** → 名字随便，比如 `ipiscan-upload` → 复制。令牌只显示一次，**不要发给会话，也不要存进仓库**。第 8 步会删掉它。
    （第 1 步的登录也可以选"用浏览器登录"，不用令牌。我没有账号可试，不确定那样登录有没有上传的权限，所以先写令牌的办法。）
 3. **TestPyPI 账号**：<https://test.pypi.org/account/register/>。它和 PyPI 是两套账号，boundkeep 用的是 PyPI，那个不通用。注册后打开两步验证。
-4. **建议顺手改一个 GitHub 设置**：<https://github.com/settings/emails> 勾上 **Keep my email addresses private**。现在每次合并 PR，你的邮箱都会写进公开的提交记录，已经有 22 条。勾上以后新的就不会了，旧的改不掉。
+4. **改一个 GitHub 设置，然后才合并 PR #23**：<https://github.com/settings/emails> 勾上 **Keep my email addresses private**。现在每次合并 PR，你的邮箱都会写进公开的提交记录，已经有 22 条。勾上以后新的就不会了，旧的改不掉。
 
-**做完告诉会话**：Hugging Face 用户名，以及模型仓库用什么名字。建议 `prompt-injection-guard-base-onnx`，一看就是上游模型的转换版；里面有 int8 和 fp32 两个文件，所以名字里不写 int8。
+**做完告诉会话**：Hugging Face 用户名，邮箱设置改好了没有。模型仓库叫 `prompt-injection-guard-base-onnx`：一看就是上游模型的转换版；里面有 int8 和 fp32 两个文件，所以名字里不写 int8。
+
+## 合并 PR 一律这样做（会话，每次都要你先同意）
+
+先看邮箱设置生效了没有。只读，在 Windows PowerShell 里运行，要显示 `true`（2026-12-16 还是 `false`）：
+
+```powershell
+gh api graphql -f query='{repository(owner:\"JiachengWu591\",name:\"ipi-guard\"){viewerDefaultCommitEmail}}' -q '.data.repository.viewerDefaultCommitEmail | test(\"noreply\")'
+```
+
+再合并，把 `<n>` 换成 PR 的编号：
+
+```powershell
+gh pr merge <n> --merge --delete-branch --author-email 201612645+JiachengWu591@users.noreply.github.com
+```
+
+- 命令里写明了 noreply 地址，就算网页设置没生效，合并提交也不会带你的邮箱。
+- 2026-12-16 查过，设置还没改的时候，noreply 地址**不在** GitHub 允许你用的提交邮箱里，所以那时候这条命令可能会被拒绝。被拒绝就先去改设置，**不要**去掉 `--author-email` 重试。
+- 合并以后看一眼：`git log -1 --format=%ae` 要以 `users.noreply.github.com` 结尾。
 
 ## 第 1 步：把模型传到私有仓库（你，约 10 分钟操作，加上传）
 
-**会话先做**：`uv run python -m eval.release model` 和 `check`，生成 `dist/model/`（7 个文件，1.6 GB），确认哈希对、没有个人信息。
+**会话先做**：生成 `dist/model/`（7 个文件，1.6 GB），确认哈希对、没有个人信息。检查要用到上游的分词器，它在这个项目自己的缓存里，所以要先告诉它在哪里：
 
-**你**在项目文件夹 `E:\ipi-guard\ipi-guard` 打开 PowerShell，一行一行运行，把 `用户名` 换成你的：
+```powershell
+$env:HF_HOME = "E:\ipi-guard\_cache\hf"
+```
+```powershell
+uv run --no-sync python -m eval.release packages
+```
+```powershell
+uv run --no-sync python -m eval.release model
+```
+```powershell
+uv run --no-sync python -m eval.release check
+```
+
+最后一行要是 `nothing personal found`。这个窗口用完就关掉，**不要在里面登录 Hugging Face**，不然令牌会存进项目的缓存，第 4 步也找不到它。
+
+**你**在项目文件夹 `E:\ipi-guard\ipi-guard` 打开一个新的 PowerShell，一行一行运行，把 `用户名` 换成你的：
 
 ```powershell
 .\.venv\Scripts\hf.exe auth login
@@ -64,7 +98,25 @@ README 在这一步仍然写着"还没发布"，到第 6 步版本号变成 `0.1
 
 ## 第 3 步：试发到 TestPyPI（你，约 15 分钟）
 
-**3a. 告诉 TestPyPI 信任这个仓库。** 打开 <https://test.pypi.org/manage/account/publishing/>，在 **Add a new pending publisher** 选 GitHub，填：
+**先建环境，再加可信发布者，顺序不能反。** 工作流里写了环境的名字，GitHub 发现没有这个环境，会自己建一个，**而且没有任何保护**。
+如果那时候 TestPyPI 已经信任这个仓库，上传就不会等你批准。先把环境和审核人设好，就没有这个空子。
+
+**3a. 在 GitHub 建两个环境，让每次上传都要你点头。** 打开 <https://github.com/JiachengWu591/ipi-guard/settings/environments> → New environment，名字填 `testpypi`：
+- 勾 **Required reviewers**，加上你自己；**不要**勾 Prevent self-review；
+- Deployment branches 选 Selected branches，只加 `main`；保存。
+
+再建一个，名字填 `pypi`，同样设置。做法和 boundkeep 的 `pypi` 环境差不多。
+
+**核对**（不要令牌，两条都要写着 `waits for a reviewer`；写 `stop` 就是没设好，不要往下做）：
+
+```powershell
+uv run --no-sync python -m eval.release approval testpypi
+```
+```powershell
+uv run --no-sync python -m eval.release approval pypi
+```
+
+**3b. 告诉 TestPyPI 信任这个仓库。** 打开 <https://test.pypi.org/manage/account/publishing/>，在 **Add a new pending publisher** 选 GitHub，填：
 
 | 栏 | 填什么 |
 |---|---|
@@ -74,17 +126,14 @@ README 在这一步仍然写着"还没发布"，到第 6 步版本号变成 `0.1
 | Workflow name | `publish.yml` |
 | Environment name | `testpypi` |
 
-**3b. 在 GitHub 建两个环境，让每次上传都要你点头。** 打开 <https://github.com/JiachengWu591/ipi-guard/settings/environments> → New environment，名字填 `testpypi`：
-- 勾 **Required reviewers**，加上你自己；**不要**勾 Prevent self-review；
-- Deployment branches 选 Selected branches，只加 `main`；保存。
-
-再建一个，名字填 `pypi`，同样设置。做法和 boundkeep 的 `pypi` 环境一样。
-
 **3c. 运行。** 打开 <https://github.com/JiachengWu591/ipi-guard/actions/workflows/publish.yml> → Run workflow → Branch 选 `main`，where 选 `testpypi`，version 填 `0.1.0rc1` → Run workflow。
-它先测试、打包、检查、在空环境里试装，然后停下来等你：点 **Review deployments** → 勾 `testpypi` → **Approve and deploy**。
+它先确认 `testpypi` 环境有审核人（没有就拒绝），再测试、打包、检查、在空环境里试装，然后停下来等你。
+
+**批准之前先看一眼** <https://github.com/JiachengWu591/ipi-guard/settings/environments>：`testpypi` 和 `pypi` **两个**环境都有 Required reviewers。有一个没有，就先 Cancel workflow，补好再来。
+然后点 **Review deployments** → 勾 `testpypi` → **Approve and deploy**。如果它没有停下来等你就开始上传，马上 Cancel workflow，告诉会话。
 
 - **怎么核对**：<https://test.pypi.org/project/ipiscan/> 能打开，版本是 0.1.0rc1，说明文字和表格正常显示。
-- **能撤回吗**：可以删，但 `0.1.0rc1` 这个号用过就不能再用，改了东西要用 `0.1.0rc2`。只有 TestPyPI 上这样，不影响正式的。
+- **能撤回吗**：可以删，但 `0.1.0rc1` 这个号用过就不能再用，改了东西要用 `0.1.0rc2`。TestPyPI 上作废的号不影响正式的 PyPI。
 
 ## 第 4 步：从网上装一次（你，约 10 分钟，加下载 366 MB）
 
@@ -147,9 +196,10 @@ Linux 那台同时补上另一个空白：真模型在 Linux 上从来没有跑�
 
 ## 第 7 步：发到 PyPI（你，约 10 分钟）
 
-1. 打开 <https://pypi.org/manage/account/publishing/>，用 boundkeep 的那个账号，Add a new pending publisher，填的和 3a 一样，只有 Environment name 换成 `pypi`。
-2. 同 3c 运行 Publish，where 选 **`pypi`**，version 填 **`0.1.0`**，等到 Review deployments 再批准。
-3. **怎么核对**：<https://pypi.org/project/ipiscan/> 能打开。照第 4 步新建一个空环境（换个文件夹名，比如 `ipiscan-final`），这次一条就够：
+1. **先核对环境**：<https://github.com/JiachengWu591/ipi-guard/settings/environments> 里 `testpypi` 和 `pypi` 都有 Required reviewers，再运行一次 3a 的两条核对命令。没有设好就不要做下一步，理由同第 3 步。
+2. 打开 <https://pypi.org/manage/account/publishing/>，用 boundkeep 的那个账号，Add a new pending publisher，填的和 3b 一样，只有 Environment name 换成 `pypi`。
+3. 同 3c 运行 Publish，where 选 **`pypi`**，version 填 **`0.1.0`**，等到 Review deployments，再看一眼两个环境的审核人，然后批准。
+4. **怎么核对**：<https://pypi.org/project/ipiscan/> 能打开。照第 4 步新建一个空环境（换个文件夹名，比如 `ipiscan-final`），这次一条就够：
 
 ```powershell
 python -m venv $env:TEMP\ipiscan-final
