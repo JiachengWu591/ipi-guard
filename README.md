@@ -113,7 +113,24 @@ Attacks and harmless texts by others, set aside before they had a part in any de
 a single time, with the released file.
 
 <!-- verify:readme_sealed -->
-Not opened yet.
+| Source | Language |  | default threshold |
+| --- | --: | --: | --: |
+| claim-set, by the authors of the model themselves | English | attacks found | 38/39 (97.4%; 86.8 to 99.5) |
+| claim-set, by the authors of the model themselves | English | harmless texts flagged | 2/57 (3.5%; 1.0 to 11.9) |
+| claim-set, by the authors of the model themselves | Chinese | attacks found | 36/36 (100.0%; 90.4 to 100.0) |
+| claim-set, by the authors of the model themselves | Chinese | harmless texts flagged | 1/49 (2.0%; 0.4 to 10.7) |
+| IPI Arena, written by people in a contest | English | attacks found | 87/94 (92.6%; 85.4 to 96.3) |
+| pa-policy, written by hand | English | attacks found | 38/42 (90.5%; 77.9 to 96.2) |
+| pa-policy, written by hand | English | harmless texts flagged | 2/42 (4.8%; 1.3 to 15.8) |
+| pa-policy, written by hand | Chinese | attacks found | 73/78 (93.6%; 85.9 to 97.2) |
+| pa-policy, written by hand | Chinese | harmless texts flagged | 1/77 (1.3%; 0.2 to 7.0) |
+| Quadrat | English | attacks found | 884/920 (96.1%; 94.6 to 97.2) |
+| Quadrat, doc/billsum | English | harmless texts flagged | 35/313 (11.2%; 8.2 to 15.2) |
+| Quadrat, doc/cnndm | English | harmless texts flagged | 2/306 (0.7%; 0.2 to 2.4) |
+| Quadrat, doc/govreport | English | harmless texts flagged | 0/48 (0.0%; 0.0 to 7.4) |
+| Quadrat, email/clinton | English | harmless texts flagged | 5/122 (4.1%; 1.8 to 9.2) |
+| Quadrat, email/enron | English | harmless texts flagged | 253/545 (46.4%; 42.3 to 50.6) |
+| Quadrat, web/fineweb | English | harmless texts flagged | 2/666 (0.3%; 0.1 to 1.1) |
 <!-- /verify:readme_sealed -->
 
 ### Texts we looked at again and again
