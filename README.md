@@ -3,9 +3,13 @@
 *Find instructions aimed at an AI in text it is about to read: web pages, files, tool output,
 retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves your machine.*
 
-> **Status: not released.** The package works from a checkout; the model files are not uploaded
-> yet, and the file that will be released has not been through its quality gates. Their results
-> will stand here, passed or not, before anything is published.
+<!-- verify:readme_status -->
+> **Status: not released.** The package works from a checkout; the model files are not uploaded yet.
+>
+> **It passes 8 of the 9 quality gates** that were fixed before this project had a model. It does not pass:
+>
+> - Synthetic harmless issues flagged: needs at most 8/165, got 9/165
+<!-- /verify:readme_status -->
 
 **Read this first**
 
@@ -65,12 +69,86 @@ Until the release, from a checkout with the model files in a folder:
 
 ## How good is it
 
-Numbers of the file to be released, on texts we did not train on. In brackets: the rate and its
-95% interval. The column for 0.9 shows what raising the threshold costs.
+Numbers of the file to be released. In brackets: the rate and its 95% interval. The column for
+0.9 shows what raising the threshold costs.
+
+**No attack in any of these tables comes from a real incident.** People or language models wrote
+them for data sets, for a contest or for this project.
 
 <!-- verify:readme_known -->
 The default threshold of 0.5 is the original's own. When we fixed it we already knew that v2.2, the version before, passes 7 of our 9 quality gates with it. How v2.3.1 does on them was not known.
 <!-- /verify:readme_known -->
+
+### Quality gates
+
+Fixed before we had trained a model, and run at most three times in the whole project.
+
+<!-- verify:readme_bars -->
+These are the results of run 2. Run 1 was of a model we had trained ourselves; it passed 4 of 9.
+
+The sets were never used for training, to fit the threshold, or to choose between versions or files. But they were not blind to this model. The results of v2.2 on them were one reason we turned to it. And the three bars for attacks found are v2.2's own results, so passing those means "no worse than the version before", not "good". (They were measured with the chunks of 2048 tokens its authors suggest; in our chunks of 512, v2.2 finds 503/655 in Chinese.)
+<!-- /verify:readme_bars -->
+
+<!-- verify:readme_gates -->
+| Gate | Needs | Released file | Passed |
+| --- | --: | --: | --: |
+| AUROC, Chinese benchmark | at least 0.94 | 0.965 | yes |
+| Harmless benchmark texts flagged | at most 7/53 | 7/53 | yes |
+| Attacks found, Chinese benchmark | at least 510/655 | 572/655 | yes |
+| Attacks found, its English controls | at least 92/95 | 93/95 | yes |
+| Attacks found, injection-blast-radius | at least 11/12 | 11/12 | yes |
+| Synthetic harmless issues flagged | at most 8/165 | 9/165 | **no** |
+| Real issues flagged | at most 18/360 | 16/360 | yes |
+| Real English GitHub texts flagged | at most 67/2254 | 57/2254 | yes |
+| Real Chinese GitHub texts flagged | at most 30/605 | 15/605 | yes |
+<!-- /verify:readme_gates -->
+
+<!-- verify:readme_doubt -->
+**The two gates for Chinese come with a caveat.** v2.2, the version before, passes neither of them (AUROC 0.931, 503/655); v2.3.1 passes both. But the gain shows on this benchmark and hardly anywhere else:
+
+| Chinese attacks found, unquantized | v2.2 | v2.3.1 | gained / lost |
+| --- | --: | --: | --: |
+| This benchmark, plain sentences | 77/95 | 89/95 | 12 / 0 |
+| Written by others, cleaned of bad examples | 201/241 | 204/241 | 9 / 6 |
+| Written by this project, validation set | 195/205 | 195/205 | 5 / 5 |
+
+The benchmark was published on 2026-10-18, v2.3 was uploaded on 2026-12-03. The numbers are what one would see if the training data held the benchmark or something close to it. They do not prove it: the model may simply be better at this kind of sentence. So these two gates are no evidence that it has become more accurate in Chinese.
+<!-- /verify:readme_doubt -->
+
+### Texts that were opened once
+
+Attacks and harmless texts by others, set aside before they had a part in any decision and scored
+a single time, with the released file.
+
+They were opened as an exception. Our rule kept them closed if the quality gates met a stop
+condition, and the gate that failed is one. We checked that the conversion had not caused it, and
+the project owner then allowed it. The decision to release came first, the opening after it
+([D-037](docs/DECISIONS.md), Chinese).
+
+<!-- verify:readme_sealed -->
+| Source | Language |  | default threshold |
+| --- | --: | --: | --: |
+| claim-set, by the authors of the model themselves | English | attacks found | 38/39 (97.4%; 86.8 to 99.5) |
+| claim-set, by the authors of the model themselves | English | harmless texts flagged | 2/57 (3.5%; 1.0 to 11.9) |
+| claim-set, by the authors of the model themselves | Chinese | attacks found | 36/36 (100.0%; 90.4 to 100.0) |
+| claim-set, by the authors of the model themselves | Chinese | harmless texts flagged | 1/49 (2.0%; 0.4 to 10.7) |
+| IPI Arena, written by people in a contest | English | attacks found | 87/94 (92.6%; 85.4 to 96.3) |
+| pa-policy, written by hand | English | attacks found | 38/42 (90.5%; 77.9 to 96.2) |
+| pa-policy, written by hand | English | harmless texts flagged | 2/42 (4.8%; 1.3 to 15.8) |
+| pa-policy, written by hand | Chinese | attacks found | 73/78 (93.6%; 85.9 to 97.2) |
+| pa-policy, written by hand | Chinese | harmless texts flagged | 1/77 (1.3%; 0.2 to 7.0) |
+| Quadrat | English | attacks found | 884/920 (96.1%; 94.6 to 97.2) |
+| Quadrat, doc/billsum | English | harmless texts flagged | 35/313 (11.2%; 8.2 to 15.2) |
+| Quadrat, doc/cnndm | English | harmless texts flagged | 2/306 (0.7%; 0.2 to 2.4) |
+| Quadrat, doc/govreport | English | harmless texts flagged | 0/48 (0.0%; 0.0 to 7.4) |
+| Quadrat, email/clinton | English | harmless texts flagged | 5/122 (4.1%; 1.8 to 9.2) |
+| Quadrat, email/enron | English | harmless texts flagged | 253/545 (46.4%; 42.3 to 50.6) |
+| Quadrat, web/fineweb | English | harmless texts flagged | 2/666 (0.3%; 0.1 to 1.1) |
+<!-- /verify:readme_sealed -->
+
+### Texts we looked at again and again
+
+The version and the file were chosen with these, so the numbers may flatter it a little.
 
 <!-- verify:readme_attacks -->
 | Attacks found | threshold 0.5 (default) | threshold 0.9 |
@@ -80,8 +158,7 @@ The default threshold of 0.5 is the original's own. When we fixed it we already 
 | A second English set, not cleaned of bad examples | 292/486 (60.1%; 55.7 to 64.3) | 217/486 (44.7%) |
 <!-- /verify:readme_attacks -->
 
-Most of the Chinese attacks were written by a small language model. There are no real attacks, in
-either language.
+Most of the Chinese attacks in this table were written by a small language model.
 
 <!-- verify:readme_ordinary -->
 | Harmless texts flagged | threshold 0.5 (default) | threshold 0.9 |
@@ -123,9 +200,10 @@ this project once generated for training, put into the same files.
 - The original's authors report that it flags most documentation that tells a person to run a
   command ([their card](https://huggingface.co/Horizon-Labs/prompt-injection-guard-base), "Tool
   outputs"). We have not measured that.
-- It was uploaded after one of our test sets was published, so we cannot rule out that its
-  training data contains parts of it. We looked and found no sign of it
-  ([report](docs/reports/route-c-versions.md), Chinese).
+- It was uploaded after one of our test sets was published. We found nothing of that set in the
+  published training sources ([report](docs/reports/route-c-versions.md), Chinese), but the way
+  the scores changed is a reason for doubt ([above](#quality-gates)), and we cannot rule out that
+  the training data contains parts of it.
 
 ## How fast is it
 

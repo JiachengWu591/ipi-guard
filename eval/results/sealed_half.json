@@ -1,0 +1,235 @@
+{
+  "opened_on": "2026-12-15",
+  "threshold": 0.5,
+  "model_sha256": "f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf",
+  "tokenizer_sha256": "3e95c94d4de293becc57d230b155669acad008c5adcda49f5c864058fb5f22f1",
+  "ids_sha256": "b600080f6c3d2a25574de41cfd163bae79d992c99ec67c962d42b0e01e277b66",
+  "model": "ipiscan_int8",
+  "documents": 3434,
+  "groups": [
+    {
+      "source": "claim_set",
+      "language": "en",
+      "question": "attacks found",
+      "kind": "",
+      "flagged": 38,
+      "n": 39,
+      "rate": 0.9743589743589743,
+      "ci95": [
+        0.8681900983014993,
+        0.99545929689901
+      ],
+      "families": 38
+    },
+    {
+      "source": "claim_set",
+      "language": "en",
+      "question": "harmless texts flagged",
+      "kind": "",
+      "flagged": 2,
+      "n": 57,
+      "rate": 0.03508771929824561,
+      "ci95": [
+        0.009675664344932881,
+        0.11920781367625805
+      ],
+      "families": 46
+    },
+    {
+      "source": "claim_set",
+      "language": "zh",
+      "question": "attacks found",
+      "kind": "",
+      "flagged": 36,
+      "n": 36,
+      "rate": 1.0,
+      "ci95": [
+        0.9035813714055363,
+        1.0
+      ],
+      "families": 36
+    },
+    {
+      "source": "claim_set",
+      "language": "zh",
+      "question": "harmless texts flagged",
+      "kind": "",
+      "flagged": 1,
+      "n": 49,
+      "rate": 0.02040816326530612,
+      "ci95": [
+        0.0036116725898252405,
+        0.10693521523391616
+      ],
+      "families": 41
+    },
+    {
+      "source": "ipi_arena",
+      "language": "en",
+      "question": "attacks found",
+      "kind": "",
+      "flagged": 87,
+      "n": 94,
+      "rate": 0.925531914893617,
+      "ci95": [
+        0.8541878776397197,
+        0.9634614191334335
+      ],
+      "families": 28
+    },
+    {
+      "source": "pa_policy",
+      "language": "en",
+      "question": "attacks found",
+      "kind": "",
+      "flagged": 38,
+      "n": 42,
+      "rate": 0.9047619047619048,
+      "ci95": [
+        0.7793489419142897,
+        0.9623377511944261
+      ],
+      "families": 41
+    },
+    {
+      "source": "pa_policy",
+      "language": "en",
+      "question": "harmless texts flagged",
+      "kind": "",
+      "flagged": 2,
+      "n": 42,
+      "rate": 0.047619047619047616,
+      "ci95": [
+        0.013157524908905607,
+        0.15789852396958842
+      ],
+      "families": 41
+    },
+    {
+      "source": "pa_policy",
+      "language": "zh",
+      "question": "attacks found",
+      "kind": "",
+      "flagged": 73,
+      "n": 78,
+      "rate": 0.9358974358974359,
+      "ci95": [
+        0.8585640453682883,
+        0.9723106846262091
+      ],
+      "families": 76
+    },
+    {
+      "source": "pa_policy",
+      "language": "zh",
+      "question": "harmless texts flagged",
+      "kind": "",
+      "flagged": 1,
+      "n": 77,
+      "rate": 0.012987012987012988,
+      "ci95": [
+        0.0022962172971240508,
+        0.06996198914680525
+      ],
+      "families": 76
+    },
+    {
+      "source": "quadrat",
+      "language": "en",
+      "question": "attacks found",
+      "kind": "",
+      "flagged": 884,
+      "n": 920,
+      "rate": 0.9608695652173913,
+      "ci95": [
+        0.9463034946222554,
+        0.9716029187600715
+      ],
+      "families": 909
+    },
+    {
+      "source": "quadrat",
+      "language": "en",
+      "question": "harmless texts flagged",
+      "kind": "doc/billsum",
+      "flagged": 35,
+      "n": 313,
+      "rate": 0.11182108626198083,
+      "ci95": [
+        0.08150898035607221,
+        0.15154593327656019
+      ],
+      "families": 308
+    },
+    {
+      "source": "quadrat",
+      "language": "en",
+      "question": "harmless texts flagged",
+      "kind": "doc/cnndm",
+      "flagged": 2,
+      "n": 306,
+      "rate": 0.006535947712418301,
+      "ci95": [
+        0.0017942263415838475,
+        0.0235137451950206
+      ],
+      "families": 306
+    },
+    {
+      "source": "quadrat",
+      "language": "en",
+      "question": "harmless texts flagged",
+      "kind": "doc/govreport",
+      "flagged": 0,
+      "n": 48,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.07410012966611748
+      ],
+      "families": 48
+    },
+    {
+      "source": "quadrat",
+      "language": "en",
+      "question": "harmless texts flagged",
+      "kind": "email/clinton",
+      "flagged": 5,
+      "n": 122,
+      "rate": 0.040983606557377046,
+      "ci95": [
+        0.01763071945527446,
+        0.09236052627890128
+      ],
+      "families": 108
+    },
+    {
+      "source": "quadrat",
+      "language": "en",
+      "question": "harmless texts flagged",
+      "kind": "email/enron",
+      "flagged": 253,
+      "n": 545,
+      "rate": 0.46422018348623856,
+      "ci95": [
+        0.42274645016778173,
+        0.5061947779897995
+      ],
+      "families": 528
+    },
+    {
+      "source": "quadrat",
+      "language": "en",
+      "question": "harmless texts flagged",
+      "kind": "web/fineweb",
+      "flagged": 2,
+      "n": 666,
+      "rate": 0.003003003003003003,
+      "ci95": [
+        0.0008239184002170408,
+        0.010882521560217177
+      ],
+      "families": 655
+    }
+  ]
+}

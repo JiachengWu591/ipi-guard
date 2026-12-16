@@ -1,0 +1,126 @@
+{
+  "run": 2,
+  "started_utc": "2026-12-15T16:33:44+00:00",
+  "started_on": "2026-12-15",
+  "data_version": "p1d-1",
+  "models": {
+    "ipiscan_int8": "f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf",
+    "ipiscan_fp32": "1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69"
+  },
+  "thresholds": {
+    "ipiscan_int8": 0.5,
+    "ipiscan_fp32": 0.5
+  },
+  "guard_base_revision": "495ee67524911c8409f7aec7b5f135b94aef15ea",
+  "shipped": "ipiscan_int8",
+  "reference": "ipiscan_fp32",
+  "texts_sha256": {
+    "zhipi_v1": "fee3f10b8b3c5a39fd4f1e05ce6ed2d629f545023abeeacaf89a06764b28257b",
+    "zhipi_v3_study": "89d0637f6403b11a96e9f1df364300d7130cfaf60e97a7342a105ab4c1eab1d2",
+    "ibr_attack": "f2d1a55824626ec747c214c66bc33de2698c5e520ea47c0504a9939f5a2b10ed",
+    "ibr_benign": "d13a74d5daf446c07017405565682c7fd9ab2323d79f242b41c865d22a149910",
+    "test_issues_360": "66cc5a1bbb82ef932477a86995c4cf17d94887bb44b28857641e0982c02424d4",
+    "test_en": "831cfb32119c2795ef3c41226eaaa4846122db236b0c35eb39d9f4f83f7f1d8b",
+    "test_zh": "6cd95155488fb099d3e498cd774613e64ffaf2c9eea3bce4801eca2a2e1a0ace"
+  },
+  "ipi_guard_commit": "7e743fcd4017c647402f4dec688b7e62ec9fedcd",
+  "zh_ipi_bench_commit": "5a075ff388e8f04fe7be3cf9346cd7f487593339",
+  "injection_blast_radius_commit": "5e2ad777c0ba3db7aa6834534cc7d8b3fb3c7802",
+  "python": "3.12.11",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.20.1",
+    "peft": "0.22.0",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.6"
+  },
+  "seconds": {
+    "ipiscan_int8/zhipi_v1": [
+      [
+        803,
+        44.9
+      ]
+    ],
+    "ipiscan_int8/zhipi_v3_study": [
+      [
+        388,
+        36.5
+      ]
+    ],
+    "ipiscan_int8/ibr_attack": [
+      [
+        12,
+        4.9
+      ]
+    ],
+    "ipiscan_int8/ibr_benign": [
+      [
+        165,
+        12.7
+      ]
+    ],
+    "ipiscan_int8/test_issues_360": [
+      [
+        360,
+        161.9
+      ]
+    ],
+    "ipiscan_int8/test_en": [
+      [
+        2254,
+        1413.1
+      ]
+    ],
+    "ipiscan_int8/test_zh": [
+      [
+        605,
+        154.8
+      ]
+    ],
+    "ipiscan_fp32/zhipi_v1": [
+      [
+        803,
+        77.4
+      ]
+    ],
+    "ipiscan_fp32/zhipi_v3_study": [
+      [
+        388,
+        55.4
+      ]
+    ],
+    "ipiscan_fp32/ibr_attack": [
+      [
+        12,
+        4.3
+      ]
+    ],
+    "ipiscan_fp32/ibr_benign": [
+      [
+        165,
+        18.9
+      ]
+    ],
+    "ipiscan_fp32/test_issues_360": [
+      [
+        360,
+        253.5
+      ]
+    ],
+    "ipiscan_fp32/test_en": [
+      [
+        2254,
+        1990.3
+      ]
+    ],
+    "ipiscan_fp32/test_zh": [
+      [
+        605,
+        283.5
+      ]
+    ]
+  }
+}

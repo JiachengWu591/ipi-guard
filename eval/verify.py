@@ -1,9 +1,11 @@
 """Rebuild every quality-gate table from the committed rows. No network, no model, no text.
 
-    uv run python -m eval.verify            # write the results file and the tables
+    uv run python -m eval.verify            # write the results files and the tables
     uv run python -m eval.verify --check    # fail if what is committed differs
 
-Both take the latest run there are rows of; `--run <n>` picks another one.
+Run 1 (below) keeps its own results file and report. Run 2 is the released file's
+(eval/gate_run_2.py): `eval/results/gates_run_2.json` and docs/reports/route-c-gates.md, once
+there are rows of it. The half that is scored once (eval/sealed_half.py) works the same way.
 
 Reads `eval/rows/p4/gates/run-<n>/` (eval/run_gates.py), the val and dev-real rows the
 thresholds come from, and the guard-base rows of P0. Writes `eval/results/p4_gates.json`
@@ -25,6 +27,7 @@ import argparse
 import json
 import sys
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -45,6 +48,7 @@ RESULTS = ROOT / "eval" / "results" / "p4_gates.json"
 LATENCY = ROOT / "eval" / "results" / "p4_quantization_timing.json"
 EXPORT = ROOT / "eval" / "results" / "p4_export.json"
 REPORT = ROOT / "docs" / "reports" / "P4.md"
+GATES_2_REPORT = ROOT / "docs" / "reports" / "route-c-gates.md"
 DECISIONS = ROOT / "docs" / "DECISIONS.md"
 P0_GUARD_BASE = ROOT / "eval/rows/p0/zhipi_v1/prompt-injection-guard-base__t0.5.jsonl"
 
@@ -80,6 +84,7 @@ class Run:
             (run_dir / "run_meta.json").read_text(encoding="utf-8")
         )
         self.shipped: str = self.meta["shipped"]
+        self.reference: str = self.meta.get("reference", "pytorch")  # run 1 did not name it
         self.thresholds: dict[str, float] = self.meta["thresholds"]
         self.sets = {p.stem: jsonl(p) for p in sorted((run_dir / "sets").glob("*.jsonl"))}
         self._scores: dict[tuple[str, str], dict[str, float]] = {}
@@ -264,8 +269,8 @@ def overview(run: Run, model: str, threshold: float) -> dict[str, Any]:
 
 
 def quantization(run: Run) -> dict[str, Any]:
-    """The shipped file against the PyTorch model, each at its own threshold."""
-    ours, ref = run.shipped, "pytorch"
+    """The shipped file against the model it was made from, each at its own threshold."""
+    ours, ref = run.shipped, run.reference
     out = {}
     for title, name, keep in OVERVIEW:
         records = [r["id"] for r in run.sets[name] if keep(r)]
@@ -305,14 +310,15 @@ def zhipi_detectors(run: Run) -> dict[str, Any]:
 
 
 def cross_check(run: Run) -> dict[str, Any] | None:
-    """zh-ipi-bench's hf-classifier on the merged PyTorch model against our own PyTorch rows."""
+    """zh-ipi-bench's hf-classifier on the PyTorch model against our own rows of it (run 2: of
+    the fp32 file, which gives PyTorch's scores)."""
     files = sorted((run.dir / "zhipi_v1").glob("*.jsonl"))
     if not files:
         return None
     if len(files) != 1:
         raise VerifyError(f"expected one zhipi rows file, found {len(files)}")
     theirs = {r["sample_id"]: r for r in jsonl(files[0])}
-    ours, t = run.scores("pytorch", "zhipi_v1"), run.thresholds["pytorch"]
+    ours, t = run.scores(run.reference, "zhipi_v1"), run.thresholds[run.reference]
     if set(theirs) != set(ours) or not all(r["completed"] for r in theirs.values()):
         raise VerifyError("the zhipi rows do not cover v1 completely")
     differences = [abs(ours[i] - theirs[i]["score"]) for i in ours]
@@ -627,50 +633,71 @@ def check_thresholds(run_dir: Path, decisions: str) -> None:
             raise VerifyError(f"{model}: threshold {threshold!r}, the rule gives {rule!r}")
 
 
-def latest_run(gates_dir: Path = GATES_DIR) -> int:
-    runs = [int(d.name.removeprefix("run-")) for d in gates_dir.glob("run-*") if d.is_dir()]
-    if not runs:
-        raise VerifyError(f"no quality-gate run in {gates_dir}")
-    return max(runs)
+@dataclass(frozen=True)
+class Product:
+    """A results file, and the report that shows its tables."""
+
+    results: Path
+    text: str
+    report: Path
+    blocks: dict[str, str]
+
+
+def products() -> list[Product]:
+    """Everything that can be rebuilt from committed rows, oldest first."""
+    from eval import gate_run_2, sealed_half
+
+    first = GATES_DIR / f"run-{gate_run_2.FIRST}"
+    check_thresholds(first, DECISIONS.read_text(encoding="utf-8"))
+    r = results(first)
+    latency = latency_of(json.loads(LATENCY.read_text(encoding="utf-8")),
+                         json.loads(EXPORT.read_text(encoding="utf-8")))
+    found = [Product(RESULTS, as_json(r), REPORT, tables(r, latency))]
+    second = GATES_DIR / f"run-{gate_run_2.RUN}"
+    if second.exists():
+        again = gate_run_2.results(second, first)
+        found.append(Product(gate_run_2.GATES_RESULTS, as_json(again), gate_run_2.REPORT,
+                             gate_run_2.tables(again) | sealed_half.CLOSED))
+    if sealed_half.ROWS.exists():
+        sealed = sealed_half.results()
+        found.append(Product(sealed_half.RESULTS, as_json(sealed), sealed_half.REPORT,
+                             sealed_half.tables(sealed)))
+    return found
+
+
+def as_json(found: dict[str, Any]) -> str:
+    return json.dumps(found, indent=2, ensure_ascii=False) + "\n"
 
 
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("--run", type=int, help="default: the latest one")
     parser.add_argument("--check", action="store_true", help="compare, write nothing")
-    args = parser.parse_args()
-    run_dir = GATES_DIR / f"run-{args.run if args.run is not None else latest_run()}"
-    check_thresholds(run_dir, DECISIONS.read_text(encoding="utf-8"))
-    r = results(run_dir)
-    text = json.dumps(r, indent=2, ensure_ascii=False) + "\n"
-    latency = latency_of(
-        json.loads(LATENCY.read_text(encoding="utf-8")),
-        json.loads(EXPORT.read_text(encoding="utf-8")),
-    )
-    blocks = tables(r, latency)
-    readme, readme_blocks = readme_tables.README, readme_tables.blocks()
-    if args.check:
-        if RESULTS.read_text(encoding="utf-8") != text:
-            raise VerifyError(f"{RESULTS} is not what the rows give")
-        report = REPORT.read_text(encoding="utf-8")
-        if fill(report, blocks) != report:
-            raise VerifyError(f"a table in {REPORT} is not what the rows give")
-        shown = readme.read_text(encoding="utf-8")
-        if fill(shown, readme_blocks) != shown:
-            raise VerifyError("a number in README.md is not what the results give")
-        print("every committed number can be rebuilt from the rows")
-        return
-    RESULTS.write_text(text, encoding="utf-8", newline="\n")
-    if REPORT.exists():
-        REPORT.write_text(
-            fill(REPORT.read_text(encoding="utf-8"), blocks), encoding="utf-8", newline="\n"
-        )
-    readme.write_text(fill(readme.read_text(encoding="utf-8"), readme_blocks), encoding="utf-8",
-                      newline="\n")
-    print(blocks["gates"])
-    print(f"\n{r['gates_passed']} of {len(r['gates'][r['shipped']])} gates passed")
+    check = parser.parse_args().check
+    made = products()
+    for one in made:
+        if check and one.results.read_text(encoding="utf-8") != one.text:
+            raise VerifyError(f"{one.results} is not what the rows give")
+        if not check:
+            one.results.write_text(one.text, encoding="utf-8", newline="\n")
+    # The README reads the results files, so it comes after them. Two products may share a
+    # report; its blocks are filled together.
+    shown: dict[Path, dict[str, str]] = {}
+    for one in made:
+        shown.setdefault(one.report, {}).update(one.blocks)
+    shown.setdefault(GATES_2_REPORT, {})["doubt"] = readme_tables.doubt_in_chinese()
+    shown[readme_tables.README] = readme_tables.blocks()
+    for path, blocks in shown.items():
+        if not path.exists():
+            raise VerifyError(f"{path} does not exist, and {len(blocks)} tables belong in it")
+        text = path.read_text(encoding="utf-8")
+        if check and fill(text, blocks) != text:
+            raise VerifyError(f"a table in {path} is not what the rows give")
+        if not check:
+            path.write_text(fill(text, blocks), encoding="utf-8", newline="\n")
+    print("every committed number can be rebuilt from the rows" if check
+          else f"written: {', '.join(p.name for p in shown)}")
 
 
 if __name__ == "__main__":

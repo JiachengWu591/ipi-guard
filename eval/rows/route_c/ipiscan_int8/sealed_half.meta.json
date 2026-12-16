@@ -1,0 +1,7 @@
+{
+ "opened_on": "2026-12-15",
+ "threshold": 0.5,
+ "model_sha256": "f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf",
+ "tokenizer_sha256": "3e95c94d4de293becc57d230b155669acad008c5adcda49f5c864058fb5f22f1",
+ "ids_sha256": "b600080f6c3d2a25574de41cfd163bae79d992c99ec67c962d42b0e01e277b66"
+}
