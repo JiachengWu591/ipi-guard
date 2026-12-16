@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to the `ipiscan` package. Versions follow [semantic versioning](https://semver.org);
+before 1.0 a minor version may change behaviour. A new model file or default threshold is always a
+change of behaviour and is listed as one.
+
+## 0.1.0 (not released yet)
+
+The first version.
+
+- `Scanner().scan(text)`: score, verdict, and the score and place of every chunk.
+- `ipiscan scan FILE...`: exit code 0 nothing flagged, 1 flagged, 2 not scanned. JSON on request,
+  reads standard input.
+- `ipiscan serve`: the same over HTTP, on 127.0.0.1 only. Refuses requests that come from a web page.
+- The model is Horizon Labs' prompt-injection-guard-base v2.3.1, converted to ONNX and not trained by
+  this project. Two files: `int8` (default) and `fp32`.
+- The default threshold is 0.5, the original's own.
+- Every model file is checked against its SHA-256 each time, and against recorded scores when it is
+  loaded. Whatever fails raises an error; nothing that went wrong looks like "nothing found".
+
+It passes 8 of its 9 quality gates. The README names the one it fails, and what else it is bad at.

@@ -1,0 +1,29 @@
+name: Real model
+
+# The unit tests never fetch the model. This does: the published files on machines this project
+# does not have, Linux and processors without VNNI instructions among them. By hand, and when
+# this file or the check changes. Until the model is published it only prints the processor.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/real-model.yml
+      - eval/real_model_check.py
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.7.11"
+      - run: uv run --isolated --no-project --with . python -m eval.real_model_check

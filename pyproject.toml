@@ -21,6 +21,7 @@ ipiscan = "ipiscan.cli:main"
 
 [project.urls]
 Repository = "https://github.com/JiachengWu591/ipi-guard"
+Changelog = "https://github.com/JiachengWu591/ipi-guard/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 # Every direct dependency is pinned; uv.lock pins the rest.
@@ -89,7 +90,7 @@ packages = ["src/ipiscan"]
 
 # Without this the source archive would hold the whole repository, results included.
 [tool.hatch.build.targets.sdist]
-only-include = ["src/ipiscan", "README.md", "LICENSE"]
+only-include = ["src/ipiscan", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

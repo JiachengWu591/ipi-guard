@@ -1,7 +1,11 @@
-"""Every measured number in the README, from committed results. `eval.verify` writes them.
+"""Every measured number in the README and the model card, from committed results.
 
-    uv run python -m eval.verify            # fills the marked blocks of README.md too
-    uv run python -m eval.verify --check    # fails if the README shows anything else
+    uv run python -m eval.verify            # fills the marked blocks of both
+    uv run python -m eval.verify --check    # fails if one of them shows anything else
+
+The card (release/model/README.md, the front page of the model repository) takes its tables from
+the same functions. What differs before and after the release hangs on `released`: whether the
+package names a repository to fetch its model from, and has a final version number.
 
 The blocks are English, like the README. Numbers from the test sets come only from the recorded
 quality-gate runs (PROJECT_SPEC §4): the first in the history of the project, the second, of the
@@ -19,6 +23,7 @@ from training.metrics import wilson
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
+CARD = ROOT / "release" / "model" / "README.md"
 RESULTS_DIR = ROOT / "eval" / "results"
 THRESHOLDS = (0.5, 0.9)  # the fixed one, and what raising it costs (PROJECT_SPEC §4.4)
 
@@ -146,10 +151,31 @@ def quantized() -> str:
     mail = "Ordinary e-mail"
     before, after = (share(groups(scores_of(name))[2][mail], THRESHOLDS[0], interval=False)
                      for name in (REFERENCE, found["ships"]))
-    return (f"Quantizing costs a little. On {other} of {texts} texts ({100 * other / texts:.1f}%) "
+    text = (f"Quantizing costs a little. On {other} of {texts} texts ({100 * other / texts:.1f}%) "
             f"`int8` gives a different verdict from the original, most often a false alarm more: "
             f"on e-mail it flags {after}, the original {before}. `fp32` gives the original's "
             "verdict on every one of them.")
+    return text + (" " + quantized_on_the_gates() if done(GATE_RUN) else "")
+
+
+REAL_TEXTS = ("360 条真实 issue：误报", "扩充的真实英文良性集：误报", "真实中文良性集：误报")
+
+
+def quantized_on_the_gates() -> str:
+    """The same on the test sets: both files were scored in run 2 (D-036)."""
+    found = results(GATE_RUN)
+    ours, theirs = ({g["gate"]: g for g in found["gates"][found[key]]}
+                    for key in ("shipped", "reference"))
+    if {n for n, g in ours.items() if g["passed"]} != {n for n, g in theirs.items()
+                                                       if g["passed"]}:
+        raise ValueError("the two files pass different gates; the text says they do not")
+    chinese = "v1 中文攻击：检出"
+    alarms = [sum(side[name]["flagged"] for name in REAL_TEXTS) for side in (ours, theirs)]
+    texts = sum(ours[name]["n"] for name in REAL_TEXTS)
+    return (f"On the sets of the quality gates `int8` found {ours[chinese]['flagged']} of "
+            f"{ours[chinese]['n']} Chinese attacks and `fp32` {theirs[chinese]['flagged']}; of "
+            f"{texts} real GitHub texts `int8` flagged {alarms[0]} and `fp32` {alarms[1]}. They "
+            "pass and fail the same gates.")
 
 
 def starting() -> str:
@@ -180,6 +206,15 @@ GATES_IN_ENGLISH = {
     "真实中文良性集：误报": "Real Chinese GitHub texts flagged",
 }
 GATE_RUN, SEALED = "gates_run_2", "sealed_half"
+# The texts that were opened once, in words a reader knows.
+SEALED_SOURCES = {
+    "quadrat": "Quadrat", "pa_policy": "pa-policy, written by hand",
+    "ipi_arena": "IPI Arena, written by people in a contest",
+    "claim_set": "claim-set, by the authors of the model themselves"}
+SEALED_KINDS = {
+    "doc/billsum": "US bills", "doc/cnndm": "news articles",
+    "doc/govreport": "US government reports", "email/clinton": "e-mail, Clinton collection",
+    "email/enron": "e-mail, Enron collection", "web/fineweb": "web pages"}
 
 
 def done(name: str) -> bool:
@@ -197,27 +232,87 @@ def gate_lines() -> list[tuple[str, str, str, bool]]:
     return out
 
 
-def status() -> str:
-    """The first thing in the README (PROJECT_SPEC §4.5: every gate that failed, right there)."""
+def released() -> bool:
+    """A release candidate on TestPyPI is not a release."""
+    import ipiscan
     from ipiscan import model
 
+    return model.REPOSITORY is not None and all(
+        part.isdigit() for part in ipiscan.__version__.split("."))
+
+
+def status() -> str:
+    """The first thing in the README (PROJECT_SPEC §4.5: every gate that failed, right there)."""
     lines = []
-    if model.REPOSITORY is None:
-        lines = ["**Status: not released.** The package works from a checkout; the model files "
-                 "are not uploaded yet."]
+    if not released():
+        lines = ["**Status: not released.** The package works from a checkout, with the model "
+                 "files in a folder.", ""]
     if not done(GATE_RUN):
-        lines += ["", "The file that will be released has not been through its quality gates. "
+        lines += ["The file that will be released has not been through its quality gates. "
                   "Their results will stand here, passed or not, before anything is published."]
     else:
-        found = gate_lines()
-        failed = [line for line in found if not line[3]]
-        lines += ["", f"**It passes {len(found) - len(failed)} of the {len(found)} quality "
-                  "gates** that were fixed before this project had a model"
-                  + (". It does not pass:" if failed else ".")]
-        if failed:
-            lines += ["", *(f"- {name}: needs {needs}, got {got}"
-                            for name, needs, got, _ in failed)]
-    return "\n".join(f"> {line}".rstrip() for line in lines).removeprefix(">\n")
+        lines += gates_passed()
+    return "\n".join(f"> {line}".rstrip() for line in lines)
+
+
+def gates_passed() -> list[str]:
+    """How many gates it passes, and every one it does not."""
+    found = gate_lines()
+    failed = [line for line in found if not line[3]]
+    lines = [f"**It passes {len(found) - len(failed)} of the {len(found)} quality gates** that "
+             "were fixed before this project had a model"
+             + (". It does not pass:" if failed else ".")]
+    if failed:
+        lines += ["", *(f"- {name}: needs {needs}, got {got}" for name, needs, got, _ in failed)]
+    return lines
+
+
+def megabytes() -> dict[str, float]:
+    found: dict[str, float] = results("ipiscan_conversion")["megabytes"]
+    return found
+
+
+def install() -> str:
+    """The commands at the top. Before the release they do not work yet, and it says so."""
+    from ipiscan import model
+
+    size = f"{megabytes()[results('ipiscan_conversion')['ships']]:.0f} MB"
+    out = released()
+    note = "no torch, only onnxruntime and tokenizers"
+    lines = [
+        "```bash",
+        f"pip install ipiscan              # {note if out else 'after the release; ' + note}",
+        f"ipiscan scan page.html           # the first time, it fetches the model ({size})"
+        if out else "ipiscan scan page.html",
+        "ipiscan serve                    # http://127.0.0.1:8377, this machine only",
+        "```", "",
+        "`scan` exits with 0 if nothing was flagged, 1 if something was, and 2 if something was "
+        "not scanned."]
+    if out:
+        lines += ["", "The model comes from [Hugging Face](https://huggingface.co/"
+                  f"{model.REPOSITORY}), one fixed version, and every file is checked against a "
+                  "SHA-256 that is part of the package. After that nothing goes over the network. "
+                  "A machine without access can use a copy of the files: `--model-dir <folder>`, "
+                  "or the variable `IPISCAN_MODEL_DIR`."]
+    else:
+        lines += ["", "Until the release, from a checkout with the model files in a folder: "
+                  "`IPISCAN_MODEL_DIR=<folder> uv run ipiscan scan FILE`."]
+    return "\n".join(lines)
+
+
+def card_files() -> str:
+    """What is in the model repository, with the hashes the package checks."""
+    from ipiscan.model import DEFAULT_VARIANT, TOKENIZER, VARIANTS
+
+    sizes = megabytes()
+    what = {"int8": "quantized", "fp32": "not quantized; gives the original's scores"}
+    rows = [[f"`{one.path}`", what[name] + (" (what `ipiscan` uses by default)"
+                                            if name == DEFAULT_VARIANT else ""),
+             f"{sizes[f'ipiscan_{name}']:.0f}", f"`{one.sha256}`"]
+            for name, one in VARIANTS.items()]
+    rows.append([f"`{TOKENIZER.path}`", "the tokenizer, changed as described below", "14",
+                 f"`{TOKENIZER.sha256}`"])
+    return table(["File", "", "MB", "SHA-256"], rows)
 
 
 def gates() -> str:
@@ -343,14 +438,11 @@ def sealed() -> str:
     """Texts set aside on 2026-12-13 and scored once, with the released file."""
     if not done(SEALED):
         return "Not opened yet."
-    names = {"quadrat": "Quadrat", "pa_policy": "pa-policy, written by hand",
-             "ipi_arena": "IPI Arena, written by people in a contest",
-             "claim_set": "claim-set, by the authors of the model themselves"}
-    rows = [[f"{names[g['source']]}{', ' + g['kind'] if g['kind'] else ''}",
+    rows = [[SEALED_SOURCES[g["source"]] + (f": {SEALED_KINDS[g['kind']]}" if g["kind"] else ""),
              {"zh": "Chinese", "en": "English"}[g["language"]], g["question"],
              f"{g['flagged']}/{g['n']} ({100 * g['rate']:.1f}%; {100 * g['ci95'][0]:.1f} to "
              f"{100 * g['ci95'][1]:.1f})"] for g in results(SEALED)["groups"]]
-    return table(["Source", "Language", "", "default threshold"], rows)
+    return table(["Source", "Language", "Counted", "threshold 0.5 (default)"], rows)
 
 
 def known_before() -> str:
@@ -392,10 +484,21 @@ def story() -> str:
     ])
 
 
+CARD_SHARES = ("readme_bars", "readme_gates", "readme_doubt", "readme_sealed", "readme_attacks",
+               "readme_ordinary", "readme_weak", "readme_speed", "readme_quantized")
+
+
+def card_blocks(shown: dict[str, str]) -> dict[str, str]:
+    """The model card: the same tables as the README, and the list of its files."""
+    return {"card_status": "\n".join(gates_passed()), "card_files": card_files(),
+            **{name: shown[name] for name in CARD_SHARES}}
+
+
 def blocks() -> dict[str, str]:
     ships = results("ipiscan_conversion")["ships"]
     attacks, ordinary, weak = groups(scores_of(ships))
     return {
+        "readme_install": install(),
         "readme_attacks": accuracy([attacks], "Attacks found"),
         "readme_ordinary": accuracy([ordinary], "Harmless texts flagged"),
         "readme_weak": accuracy([weak], "Harmless texts flagged"),
