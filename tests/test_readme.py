@@ -18,3 +18,10 @@ def test_a_rate_shows_count_share_and_interval() -> None:
 
 def test_the_known_gates_of_the_version_before() -> None:
     assert "passes 7 of our 9 quality gates" in readme.known_before()
+
+
+def test_the_bars_for_attacks_found_are_the_results_of_the_version_before() -> None:
+    """D-006 and D-009, recounted from the rows of P0; the README says so."""
+    assert readme.bars_from_v22() == readme.AT_LEAST
+    text = readme.bars()
+    assert "results of run 2" in text and "it passed 4 of 9" in text and "503/655" in text

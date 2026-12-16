@@ -72,14 +72,22 @@ Until the release, from a checkout with the model files in a folder:
 Numbers of the file to be released. In brackets: the rate and its 95% interval. The column for
 0.9 shows what raising the threshold costs.
 
+**No attack in any of these tables comes from a real incident.** People or language models wrote
+them for data sets, for a contest or for this project.
+
 <!-- verify:readme_known -->
 The default threshold of 0.5 is the original's own. When we fixed it we already knew that v2.2, the version before, passes 7 of our 9 quality gates with it. How v2.3.1 does on them was not known.
 <!-- /verify:readme_known -->
 
 ### Quality gates
 
-Fixed before the first model existed, run at most three times in the whole project. The sets were
-never used for training or for choosing anything.
+Fixed before we had trained a model, and run at most three times in the whole project.
+
+<!-- verify:readme_bars -->
+These are the results of run 2. Run 1 was of a model we had trained ourselves; it passed 4 of 9.
+
+The sets were never used for training, to fit the threshold, or to choose between versions or files. But they were not blind to this model. The results of v2.2 on them were one reason we turned to it. And the three bars for attacks found are v2.2's own results, so passing those means "no worse than the version before", not "good". (They were measured with the chunks of 2048 tokens its authors suggest; in our chunks of 512, v2.2 finds 503/655 in Chinese.)
+<!-- /verify:readme_bars -->
 
 <!-- verify:readme_gates -->
 | Gate | Needs | Released file | Passed |
@@ -111,6 +119,11 @@ The benchmark was published on 2026-10-18, v2.3 was uploaded on 2026-12-03. The 
 
 Attacks and harmless texts by others, set aside before they had a part in any decision and scored
 a single time, with the released file.
+
+They were opened as an exception. Our rule kept them closed if the quality gates met a stop
+condition, and the gate that failed is one. We checked that the conversion had not caused it, and
+the project owner then allowed it. The decision to release came first, the opening after it
+([D-037](docs/DECISIONS.md), Chinese).
 
 <!-- verify:readme_sealed -->
 | Source | Language |  | default threshold |
@@ -145,8 +158,7 @@ The version and the file were chosen with these, so the numbers may flatter it a
 | A second English set, not cleaned of bad examples | 292/486 (60.1%; 55.7 to 64.3) | 217/486 (44.7%) |
 <!-- /verify:readme_attacks -->
 
-Most of the Chinese attacks were written by a small language model. There are no real attacks, in
-either language.
+Most of the Chinese attacks in this table were written by a small language model.
 
 <!-- verify:readme_ordinary -->
 | Harmless texts flagged | threshold 0.5 (default) | threshold 0.9 |

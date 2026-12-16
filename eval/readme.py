@@ -228,6 +228,43 @@ def gates() -> str:
                   for name, needs, got, ok in gate_lines()])
 
 
+def bars_from_v22() -> dict[str, int]:
+    """What v2.2 finds when it is run as its authors suggest (P0): the three bars for attacks
+    found were set to exactly that (D-006, D-009)."""
+    from eval import verify
+    from eval.run_gates import GATES_DIR
+
+    sets = verify.Run(GATES_DIR / "run-1").sets
+    attacks = {r["id"]: r["language"] for r in sets["zhipi_v1"] if r["label"] == 1}
+    benchmark = [attacks[r["sample_id"]] for r in verify.jsonl(verify.P0_GUARD_BASE)
+                 if r["flagged"] and r["sample_id"] in attacks]
+    corpus = verify.jsonl(verify.P0_GUARD_BASE.parents[1] / "ibr_attack"
+                          / verify.P0_GUARD_BASE.name)
+    return {"v1 中文攻击（检出）": benchmark.count("zh"),
+            "v1 英文对照（检出）": benchmark.count("en"),
+            "injection-blast-radius 攻击语料（检出）": sum(bool(r["flagged"]) for r in corpus)}
+
+
+def bars() -> str:
+    """Which run this is (PROJECT_SPEC §4.5), and what the sets were used for before it."""
+    if not done(GATE_RUN):
+        return "Not run yet for the file that will be released."
+    if bars_from_v22() != AT_LEAST:
+        raise ValueError("the bars for attacks found are not what v2.2 finds; the text says so")
+    found, first = results(GATE_RUN), results("p4_gates")
+    _, ours = before_on_the_chinese_gates()
+    return "\n".join([
+        f"These are the results of run {found['run']}. Run {first['run']} was of a model we had "
+        f"trained ourselves; it passed {first['gates_passed']} of "
+        f"{len(first['gates'][first['shipped']])}.", "",
+        "The sets were never used for training, to fit the threshold, or to choose between "
+        "versions or files. But they were not blind to this model. The results of v2.2 on them "
+        "were one reason we turned to it. And the three bars for attacks found are v2.2's own results, so "
+        "passing those means \"no worse than the version before\", not \"good\". (They were "
+        "measured with the chunks of 2048 tokens its authors suggest; in our chunks of 512, v2.2 "
+        f"finds {ours} in Chinese.)"])
+
+
 def versions_on_chinese() -> list[dict[str, Any]]:
     """v2.2 against v2.3.1, both unquantized, on three sets of Chinese attacks (D-037). On
     zh-ipi-bench the scores of v2.3.1 are those of `fp32`, whose verdicts are the original's."""
@@ -365,6 +402,7 @@ def blocks() -> dict[str, str]:
         "readme_speed": speed(),
         "readme_inside": inside_files(),
         "readme_status": status(),
+        "readme_bars": bars(),
         "readme_gates": gates(),
         "readme_doubt": doubt(),
         "readme_sealed": sealed(),
