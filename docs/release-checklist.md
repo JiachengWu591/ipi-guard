@@ -123,7 +123,7 @@ python -m venv $env:TEMP\ipiscan-try
 **然后测老 CPU。** VNNI 是一组处理器指令，没有它的 CPU 算 int8 时可能溢出而不报错。包启动时会自检，对不上就拒绝运行。这件事手头没有机器可测，规格留到这一步：
 
 1. **你**打开 <https://github.com/JiachengWu591/ipi-guard/actions/workflows/real-model.yml> → Run workflow → `main`。它在 GitHub 的 Linux 和 Windows 机器上下载两个文件，自检，再各扫两句话。免费，不上传任何东西。
-2. **会话**看日志，每台机器会写 `VNNI: yes`、`no` 或 `not known here`。机器是随机分的：2026-12-15 试过一次，Windows 那台是 AMD EPYC 第三代（没有 VNNI），Linux 那台有。两台都不是 `no` 就重跑，最多 5 次。
+2. **会话**看日志，每台机器会写 `VNNI: yes`、`no` 或 `not known here`。机器是随机分的：2026-12-15 试过两次，四台里有一台确定没有（Windows，AMD EPYC 第三代）。两台都不是 `no` 就重跑，最多 5 次。
 3. 按结果办：
 
 | 没有 VNNI 的机器上 | 说明 | 怎么办 |
