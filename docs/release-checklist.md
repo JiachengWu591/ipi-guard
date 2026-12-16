@@ -123,7 +123,7 @@ python -m venv $env:TEMP\ipiscan-try
 **然后测老 CPU。** VNNI 是一组处理器指令，没有它的 CPU 算 int8 时可能溢出而不报错。包启动时会自检，对不上就拒绝运行。这件事手头没有机器可测，规格留到这一步：
 
 1. **你**打开 <https://github.com/JiachengWu591/ipi-guard/actions/workflows/real-model.yml> → Run workflow → `main`。它在 GitHub 的 Linux 和 Windows 机器上下载两个文件，自检，再各扫两句话。免费，不上传任何东西。
-2. **会话**看日志。Linux 那次会写 `VNNI: yes` 或 `VNNI: no`。机器是随机分的，分到 `yes` 就重跑，最多 5 次。
+2. **会话**看日志，每台机器会写 `VNNI: yes`、`no` 或 `not known here`。机器是随机分的：2026-12-15 试过一次，Windows 那台是 AMD EPYC 第三代（没有 VNNI），Linux 那台有。两台都不是 `no` 就重跑，最多 5 次。
 3. 按结果办：
 
 | 没有 VNNI 的机器上 | 说明 | 怎么办 |
@@ -134,7 +134,7 @@ python -m venv $env:TEMP\ipiscan-try
 | 5 次都没有分到 `no` | 没测成 | 借一台 2019 年以前的 Intel 电脑照第 4 步装一次；借不到就在 README 写明没有测过，由你决定发不发 |
 
 **现在就能做的和要等的**：检查脚本和工作流已经写好。下载、自检、扫描都要等模型公开，因为 GitHub 的机器没有你的登录。不建议为了提前测而把令牌存进 GitHub。
-那台 Linux 机器同时补上另一个空白：真模型在 Linux 上从来没有跑过。
+Linux 那台同时补上另一个空白：真模型在 Linux 上从来没有跑过。
 
 ## 第 6 步：正式版本（会话，你批准合并）
 

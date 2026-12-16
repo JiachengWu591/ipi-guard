@@ -108,6 +108,14 @@ def test_links_work_outside_the_repository() -> None:
             assert target.startswith("https://") or target in beside, target
 
 
+def test_a_processor_without_vnni_is_named_only_when_that_is_sure() -> None:
+    known = real_model_check.vnni_without_a_file
+    milan = "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD"
+    laptop = "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel"  # has AVX-VNNI, no AVX-512
+    assert known(milan, False) == "no"
+    assert known(milan, True) == known(laptop, False) == "not known here"
+
+
 def test_what_counts_as_a_working_machine() -> None:
     good = real_model_check.good
     assert good({"int8": "works", "fp32": "works"}) and good({"int8": "refused", "fp32": "works"})
