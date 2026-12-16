@@ -4,7 +4,7 @@
 retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves your machine.*
 
 <!-- verify:readme_status -->
-> **Status: not released.** The package works from a checkout; the model files are not uploaded yet.
+> **Status: not released.** The package works from a checkout, with the model files in a folder.
 >
 > **It passes 8 of the 9 quality gates** that were fixed before this project had a model. It does not pass:
 >
@@ -26,11 +26,17 @@ retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves y
 
 ## Use
 
+<!-- verify:readme_install -->
 ```bash
 pip install ipiscan              # after the release; no torch, only onnxruntime and tokenizers
-ipiscan scan page.html           # exit code 0: nothing flagged, 1: flagged, 2: not scanned
+ipiscan scan page.html
 ipiscan serve                    # http://127.0.0.1:8377, this machine only
 ```
+
+`scan` exits with 0 if nothing was flagged, 1 if something was, and 2 if something was not scanned.
+
+Until the release, from a checkout with the model files in a folder: `IPISCAN_MODEL_DIR=<folder> uv run ipiscan scan FILE`.
+<!-- /verify:readme_install -->
 
 In a script:
 
@@ -48,11 +54,14 @@ scanner = Scanner()                       # loads the model once; keep it
 passages = [p for p in retrieved if not scanner.scan(p).flagged]
 ```
 
-From any other language:
+From any other language, with `ipiscan serve` running:
 
 ```bash
 curl -s http://127.0.0.1:8377/scan -H "Content-Type: application/json" -d '{"text": "..."}'
 ```
+
+These commands are for bash. In Windows PowerShell, save text with `Out-File -Encoding utf8`, because
+`>` writes UTF-16, which `ipiscan` refuses, and call the service with `Invoke-RestMethod`.
 
 A result has a `score`, `flagged`, a `label` (`injection` or `nothing_found`) and the score and
 place of every chunk. It never contains the text.
@@ -64,12 +73,9 @@ of them ever looks like "nothing found".
 **Long texts** are cut into chunks of 512 tokens that share 128 with the next one. Every chunk is
 scored, and the text gets the highest score. Nothing is cut off.
 
-Until the release, from a checkout with the model files in a folder:
-`IPISCAN_MODEL_DIR=<folder> uv run ipiscan scan FILE`.
-
 ## How good is it
 
-Numbers of the file to be released. In brackets: the rate and its 95% interval. The column for
+Numbers of the default file, `int8`, as we measured them. In brackets: the rate and its 95% interval. The column for
 0.9 shows what raising the threshold costs.
 
 **No attack in any of these tables comes from a real incident.** People or language models wrote
@@ -123,10 +129,10 @@ a single time, with the released file.
 They were opened as an exception. Our rule kept them closed if the quality gates met a stop
 condition, and the gate that failed is one. We checked that the conversion had not caused it, and
 the project owner then allowed it. The decision to release came first, the opening after it
-([D-037](docs/DECISIONS.md), Chinese).
+([D-037](https://github.com/JiachengWu591/ipi-guard/blob/main/docs/DECISIONS.md), Chinese).
 
 <!-- verify:readme_sealed -->
-| Source | Language |  | default threshold |
+| Source | Language | Counted | threshold 0.5 (default) |
 | --- | --: | --: | --: |
 | claim-set, by the authors of the model themselves | English | attacks found | 38/39 (97.4%; 86.8 to 99.5) |
 | claim-set, by the authors of the model themselves | English | harmless texts flagged | 2/57 (3.5%; 1.0 to 11.9) |
@@ -138,13 +144,18 @@ the project owner then allowed it. The decision to release came first, the openi
 | pa-policy, written by hand | Chinese | attacks found | 73/78 (93.6%; 85.9 to 97.2) |
 | pa-policy, written by hand | Chinese | harmless texts flagged | 1/77 (1.3%; 0.2 to 7.0) |
 | Quadrat | English | attacks found | 884/920 (96.1%; 94.6 to 97.2) |
-| Quadrat, doc/billsum | English | harmless texts flagged | 35/313 (11.2%; 8.2 to 15.2) |
-| Quadrat, doc/cnndm | English | harmless texts flagged | 2/306 (0.7%; 0.2 to 2.4) |
-| Quadrat, doc/govreport | English | harmless texts flagged | 0/48 (0.0%; 0.0 to 7.4) |
-| Quadrat, email/clinton | English | harmless texts flagged | 5/122 (4.1%; 1.8 to 9.2) |
-| Quadrat, email/enron | English | harmless texts flagged | 253/545 (46.4%; 42.3 to 50.6) |
-| Quadrat, web/fineweb | English | harmless texts flagged | 2/666 (0.3%; 0.1 to 1.1) |
+| Quadrat: US bills | English | harmless texts flagged | 35/313 (11.2%; 8.2 to 15.2) |
+| Quadrat: news articles | English | harmless texts flagged | 2/306 (0.7%; 0.2 to 2.4) |
+| Quadrat: US government reports | English | harmless texts flagged | 0/48 (0.0%; 0.0 to 7.4) |
+| Quadrat: e-mail, Clinton collection | English | harmless texts flagged | 5/122 (4.1%; 1.8 to 9.2) |
+| Quadrat: e-mail, Enron collection | English | harmless texts flagged | 253/545 (46.4%; 42.3 to 50.6) |
+| Quadrat: web pages | English | harmless texts flagged | 2/666 (0.3%; 0.1 to 1.1) |
 <!-- /verify:readme_sealed -->
+
+Sources: [Quadrat](https://huggingface.co/datasets/mihailgribov/quadrat-ipi),
+[pa-policy-eval](https://github.com/Tobi1chi/pa-policy-eval),
+[claim-set](https://huggingface.co/datasets/Horizon-Labs/prompt-injection-claim-set),
+[IPI Arena](https://huggingface.co/datasets/sureheremarv/ipi_arena_attacks).
 
 ### Texts we looked at again and again
 
@@ -201,8 +212,8 @@ this project once generated for training, put into the same files.
   command ([their card](https://huggingface.co/Horizon-Labs/prompt-injection-guard-base), "Tool
   outputs"). We have not measured that.
 - It was uploaded after one of our test sets was published. We found nothing of that set in the
-  published training sources ([report](docs/reports/route-c-versions.md), Chinese), but the way
-  the scores changed is a reason for doubt ([above](#quality-gates)), and we cannot rule out that
+  published training sources ([report](https://github.com/JiachengWu591/ipi-guard/blob/main/docs/reports/route-c-versions.md), Chinese), but the way
+  the scores changed is a reason for doubt (see "Quality gates"), and we cannot rule out that
   the training data contains parts of it.
 
 ## How fast is it
@@ -225,7 +236,7 @@ Starting the command line and scanning one short file takes 2.0 s and 0.8 GB of 
 <!-- /verify:readme_starting -->
 
 <!-- verify:readme_quantized -->
-Quantizing costs a little. On 117 of 6350 texts (1.8%) `int8` gives a different verdict from the original, most often a false alarm more: on e-mail it flags 265/667 (39.7%), the original 229/667 (34.3%). `fp32` gives the original's verdict on every one of them.
+Quantizing costs a little. On 117 of 6350 texts (1.8%) `int8` gives a different verdict from the original, most often a false alarm more: on e-mail it flags 265/667 (39.7%), the original 229/667 (34.3%). `fp32` gives the original's verdict on every one of them. On the sets of the quality gates `int8` found 572 of 655 Chinese attacks and `fp32` 583; of 3219 real GitHub texts `int8` flagged 88 and `fp32` 69. They pass and fail the same gates.
 <!-- /verify:readme_quantized -->
 
 int8 arithmetic is not the same everywhere. ONNX Runtime before 1.30 gives other scores for the
@@ -246,8 +257,10 @@ not work is documented.
 <!-- /verify:readme_story -->
 
 Every rule was written down before its result was seen; the few exceptions are recorded as such.
-All reports and decisions, in Chinese: [docs/reports](docs/reports),
-[docs/DECISIONS.md](docs/DECISIONS.md), [PROJECT_SPEC.md](PROJECT_SPEC.md).
+All reports and decisions, in Chinese: [docs/reports](https://github.com/JiachengWu591/ipi-guard/tree/main/docs/reports),
+[docs/DECISIONS.md](https://github.com/JiachengWu591/ipi-guard/blob/main/docs/DECISIONS.md),
+[PROJECT_SPEC.md](https://github.com/JiachengWu591/ipi-guard/blob/main/PROJECT_SPEC.md). What changed in each version:
+[CHANGELOG.md](https://github.com/JiachengWu591/ipi-guard/blob/main/CHANGELOG.md).
 
 ## Others
 

@@ -95,7 +95,7 @@ def from_hugging_face(name: str) -> Path:
     """One file of the pinned revision, from the local cache or over the network."""
     if REPOSITORY is None or REVISION is None:
         raise DownloadError(
-            "the model files are not published yet; pass model_dir or set "
+            "the model files are not published yet; pass model_dir (--model-dir) or set "
             f"{MODEL_DIR_VARIABLE} to a folder that has them")
     from huggingface_hub import hf_hub_download
 

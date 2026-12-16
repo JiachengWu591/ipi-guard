@@ -270,6 +270,7 @@ def test_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     out, err = capsys.readouterr()
     assert "FLAGGED" in out and "not scanned" in err
     assert "attack" not in out + err  # the text is never printed
+    assert "UTF-16" in err and "it is a folder" in err  # what Windows PowerShell's ">" writes
 
 
 @pytest.mark.usefixtures("command")

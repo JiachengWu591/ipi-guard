@@ -1,0 +1,91 @@
+name: Publish
+
+# Builds the package and uploads it, first to TestPyPI and later to PyPI. Only by hand, only from
+# main, and only after the project owner has approved the run: both environments have to ask for
+# it (docs/release-checklist.md). No password or token is stored anywhere: PyPI trusts this file
+# in this repository ("trusted publishing").
+# Actions are pinned to a commit; the comment names the version.
+on:
+  workflow_dispatch:
+    inputs:
+      where:
+        description: testpypi is the rehearsal, pypi is final
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+      version:
+        description: the version to upload, to be sure (it has to be the one in pyproject.toml)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.7.11"
+      - run: uv sync --locked --no-default-groups --group dev
+      - name: The version is the one asked for, and the package can fetch its model
+        env:
+          WHERE: ${{ inputs.where }}
+          VERSION: ${{ inputs.version }}
+        run: uv run --no-sync python -m eval.release may-publish "$WHERE" "$VERSION"
+      - run: uv run --no-sync pytest -q
+      - run: uv run --no-sync python -m eval.release packages
+      - run: uv run --no-sync python -m eval.release check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: packages
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  install:
+    needs: build
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.7.11"
+      - name: The wheel installs into an empty environment and starts
+        shell: bash
+        run: uv run --isolated --no-project --python ${{ matrix.python }} --with dist/*.whl ipiscan --version
+
+  upload:
+    needs: [build, install]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.where }}
+    permissions:
+      id-token: write  # PyPI exchanges this job's identity for a short-lived upload token
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          packages-dir: dist
+          repository-url: ${{ inputs.where == 'pypi' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}

@@ -12,6 +12,7 @@ A problem of any kind gives 2, so a script that checks for 0 never takes a failu
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import sys
 from collections.abc import Callable, Sequence
@@ -59,6 +60,8 @@ def parser() -> argparse.ArgumentParser:
 
 
 def read_text(name: str) -> str:
+    if name != STDIN and Path(name).is_dir():
+        raise InputError("it is a folder")
     try:
         data = sys.stdin.buffer.read() if name == STDIN else Path(name).read_bytes()
     except OSError as error:
@@ -66,6 +69,9 @@ def read_text(name: str) -> str:
     try:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError as error:
+        if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+            raise InputError("it is UTF-16, which Windows PowerShell writes with '>'; "
+                             "save it as UTF-8") from error
         raise InputError(f"not UTF-8 text (byte {error.start})") from error
 
 

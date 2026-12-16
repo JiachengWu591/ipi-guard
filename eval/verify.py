@@ -687,7 +687,9 @@ def main() -> None:
     for one in made:
         shown.setdefault(one.report, {}).update(one.blocks)
     shown.setdefault(GATES_2_REPORT, {})["doubt"] = readme_tables.doubt_in_chinese()
-    shown[readme_tables.README] = readme_tables.blocks()
+    readme = readme_tables.blocks()
+    shown[readme_tables.README] = readme
+    shown[readme_tables.CARD] = readme_tables.card_blocks(readme)
     for path, blocks in shown.items():
         if not path.exists():
             raise VerifyError(f"{path} does not exist, and {len(blocks)} tables belong in it")
@@ -697,7 +699,7 @@ def main() -> None:
         if not check:
             path.write_text(fill(text, blocks), encoding="utf-8", newline="\n")
     print("every committed number can be rebuilt from the rows" if check
-          else f"written: {', '.join(p.name for p in shown)}")
+          else f"written: {', '.join(p.relative_to(ROOT).as_posix() for p in shown)}")
 
 
 if __name__ == "__main__":
