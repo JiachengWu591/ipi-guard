@@ -1,6 +1,6 @@
 [project]
 name = "ipiscan"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 description = "Find instructions aimed at an AI in text it is about to read. Local, on the CPU, Chinese and English."
 readme = "README.md"
 license = "MIT"
@@ -10,10 +10,13 @@ requires-python = ">=3.11"
 # Two dependencies and no torch (PROJECT_SPEC §1). numpy comes with onnxruntime, and
 # huggingface_hub, which fetches the model, with tokenizers.
 # onnxruntime: the int8 file gives the scores it was evaluated with from 1.30.0 on. Versions from
-# 1.23.0 run it too and give others; the package refuses them when it starts (D-035).
+# 1.23.0 run it too and give others; the package refuses them when it starts (D-035). No upper
+# limit: the same check would notice a newer version that changes the scores.
+# tokenizers: 1.0 has another interface, and nothing at start-up would notice if it cut texts
+# differently, so a new major version waits until chunks and scores are compared (D-039).
 dependencies = [
     "onnxruntime>=1.30.0",
-    "tokenizers>=0.22.0",
+    "tokenizers>=0.22.0,<1",
 ]
 
 [project.scripts]

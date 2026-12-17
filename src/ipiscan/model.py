@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from importlib import resources
@@ -50,6 +51,11 @@ VARIANTS = {
                       "1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69"),
 }
 DEFAULT_VARIANT = "int8"
+
+# The versions of the tokenizers library whose tokens were compared with the original's. The same
+# range stands in pyproject.toml, but an installer can be told to ignore that (D-039).
+TOKENIZERS = "tokenizers>=0.22.0,<1"
+TOKENIZERS_FROM, TOKENIZERS_BELOW = (0, 22), (1,)
 
 # How far a logit may be from the recorded one. Machines with the same instructions differ by
 # far less; see `ipiscan/selfcheck.json` for the texts.
@@ -172,6 +178,21 @@ class OnnxModel:
         return clean, injection
 
 
+def check_tokenizers_version() -> None:
+    """Refuse a version this package was not made for, and say which one to install."""
+    try:
+        import tokenizers
+    except Exception as error:  # a broken installation raises more than ImportError
+        raise ModelError(f"the tokenizers library cannot be loaded: {error}. Install it with: "
+                         f'python -m pip install "{TOKENIZERS}"') from error
+    found = str(getattr(tokenizers, "__version__", "of an unknown version"))
+    numbers = tuple(int(n) for n in re.findall(r"\d+", found)[:2])
+    if not TOKENIZERS_FROM <= numbers < TOKENIZERS_BELOW:
+        raise ModelError(
+            f"tokenizers {found} is installed, and this version of ipiscan does not work with it. "
+            f'Install one that fits: python -m pip install "{TOKENIZERS}"')
+
+
 def recorded_scores(variant: str) -> list[dict[str, Any]]:
     text = resources.files("ipiscan").joinpath("selfcheck.json").read_text(encoding="utf-8")
     found: list[dict[str, Any]] = json.loads(text)[variant]
@@ -200,6 +221,7 @@ def self_check(model: Model, recorded: Sequence[dict[str, Any]],
 
 def load(variant: str = DEFAULT_VARIANT, model_dir: str | Path | None = None, threads: int = 0,
          fetch: Fetch = from_hugging_face) -> OnnxModel:
+    check_tokenizers_version()  # first, so that nobody downloads the model only to be told this
     model = OnnxModel(*find_files(variant, model_dir, fetch), threads=threads)
     self_check(model, recorded_scores(variant))
     return model

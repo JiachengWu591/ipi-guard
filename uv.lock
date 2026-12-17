@@ -374,7 +374,7 @@ wheels = [
 
 [[package]]
 name = "ipiscan"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 source = { editable = "." }
 dependencies = [
     { name = "onnxruntime" },
@@ -415,7 +415,7 @@ train = [
 [package.metadata]
 requires-dist = [
     { name = "onnxruntime", specifier = ">=1.30.0" },
-    { name = "tokenizers", specifier = ">=0.22.0" },
+    { name = "tokenizers", specifier = ">=0.22.0,<1" },
 ]
 
 [package.metadata.requires-dev]
