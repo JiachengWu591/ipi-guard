@@ -53,7 +53,8 @@ git log -1 --format=%ae origin/main
 ## 第 1 步：把模型传到私有仓库（你，约 10 分钟操作，加上传）
 
 **已上传，2026-12-16。** 你回报了 Private 标记和提交号 `0c9df8fd07ebb41037ed1eacbc4ac9a07dc460fd`。不登录确实读不到。
-**下面"怎么核对"的第 2、3、5 条（文件列表、网页上的哈希、History 里有没有邮箱）还没有结果。** 下载下来的文件对不对，要到第 4 步才真的验证。
+你在网页上核对过，都一致（下面"怎么核对"的第 3、4、5 条）：两个 `model.onnx` 的 SHA256 开头、模型卡第一句、History 里没有邮箱。
+**还没有核对的**：第 2 条，7 个文件有没有都在。从这个提交下载下来的文件对不对，要到第 4 步才真的验证。
 
 **会话先做**：生成 `dist/model/`（7 个文件，1.6 GB），确认哈希对、没有个人信息。检查要用到上游的分词器，它在这个项目自己的缓存里，所以要先告诉它在哪里：
 
@@ -107,13 +108,19 @@ README 在这一步仍然写着"还没发布"，到第 6 步版本号变成 `0.1
 **先建环境，再加可信发布者，顺序不能反。** 工作流里写了环境的名字，GitHub 发现没有这个环境，会自己建一个，**而且没有任何保护**。
 如果那时候 TestPyPI 已经信任这个仓库，上传就不会等你批准。先把环境和审核人设好，就没有这个空子。
 
-**3a. 在 GitHub 建两个环境，让每次上传都要你点头。** 打开 <https://github.com/JiachengWu591/ipi-guard/settings/environments> → New environment，名字填 `testpypi`：
+**3a. 在 GitHub 建两个环境，让每次上传都要你点头。**（**已做，2026-12-16。** 查过：两个环境都会等审核人，审核人是你，只允许 `main`，没有勾 Prevent self-review。）打开 <https://github.com/JiachengWu591/ipi-guard/settings/environments> → New environment，名字填 `testpypi`：
 - 勾 **Required reviewers**，加上你自己；**不要**勾 Prevent self-review；
 - Deployment branches 选 Selected branches，只加 `main`；保存。
 
 再建一个，名字填 `pypi`，同样设置。做法和 boundkeep 的 `pypi` 环境差不多。
 
-**核对**（不要令牌，两条都要写着 `waits for a reviewer`；写 `stop` 就是没设好，不要往下做）：
+**核对**：不要令牌。先进入项目文件夹，在别的文件夹里运行会报 `No module named 'eval'`：
+
+```powershell
+cd E:\ipi-guard\ipi-guard
+```
+
+再运行下面两条，都要写着 `waits for a reviewer`。写 `stop` 就是没设好，不要往下做：
 
 ```powershell
 uv run --no-sync python -m eval.release approval testpypi
@@ -122,7 +129,7 @@ uv run --no-sync python -m eval.release approval testpypi
 uv run --no-sync python -m eval.release approval pypi
 ```
 
-**3b. 告诉 TestPyPI 信任这个仓库。** 打开 <https://test.pypi.org/manage/account/publishing/>，在 **Add a new pending publisher** 选 GitHub，填：
+**3b. 告诉 TestPyPI 信任这个仓库。**（**已做，2026-12-16**，你回报按下面的表填好了。这一项从外面查不到，3c 运行时才知道对不对。）打开 <https://test.pypi.org/manage/account/publishing/>，在 **Add a new pending publisher** 选 GitHub，填：
 
 | 栏 | 填什么 |
 |---|---|
@@ -132,7 +139,7 @@ uv run --no-sync python -m eval.release approval pypi
 | Workflow name | `publish.yml` |
 | Environment name | `testpypi` |
 
-**3c. 运行。** 打开 <https://github.com/JiachengWu591/ipi-guard/actions/workflows/publish.yml> → Run workflow → Branch 选 `main`，where 选 `testpypi`，version 填 `0.1.0rc1` → Run workflow。
+**3c. 运行。**（**还没有做。** 要先合并第 2 步的 PR #24。）打开 <https://github.com/JiachengWu591/ipi-guard/actions/workflows/publish.yml> → Run workflow → Branch 选 `main`，where 选 `testpypi`，version 填 `0.1.0rc1` → Run workflow。
 它先确认 `testpypi` 环境有审核人（没有就拒绝），再测试、打包、检查、在空环境里试装，然后停下来等你。
 
 **批准之前先看一眼** <https://github.com/JiachengWu591/ipi-guard/settings/environments>：`testpypi` 和 `pypi` **两个**环境都有 Required reviewers。有一个没有，就先 Cancel workflow，补好再来。
@@ -165,6 +172,8 @@ python -m venv $env:TEMP\ipiscan-try
 ```
 
 - **应该看到**：下载进度条，然后 `FLAGGED`。再运行一次，几秒出结果，不再下载。
+- **第一次下载时会出现一段英文警告，提到 symlinks，可以忽略。** 那是说 Windows 上缓存会多占一点磁盘，不影响结果。
+- **TestPyPI 的说明页上仍然写着"还没发布"（Status: not released），这是对的。** 试发版不算发布，到 `0.1.0` 会自动去掉。试发版自己会下载模型，不用照说明页准备本地文件夹。
 - **报 `does not let this machine read`**：这台电脑没有登录，或者登录的不是 `JiachengWu591`。第 1 步的 `auth login` 在同一个 Windows 用户下做过就行；如果这个窗口设过 `HF_HOME`，换一个新窗口。
 - **报哈希不对**：停，告诉会话。
 - 然后照 README 的 "Use" 一节从头走一遍，读第一屏，把看不懂的地方记下来。**这是规格要你做的验收。**
