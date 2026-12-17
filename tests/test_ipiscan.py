@@ -61,10 +61,17 @@ def scanner() -> Scanner:
     return Scanner(model=FakeModel())
 
 
-def test_the_version_is_the_one_of_the_package() -> None:
+def test_the_version_is_the_same_everywhere() -> None:
+    import tomllib
     from importlib.metadata import version
 
-    assert ipiscan.__version__ == version("ipiscan")
+    root = Path(__file__).resolve().parents[1]
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    locked = tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))["package"]
+    assert ipiscan.__version__ == project["version"] == version("ipiscan")
+    assert [p["version"] for p in locked if p["name"] == "ipiscan"] == [ipiscan.__version__]
+    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"## {ipiscan.__version__}" in changelog or f"`{ipiscan.__version__}`" in changelog
 
 
 # --- scanning ---------------------------------------------------------------------------
@@ -197,24 +204,68 @@ def test_a_fetched_file_is_checked_too(folder: Path) -> None:
         models.find_files("int8", None, lambda name: wrong)
 
 
-def test_without_a_published_model_the_error_says_what_to_do(folder: Path) -> None:
-    if models.REPOSITORY is not None:
-        pytest.skip("the model is published")
-    with pytest.raises(DownloadError, match="model_dir"):
-        models.find_files("int8")
+def test_the_model_is_one_exact_commit(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never a branch like `main`, or the files under a released package could change."""
+    import huggingface_hub
+
+    assert models.REPOSITORY == "JiachengWu591/prompt-injection-guard-base-onnx"
+    assert models.REVISION == "0c9df8fd07ebb41037ed1eacbc4ac9a07dc460fd"
+    assert re.fullmatch(r"[0-9a-f]{40}", models.REVISION)
+    asked = []
+
+    def fetched(repository: str, name: str, *, revision: str) -> str:  # nothing may be left out
+        asked.append((repository, name, revision))
+        return str(folder / name)
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", fetched)
+    for variant in models.VARIANTS:
+        models.find_files(variant)
+    assert {a[1] for a in asked} == {"int8/model.onnx", "fp32/model.onnx", "tokenizer.json"}
+    assert {(a[0], a[2]) for a in asked} == {(models.REPOSITORY, models.REVISION)}
 
 
-def test_a_failed_download_is_our_error(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+class RepositoryNotFoundError(Exception):
+    """Named like the library's, which is how it is recognised."""
+
+
+class GatedRepoError(RepositoryNotFoundError):
+    pass
+
+
+class Unauthorized(Exception):
+    class response:
+        status_code = 401
+
+
+def test_the_library_still_has_the_name_we_look_for() -> None:
+    from huggingface_hub import errors
+
+    assert issubclass(errors.GatedRepoError, errors.RepositoryNotFoundError)
+
+
+@pytest.mark.parametrize(("error", "words"), [
+    (OSError("no route to host"), "no route to host"),
+    (RepositoryNotFoundError("401 Client Error"), "it is private, or there is no such"),
+    (GatedRepoError("403"), "log in with 'hf auth login'"),
+    (Unauthorized("401"), "--model-dir")])
+def test_a_failed_download_is_our_error_and_never_an_answer(
+    error: Exception, words: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     import huggingface_hub
 
     def broken(*_: Any, **__: Any) -> str:
-        raise OSError("no route to host")
+        raise error
 
-    monkeypatch.setattr(models, "REPOSITORY", "someone/something")
-    monkeypatch.setattr(models, "REVISION", "abc")
+    monkeypatch.delenv(models.MODEL_DIR_VARIABLE, raising=False)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", broken)
-    with pytest.raises(DownloadError, match="no route to host"):
-        models.find_files("int8")
+    with pytest.raises(DownloadError) as raised:
+        Scanner()
+    assert words in str(raised.value)
+    for options in ([], ["--json"]):
+        assert cli.main(["scan", *options, put(tmp_path, "a.txt", "a text")]) == 2
+        out, err = capsys.readouterr()
+        assert words in err and out == ""  # no "nothing found", no "flagged": false
 
 
 def test_a_file_that_is_no_model_is_an_error(folder: Path) -> None:

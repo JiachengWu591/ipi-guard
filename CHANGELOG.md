@@ -6,7 +6,8 @@ change of behaviour and is listed as one.
 
 ## 0.1.0 (not released yet)
 
-The first version.
+The first version. `0.1.0rc1` is a rehearsal of it, for TestPyPI only: the same code and model, to
+try the installation and the download of the model.
 
 - `Scanner().scan(text)`: score, verdict, and the score and place of every chunk.
 - `ipiscan scan FILE...`: exit code 0 nothing flagged, 1 flagged, 2 not scanned. JSON on request,
