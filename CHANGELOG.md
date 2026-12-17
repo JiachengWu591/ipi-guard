@@ -9,9 +9,9 @@ change of behaviour and is listed as one.
 The first version. Rehearsals of it, on TestPyPI only, to try the installation and the download of
 the model:
 
-- `0.1.0rc3`: **the default file is `fp32`, not `int8`.** The self-check refused `int8` on both other
-  machines it was tried on, with and without VNNI instructions, so most people could not have used
-  the default. `fp32` gives the original's scores. The price: 1230 MB to download instead of 366,
+- `0.1.0rc3`: **the default file is `fp32`, not `int8`.** The self-check refused `int8` on every
+  machine it was tried on except the laptop it was made on, so most people could not have used the
+  default. `fp32` gives the original's scores. The price: 1230 MB to download instead of 366,
   2.1 GB of memory instead of 0.8, and 1.6 to 1.7 times the time for a text. `--variant int8` still
   takes the small one.
 - `0.1.0rc2`: needs `tokenizers` below 1.0, and says so if another version is installed.

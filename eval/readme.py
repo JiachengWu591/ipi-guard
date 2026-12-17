@@ -218,10 +218,10 @@ def machines() -> str:
     names = sorted(("fp32", "int8"), key=lambda name: name != DEFAULT_VARIANT)
     if any(one[DEFAULT_VARIANT]["result"] != "works" for one in found):
         raise ValueError("the default file does not work on every machine; the text says it does")
-    rows = [[one["processor"], one["system"], one["vnni"],
+    rows = [[one["processor"], one["system"], one["avx512"], one["vnni"],
              *("works" if one[name]["result"] == "works" else "**refused**" for name in names)]
             for one in found]
-    return table(["Processor", "System", "VNNI visible", *(f"`{n}`" for n in names)], rows)
+    return table(["Processor", "System", "AVX-512", "VNNI", *(f"`{n}`" for n in names)], rows)
 
 
 def starting() -> str:

@@ -201,18 +201,22 @@ Both files hold the same model.
 - **`fp32`, the default**, gives the original's scores, and worked on every machine we tried.
 - **`int8`** is a third of the size, faster, and needs less memory, **but it works on some machines
   only**. Its arithmetic comes out differently from one processor and one version of ONNX Runtime to
-  another. We do not know exactly why; having VNNI instructions is not what decides it.
+  another. It seems to follow the vector instructions that programs see there, and a newer
+  processor is not safer. We have not looked for the exact cause.
 
 The package scores five fixed texts each time it starts, and refuses a file that gives other scores
 than it should. So, as far as five texts can tell, `int8` either works or stops with an error. These
 are the machines so far:
 
 <!-- verify:readme_machines -->
-| Processor | System | VNNI visible | `fp32` | `int8` |
-| --- | --: | --: | --: | --: |
-| Intel Core i7-13700H | Windows 11 | yes | works | works |
-| Intel Xeon 6975P-C | Linux | yes | works | **refused** |
-| AMD EPYC, Family 25 Model 17 | Windows Server 2025 | no | works | **refused** |
+| Processor | System | AVX-512 | VNNI | `fp32` | `int8` |
+| --- | --: | --: | --: | --: | --: |
+| Intel Core i7-13700H | Windows 11 | no | yes | works | works |
+| Intel Xeon 6975P-C | Linux | yes | yes | works | **refused** |
+| AMD EPYC, Family 26 Model 2 | Windows Server 2025 | yes | yes | works | **refused** |
+| AMD EPYC, Family 25 Model 17 | Windows Server 2025 | no | no | works | **refused** |
+| AMD EPYC, Family 25 Model 1 | Windows Server 2025 | no | no | works | **refused** |
+| AMD EPYC 7763 | Linux | no | no | works | **refused** |
 <!-- /verify:readme_machines -->
 
 `int8` was the default up to version 0.1.0rc2, and its being refused on other machines is why that

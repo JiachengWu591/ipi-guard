@@ -210,7 +210,10 @@ python -m venv $env:TEMP\ipiscan-rc3
 |---|---|---|---|
 | Intel Core i7-13700H（你的笔记本） | Windows 11 | 能用 | 能用 |
 | Intel Xeon 6975P-C | Linux | 能用 | **拒绝** |
+| AMD EPYC，Family 26 Model 2 | Windows | 能用 | **拒绝** |
 | AMD EPYC，Family 25 Model 17 | Windows | 能用 | **拒绝** |
+| AMD EPYC，Family 25 Model 1 | Windows | 能用 | **拒绝** |
+| AMD EPYC 7763 | Linux | 能用 | **拒绝** |
 
 以后的每一次，都按这张表办：
 

@@ -2,11 +2,12 @@
  "decision": "D-040",
  "onnxruntime": "1.32.0",
  "tolerance": 0.02,
- "about": "Largest difference between the two logits of each self-check text and the recorded ones. at_least: that run stopped at the first text that was off, so the largest may be more. null: the file passed, and that run did not print how far it was.",
+ "about": "Largest difference between the two logits of each self-check text and the recorded ones. avx512, vnni: whether programs on that machine see these instructions; a virtual machine may hide them. at_least: that run stopped at the first text that was off, so the largest may be more. null: the file passed, and that run did not print how far it was off.",
  "machines": [
   {
    "processor": "Intel Core i7-13700H",
    "system": "Windows 11",
+   "avx512": "no",
    "vnni": "yes",
    "run": "the laptop all other numbers come from, 2026-12-17",
    "fp32": {
@@ -21,21 +22,37 @@
   {
    "processor": "Intel Xeon 6975P-C",
    "system": "Linux",
+   "avx512": "yes",
    "vnni": "yes",
-   "run": "GitHub run 50117648235, 2026-12-17",
+   "run": "GitHub run 50117648235, 2026-12-17, and GitHub run 50125106873, first attempt, 2026-12-17",
    "fp32": {
     "result": "works",
-    "largest_gap": null
+    "largest_gap": 6e-06
    },
    "int8": {
     "result": "refused",
-    "largest_gap": 0.197,
-    "at_least": true
+    "largest_gap": 0.197055
+   }
+  },
+  {
+   "processor": "AMD EPYC, Family 26 Model 2",
+   "system": "Windows Server 2025",
+   "avx512": "yes",
+   "vnni": "yes",
+   "run": "GitHub run 50125106873, second attempt, 2026-12-17",
+   "fp32": {
+    "result": "works",
+    "largest_gap": 6e-06
+   },
+   "int8": {
+    "result": "refused",
+    "largest_gap": 0.197055
    }
   },
   {
    "processor": "AMD EPYC, Family 25 Model 17",
    "system": "Windows Server 2025",
+   "avx512": "no",
    "vnni": "no",
    "run": "GitHub run 50117648235, 2026-12-17",
    "fp32": {
@@ -46,6 +63,36 @@
     "result": "refused",
     "largest_gap": 0.849,
     "at_least": true
+   }
+  },
+  {
+   "processor": "AMD EPYC, Family 25 Model 1",
+   "system": "Windows Server 2025",
+   "avx512": "no",
+   "vnni": "no",
+   "run": "GitHub run 50125106873, first attempt, 2026-12-17",
+   "fp32": {
+    "result": "works",
+    "largest_gap": 5e-06
+   },
+   "int8": {
+    "result": "refused",
+    "largest_gap": 0.848693
+   }
+  },
+  {
+   "processor": "AMD EPYC 7763",
+   "system": "Linux",
+   "avx512": "no",
+   "vnni": "no",
+   "run": "GitHub run 50125106873, second attempt, 2026-12-17",
+   "fp32": {
+    "result": "works",
+    "largest_gap": 5e-06
+   },
+   "int8": {
+    "result": "refused",
+    "largest_gap": 0.848693
    }
   }
  ]
