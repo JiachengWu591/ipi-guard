@@ -52,8 +52,8 @@ def parser() -> argparse.ArgumentParser:
                          help="give up on a text after this long (default: "
                               + ("no limit)" if timeout is None else "%(default)s)"))
         one.add_argument("--variant", choices=tuple(VARIANTS), default=DEFAULT_VARIANT,
-                         help="fp32 is larger and slower, for machines that fail the "
-                              "self-check of int8 (default: %(default)s)")
+                         help="int8 is a third of the size and faster, but works on some "
+                              "machines only and is refused on the others (default: %(default)s)")
         one.add_argument("--model-dir", metavar="DIR",
                          help=f"a folder with the model files (default: ${MODEL_DIR_VARIABLE})")
     return main

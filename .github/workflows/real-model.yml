@@ -1,8 +1,9 @@
 name: Real model
 
 # The unit tests never fetch the model. This does: the published files on machines this project
-# does not have, Linux and processors without VNNI instructions among them. By hand, and when
-# this file or the check changes. Until the model is published it only prints the processor.
+# does not have. GitHub draws them at random, and each prints its processor. Red if the default
+# file does not work; int8 may be refused, because it works on some machines only (D-040).
+# By hand, and when this file or the check changes.
 on:
   workflow_dispatch:
   pull_request:
@@ -27,3 +28,5 @@ jobs:
         with:
           version: "0.7.11"
       - run: uv run --isolated --no-project --with . python -m eval.real_model_check
+        env:
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"  # the model is public; nobody needs a login

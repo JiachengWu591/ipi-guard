@@ -185,6 +185,7 @@ def test_the_text_before_and_after_the_release(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(ipiscan, "__version__", "0.1.0")
     assert "not released" not in readme.status() and "does not pass" in readme.status()
     text = readme.install()
+    assert "(1230 MB)" in text  # what somebody who installs it will download
     assert "release" not in text and "https://huggingface.co/someone/something" in text
 
 
@@ -196,16 +197,18 @@ def test_links_work_outside_the_repository() -> None:
             assert target.startswith("https://") or target in beside, target
 
 
-def test_a_processor_without_vnni_is_named_only_when_that_is_sure() -> None:
-    known = real_model_check.vnni_without_a_file
-    milan = "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD"
+def test_vnni_on_windows_is_told_only_as_far_as_it_is_known() -> None:
+    told = real_model_check.vnni_on_windows
+    amd = "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD"
     laptop = "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel"  # has AVX-VNNI, no AVX-512
-    assert known(milan, False) == "no"
-    assert known(milan, True) == known(laptop, False) == "not known here"
+    assert told(amd, {"AVX512VNNI": True}) == told(laptop, {"AVX512VNNI": True}) == "yes"
+    assert told(amd, {"AVX512VNNI": False}) == "no"
+    assert told(laptop, {"AVX512VNNI": False}) == told(amd, {}) == "not known here"
 
 
 def test_what_counts_as_a_working_machine() -> None:
     good = real_model_check.good
     assert good({"int8": "works", "fp32": "works"}) and good({"int8": "refused", "fp32": "works"})
     assert not good({"int8": "failed", "fp32": "works"})
-    assert not good({"int8": "works", "fp32": "refused"})
+    for default in ("refused", "failed"):
+        assert not good({"int8": "works", "fp32": default})
