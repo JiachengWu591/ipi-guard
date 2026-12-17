@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 import ipiscan
-from eval import readme, real_model_check, release
+from eval import installed_check, readme, real_model_check, release
 from ipiscan import model as models
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -121,6 +121,27 @@ def test_the_workflow_asks_both_questions_before_it_uploads() -> None:
     assert 'eval.release may-publish "$WHERE" "$VERSION"' in build
     assert 'eval.release approval "$WHERE"' in build
     assert "needs: [build, install]" in rest and "environment: ${{ inputs.where }}" in rest
+
+
+def test_the_wheel_is_tried_with_the_newest_libraries() -> None:
+    """`--version` alone let 0.1.0rc1 through: it loads no tokenizer (D-039)."""
+    for name in ("ci.yml", "publish.yml"):
+        text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+        job = text.split("\n  installed:\n" if name == "ci.yml" else "\n  install:\n")[1]
+        assert "bash .github/scripts/try-wheel.sh ${{ matrix.python }} dist" in job
+        assert "enable-cache: false" in job and "uv sync" not in job
+    script = (ROOT / ".github/scripts/try-wheel.sh").read_text(encoding="utf-8")
+    assert '"$bin/python" -I "$check"' in script and "uv pip check" in script
+
+
+def test_what_the_wheel_is_tried_with_holds_for_the_locked_versions_too(tmp_path: Path) -> None:
+    content = installed_check.tokenizer_file()
+    path = tmp_path / "tokenizer.json"
+    path.write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
+    installed_check.check_cutting(path, content["model"]["vocab"])
+    installed_check.check_scanning(path, content["model"]["vocab"])
+    with pytest.raises(SystemExit, match="wrong: a thing"):
+        installed_check.expect("a thing", 1, 2)
 
 
 def test_without_the_original_tokenizer_it_says_what_to_set(

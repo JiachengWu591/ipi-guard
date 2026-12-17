@@ -6,8 +6,13 @@ change of behaviour and is listed as one.
 
 ## 0.1.0 (not released yet)
 
-The first version. `0.1.0rc1` is a rehearsal of it, for TestPyPI only: the same code and model, to
-try the installation and the download of the model.
+The first version. Rehearsals of it, on TestPyPI only, to try the installation and the download of
+the model:
+
+- `0.1.0rc2`: needs `tokenizers` below 1.0, and says so if another version is installed.
+- `0.1.0rc1`: does not work, do not use it. It allowed any newer `tokenizers`, and 1.0.0, released
+  two days before, has another interface: every scan ended with an error. None was reported as
+  "nothing found".
 
 - `Scanner().scan(text)`: score, verdict, and the score and place of every chunk.
 - `ipiscan scan FILE...`: exit code 0 nothing flagged, 1 flagged, 2 not scanned. JSON on request,

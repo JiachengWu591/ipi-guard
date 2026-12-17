@@ -268,6 +268,55 @@ def test_a_failed_download_is_our_error_and_never_an_answer(
         assert words in err and out == ""  # no "nothing found", no "flagged": false
 
 
+# --- the tokenizers library (D-039) -----------------------------------------------------
+
+
+@pytest.mark.parametrize("found", ["0.22.0", "0.22.0rc1", "0.23.3", "0.99"])
+def test_a_tokenizers_version_that_fits(found: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    import tokenizers
+
+    monkeypatch.setattr(tokenizers, "__version__", found)
+    models.check_tokenizers_version()
+
+
+@pytest.mark.parametrize("found", ["1.0.0", "1.0.0rc1", "2.1", "0.21.4", "", None])
+def test_another_tokenizers_version_is_named_and_never_an_answer(
+    found: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    import tokenizers
+
+    def no_network(name: str) -> Path:
+        raise AssertionError("the model must not be fetched first")
+
+    monkeypatch.setattr(tokenizers, "__version__", found)
+    with pytest.raises(ModelError) as raised:
+        models.load("int8", fetch=no_network)
+    told = str(raised.value)
+    assert f"tokenizers {found} is installed" in told
+    assert 'python -m pip install "tokenizers>=0.22.0,<1"' in told
+    for options in ([], ["--json"]):
+        assert cli.main(["scan", *options, put(tmp_path, "a.txt", "a text")]) == 2
+        out, err = capsys.readouterr()
+        assert told in err and out == ""
+
+
+def test_a_tokenizers_library_that_does_not_load(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "tokenizers", None)  # import raises ImportError
+    with pytest.raises(ModelError, match=r"cannot be loaded.*pip install"):
+        models.check_tokenizers_version()
+
+
+def test_the_installer_and_the_program_know_the_same_range() -> None:
+    import tomllib
+
+    root = Path(__file__).resolve().parents[1]
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert models.TOKENIZERS in project["dependencies"]
+    assert models.TOKENIZERS == "tokenizers>=0.22.0,<1"
+    assert (models.TOKENIZERS_FROM, models.TOKENIZERS_BELOW) == ((0, 22), (1,))
+
+
 def test_a_file_that_is_no_model_is_an_error(folder: Path) -> None:
     with pytest.raises(ModelError, match="cannot load"):
         models.load("int8", folder)

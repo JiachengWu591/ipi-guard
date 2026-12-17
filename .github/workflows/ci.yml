@@ -27,3 +27,25 @@ jobs:
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync mypy
       - run: uv run --no-sync pytest -q
+
+  # The tests above use the versions of uv.lock. Somebody who installs the package gets the
+  # newest ones it allows, and a new release can break it any day (D-039).
+  installed:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.7.11"
+          enable-cache: false  # today's newest versions, not those of an earlier run
+      - run: uv build --wheel --out-dir dist
+      - name: The wheel works in an empty environment, with the newest libraries it allows
+        shell: bash
+        run: bash .github/scripts/try-wheel.sh ${{ matrix.python }} dist
