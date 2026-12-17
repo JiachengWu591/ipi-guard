@@ -28,10 +28,11 @@ from ipiscan.chunking import ChunkingError, Tokenizer, chunk_text, load_tokenize
 from ipiscan.errors import DownloadError, ModelError
 
 MODEL_DIR_VARIABLE = "IPISCAN_MODEL_DIR"
-# Filled in when the project owner has uploaded the files (PROJECT_SPEC §8, step 6). Until then
-# the files have to be on this machine already.
-REPOSITORY: str | None = None
-REVISION: str | None = None
+# Where the files are fetched from, and the exact commit: never a branch, whose files could change
+# under a released package. The hashes below are checked on top of that. A new model is a new
+# version of this package.
+REPOSITORY = "JiachengWu591/prompt-injection-guard-base-onnx"
+REVISION = "0c9df8fd07ebb41037ed1eacbc4ac9a07dc460fd"
 
 
 @dataclass(frozen=True)
@@ -91,17 +92,27 @@ def checked(path: Path, expected: ModelFile) -> Path:
     return path
 
 
+def not_allowed(error: Exception) -> bool:
+    """Hugging Face gives the same answer for a repository that does not exist and for a private
+    one this machine may not read. By name, because the library has moved the class around."""
+    status = getattr(getattr(error, "response", None), "status_code", None)
+    return status == 401 or any(
+        kind.__name__ == "RepositoryNotFoundError" for kind in type(error).__mro__)
+
+
 def from_hugging_face(name: str) -> Path:
     """One file of the pinned revision, from the local cache or over the network."""
-    if REPOSITORY is None or REVISION is None:
-        raise DownloadError(
-            "the model files are not published yet; pass model_dir (--model-dir) or set "
-            f"{MODEL_DIR_VARIABLE} to a folder that has them")
     from huggingface_hub import hf_hub_download
 
     try:
         return Path(hf_hub_download(REPOSITORY, name, revision=REVISION))
     except Exception as error:  # the library raises many kinds, network errors among them
+        if not_allowed(error):
+            raise DownloadError(
+                f"Hugging Face does not let this machine read {REPOSITORY}: it is private, or "
+                "there is no such repository. If your account may read it, log in with "
+                "'hf auth login'. Or use a copy of the files: pass model_dir (--model-dir) or set "
+                f"{MODEL_DIR_VARIABLE}") from error
         raise DownloadError(f"could not fetch {name} from {REPOSITORY}: {error}") from error
 
 

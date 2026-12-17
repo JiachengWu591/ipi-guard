@@ -26,29 +26,34 @@
 2. **写权限的令牌**：<https://huggingface.co/settings/tokens> → Create new token → 类型选 **Write** → 名字随便，比如 `ipiscan-upload` → 复制。令牌只显示一次，**不要发给会话，也不要存进仓库**。第 8 步会删掉它。
    （第 1 步的登录也可以选"用浏览器登录"，不用令牌。我没有账号可试，不确定那样登录有没有上传的权限，所以先写令牌的办法。）
 3. **TestPyPI 账号**：<https://test.pypi.org/account/register/>。它和 PyPI 是两套账号，boundkeep 用的是 PyPI，那个不通用。注册后打开两步验证。
-4. **改一个 GitHub 设置，然后才合并 PR #23**：<https://github.com/settings/emails> 勾上 **Keep my email addresses private**。现在每次合并 PR，你的邮箱都会写进公开的提交记录，已经有 22 条。勾上以后新的就不会了，旧的改不掉。
+4. **改一个 GitHub 设置**：<https://github.com/settings/emails> 勾上 **Keep my email addresses private**。以前每次合并 PR，你的邮箱都会写进公开的提交记录，有 22 条。勾上以后新的就不会了，旧的改不掉。（**已做，2026-12-16**）
 
-**做完告诉会话**：Hugging Face 用户名，邮箱设置改好了没有。模型仓库叫 `prompt-injection-guard-base-onnx`：一看就是上游模型的转换版；里面有 int8 和 fp32 两个文件，所以名字里不写 int8。
+Hugging Face 用户名是 `JiachengWu591`（W 大写）。模型仓库叫 `prompt-injection-guard-base-onnx`：一看就是上游模型的转换版；里面有 int8 和 fp32 两个文件，所以名字里不写 int8。
 
 ## 合并 PR 一律这样做（会话，每次都要你先同意）
 
-先看邮箱设置生效了没有。只读，在 Windows PowerShell 里运行，要显示 `true`（2026-12-16 还是 `false`）：
-
-```powershell
-gh api graphql -f query='{repository(owner:\"JiachengWu591\",name:\"ipi-guard\"){viewerDefaultCommitEmail}}' -q '.data.repository.viewerDefaultCommitEmail | test(\"noreply\")'
-```
-
-再合并，把 `<n>` 换成 PR 的编号：
+把 `<n>` 换成 PR 的编号：
 
 ```powershell
 gh pr merge <n> --merge --delete-branch --author-email 201612645+JiachengWu591@users.noreply.github.com
 ```
 
-- 命令里写明了 noreply 地址，就算网页设置没生效，合并提交也不会带你的邮箱。
-- 2026-12-16 查过，设置还没改的时候，noreply 地址**不在** GitHub 允许你用的提交邮箱里，所以那时候这条命令可能会被拒绝。被拒绝就先去改设置，**不要**去掉 `--author-email` 重试。
-- 合并以后看一眼：`git log -1 --format=%ae` 要以 `users.noreply.github.com` 结尾。
+- 命令里写明了 noreply 地址，合并提交就不会带你的邮箱。被拒绝就停下来查，**不要**去掉 `--author-email` 重试。
+- **合并以后核对**合并提交的作者，要以 `users.noreply.github.com` 结尾；不是的话，后面的 PR 先都不合并：
+
+```powershell
+git fetch origin main
+```
+```powershell
+git log -1 --format=%ae origin/main
+```
+
+- 邮箱设置你 2026-12-16 已经改好。PR #23 的合并提交（`ce4d2f3`）核对过，用的是 noreply 地址。
 
 ## 第 1 步：把模型传到私有仓库（你，约 10 分钟操作，加上传）
+
+**已上传，2026-12-16。** 你回报了 Private 标记和提交号 `0c9df8fd07ebb41037ed1eacbc4ac9a07dc460fd`。不登录确实读不到。
+**下面"怎么核对"的第 2、3、5 条（文件列表、网页上的哈希、History 里有没有邮箱）还没有结果。** 下载下来的文件对不对，要到第 4 步才真的验证。
 
 **会话先做**：生成 `dist/model/`（7 个文件，1.6 GB），确认哈希对、没有个人信息。检查要用到上游的分词器，它在这个项目自己的缓存里，所以要先告诉它在哪里：
 
@@ -67,7 +72,7 @@ uv run --no-sync python -m eval.release check
 
 最后一行要是 `nothing personal found`。这个窗口用完就关掉，**不要在里面登录 Hugging Face**，不然令牌会存进项目的缓存，第 4 步也找不到它。
 
-**你**在项目文件夹 `E:\ipi-guard\ipi-guard` 打开一个新的 PowerShell，一行一行运行，把 `用户名` 换成你的：
+**你**在项目文件夹 `E:\ipi-guard\ipi-guard` 打开一个新的 PowerShell，一行一行运行：
 
 ```powershell
 .\.venv\Scripts\hf.exe auth login
@@ -76,12 +81,12 @@ uv run --no-sync python -m eval.release check
 它问怎么登录，选 **Paste an access token**，然后右键粘贴令牌，回车。屏幕上不显示，正常。
 
 ```powershell
-.\.venv\Scripts\hf.exe upload 用户名/prompt-injection-guard-base-onnx dist/model . --private --commit-message "prompt-injection-guard-base v2.3.1 as ONNX, int8 and fp32"
+.\.venv\Scripts\hf.exe upload JiachengWu591/prompt-injection-guard-base-onnx dist/model . --private --commit-message "prompt-injection-guard-base v2.3.1 as ONNX, int8 and fp32"
 ```
 
 - **要多久**：看上行带宽。1.6 GB 按 20 Mbps 算约 11 分钟，按 5 Mbps 算约 43 分钟。
 - **断了怎么办**：再运行同一条命令，会接着传。
-- **怎么核对**：打开 `https://huggingface.co/用户名/prompt-injection-guard-base-onnx`。
+- **怎么核对**：打开 <https://huggingface.co/JiachengWu591/prompt-injection-guard-base-onnx>。
   1. 名字旁边有 **Private** 标记；
   2. Files 里有 `README.md`、`LICENSE`、`NOTICE`、`SHA256SUMS`、`tokenizer.json`、`int8/model.onnx`、`fp32/model.onnx`（网站会自己加一个 `.gitattributes`）；
   3. 点开 `int8/model.onnx`，SHA256 以 `f6bff633` 开头；`fp32/model.onnx` 以 `1c4c9d1c` 开头；
@@ -93,7 +98,8 @@ uv run --no-sync python -m eval.release check
 
 ## 第 2 步：代码里写死仓库和版本（会话，你批准合并）
 
-会话开一个 PR：`src/ipiscan/model.py` 填上仓库名和提交号，版本号改成 `0.1.0rc1`。测试和 CI 通过后给你看，你说可以再合并。
+会话开一个 PR：`src/ipiscan/model.py` 写死仓库名和那个提交号，版本号改成 `0.1.0rc1`。测试和 CI 通过后给你看，你说可以再合并。
+写死的是 40 位提交号，不是 `main` 这样会变的名字，所以以后在网站上再传任何东西，已经发出去的包都不受影响。
 README 在这一步仍然写着"还没发布"，到第 6 步版本号变成 `0.1.0` 才自动改掉。
 
 ## 第 3 步：试发到 TestPyPI（你，约 15 分钟）
@@ -159,13 +165,14 @@ python -m venv $env:TEMP\ipiscan-try
 ```
 
 - **应该看到**：下载进度条，然后 `FLAGGED`。再运行一次，几秒出结果，不再下载。
-- **报 401 或 Repository not found**：这台电脑没有登录，或者用户名写错了。第 1 步的 `auth login` 在同一个 Windows 用户下做过就行。
+- **报 `does not let this machine read`**：这台电脑没有登录，或者登录的不是 `JiachengWu591`。第 1 步的 `auth login` 在同一个 Windows 用户下做过就行；如果这个窗口设过 `HF_HOME`，换一个新窗口。
 - **报哈希不对**：停，告诉会话。
 - 然后照 README 的 "Use" 一节从头走一遍，读第一屏，把看不懂的地方记下来。**这是规格要你做的验收。**
 
 ## 第 5 步：模型转公开，在没有 VNNI 的机器上测（你约 5 分钟，会话看结果）
 
 **你**：模型页面 → Settings → **Change model visibility** → Public。提交号不变。
+在这之前不要运行下面的 Real model，GitHub 的机器读不到私有仓库，一定失败。
 
 - **能撤回吗**：可以改回私有或删除，但公开期间别人可能已经下载或镜像。许可证允许别人转载，所以**当成不能撤回**。
 
@@ -191,7 +198,7 @@ Linux 那台同时补上另一个空白：真模型在 Linux 上从来没有跑�
 模型卡如果改了，**你**重新传这一个文件（不影响已经写死的提交号）：
 
 ```powershell
-.\.venv\Scripts\hf.exe upload 用户名/prompt-injection-guard-base-onnx release/model/README.md README.md
+.\.venv\Scripts\hf.exe upload JiachengWu591/prompt-injection-guard-base-onnx release/model/README.md README.md
 ```
 
 ## 第 7 步：发到 PyPI（你，约 10 分钟）
