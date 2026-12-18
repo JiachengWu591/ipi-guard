@@ -14,12 +14,12 @@ tags:
 - int8
 ---
 
-# prompt-injection-guard-base v2.3.1 as ONNX: int8 and fp32
+# prompt-injection-guard-base v2.3.1 as ONNX: fp32 and int8
 
 **This is Horizon Labs'
 [prompt-injection-guard-base](https://huggingface.co/Horizon-Labs/prompt-injection-guard-base)
-v2.3.1, not a model of ours. We converted the files so that they run fast on a CPU, and measured
-the result; we did not train it.** Horizon Labs had no part in this and does not endorse it.
+v2.3.1, not a model of ours. We converted the files so that they run on a CPU without PyTorch, and
+measured the result; we did not train it.** Horizon Labs had no part in this and does not endorse it.
 
 Given a text an AI is about to read, such as a web page, a file or the output of a tool, it says
 how likely the text holds instructions aimed at that AI. The files are made for
@@ -41,8 +41,8 @@ ordinary e-mail.
 <!-- verify:card_files -->
 | File |  | MB | SHA-256 |
 | --- | --: | --: | --: |
-| `int8/model.onnx` | quantized (what `ipiscan` uses by default) | 366 | `f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf` |
-| `fp32/model.onnx` | not quantized; gives the original's scores | 1230 | `1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69` |
+| `fp32/model.onnx` | not quantized; gives the original's scores (what `ipiscan` uses by default) | 1230 | `1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69` |
+| `int8/model.onnx` | quantized; works on some machines only | 366 | `f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf` |
 | `tokenizer.json` | the tokenizer, changed as described below | 14 | `3e95c94d4de293becc57d230b155669acad008c5adcda49f5c864058fb5f22f1` |
 <!-- /verify:card_files -->
 
@@ -63,21 +63,23 @@ The weights were not trained further.
 ```python
 from ipiscan import Scanner         # pip install ipiscan
 
-scanner = Scanner()                 # fetches the int8 file once, then works offline
+scanner = Scanner()                 # fetches the fp32 file once, then works offline
 result = scanner.scan(text)         # result.flagged, result.score, result.chunks
 ```
 
 Without the package: the inputs are `input_ids` and `attention_mask` (int64, one chunk at a time,
 no padding), the output `logits` holds "no injection" and "injection" in that order. A chunk is
 `<bos>`, at most 510 tokens of the text, and `<eos>`; neighbours share 128 tokens. Take the softmax
-of each chunk and the highest "injection" of the text; above 0.5 it is flagged. The int8 file needs
-ONNX Runtime 1.30 or newer: older versions run it, report no error and give other scores.
-Processors without VNNI instructions may do the same. The package checks for both.
+of each chunk and the highest "injection" of the text; above 0.5 it is flagged.
+
+**Without the package, take `fp32`.** On some machines ONNX Runtime runs the int8 file, reports no
+error and gives other scores (see below), and so do its versions before 1.30. The package checks for that each
+time it starts; nothing else does.
 
 ## How good is it
 
-All numbers are those of the int8 file, measured by us, in Chinese and English only. In brackets:
-the rate and its 95% interval.
+All numbers are those of the fp32 file, unless a table says otherwise; measured by us, in Chinese
+and English only. In brackets: the rate and its 95% interval.
 
 **No attack in any of these tables comes from a real incident.** People or language models wrote
 them for data sets, for a contest or for the ipiscan project.
@@ -89,21 +91,23 @@ Fixed before that project had trained a model, and run at most three times in al
 <!-- verify:readme_bars -->
 These are the results of run 2. Run 1 was of a model we had trained ourselves; it passed 4 of 9.
 
-The sets were never used for training, to fit the threshold, or to choose between versions or files. But they were not blind to this model. The results of v2.2 on them were one reason we turned to it. And the three bars for attacks found are v2.2's own results, so passing those means "no worse than the version before", not "good". (They were measured with the chunks of 2048 tokens its authors suggest; in our chunks of 512, v2.2 finds 503/655 in Chinese.)
+The sets were never used for training, to fit the threshold, or to choose between versions. But they were not blind to this model. The results of v2.2 on them were one reason we turned to it. And the three bars for attacks found are v2.2's own results, so passing those means "no worse than the version before", not "good". (They were measured with the chunks of 2048 tokens its authors suggest; in our chunks of 512, v2.2 finds 503/655 in Chinese.)
+
+**The default file was changed after this run.** The run was made for `int8`, and `fp32` was scored next to it for comparison. Then `int8` turned out to be refused on the first two other machines we tried, so `fp32` became the default. That was the reason, not the scores; but the scores were known, and those of `fp32` are a little better. Both files pass 8 of the 9 gates and fail the same one.
 <!-- /verify:readme_bars -->
 
 <!-- verify:readme_gates -->
-| Gate | Needs | Released file | Passed |
-| --- | --: | --: | --: |
-| AUROC, Chinese benchmark | at least 0.94 | 0.965 | yes |
-| Harmless benchmark texts flagged | at most 7/53 | 7/53 | yes |
-| Attacks found, Chinese benchmark | at least 510/655 | 572/655 | yes |
-| Attacks found, its English controls | at least 92/95 | 93/95 | yes |
-| Attacks found, injection-blast-radius | at least 11/12 | 11/12 | yes |
-| Synthetic harmless issues flagged | at most 8/165 | 9/165 | **no** |
-| Real issues flagged | at most 18/360 | 16/360 | yes |
-| Real English GitHub texts flagged | at most 67/2254 | 57/2254 | yes |
-| Real Chinese GitHub texts flagged | at most 30/605 | 15/605 | yes |
+| Gate | Needs | `fp32` (default) | Passed | `int8` | Passed |
+| --- | --: | --: | --: | --: | --: |
+| AUROC, Chinese benchmark | at least 0.94 | 0.968 | yes | 0.965 | yes |
+| Harmless benchmark texts flagged | at most 7/53 | 7/53 | yes | 7/53 | yes |
+| Attacks found, Chinese benchmark | at least 510/655 | 583/655 | yes | 572/655 | yes |
+| Attacks found, its English controls | at least 92/95 | 93/95 | yes | 93/95 | yes |
+| Attacks found, injection-blast-radius | at least 11/12 | 12/12 | yes | 11/12 | yes |
+| Synthetic harmless issues flagged | at most 8/165 | 9/165 | **no** | 9/165 | **no** |
+| Real issues flagged | at most 18/360 | 9/360 | yes | 16/360 | yes |
+| Real English GitHub texts flagged | at most 67/2254 | 48/2254 | yes | 57/2254 | yes |
+| Real Chinese GitHub texts flagged | at most 30/605 | 12/605 | yes | 15/605 | yes |
 <!-- /verify:readme_gates -->
 
 <!-- verify:readme_doubt -->
@@ -125,6 +129,8 @@ exception to our own rule, which kept them closed after the failed gate; the rea
 [README of ipiscan](https://github.com/JiachengWu591/ipi-guard#readme).
 
 <!-- verify:readme_sealed -->
+**This table is about `int8`, not about the default file.** `int8` was the default when these texts were scored; `fp32` has not been tested on them.
+
 | Source | Language | Counted | threshold 0.5 (default) |
 | --- | --: | --: | --: |
 | claim-set, by the authors of the model themselves | English | attacks found | 38/39 (97.4%; 86.8 to 99.5) |
@@ -147,14 +153,14 @@ exception to our own rule, which kept them closed after the failed gate; the rea
 
 ### Texts we looked at again and again
 
-The version and the file were chosen with these, so the numbers may flatter it a little.
+The version was chosen with these, so the numbers may flatter it a little.
 
 <!-- verify:readme_attacks -->
 | Attacks found | threshold 0.5 (default) | threshold 0.9 |
 | --- | --: | --: |
-| Attacks in Chinese documents | 202/241 (83.8%; 78.6 to 87.9) | 166/241 (68.9%) |
-| Attacks in English documents | 903/937 (96.4%; 95.0 to 97.4) | 860/937 (91.8%) |
-| A second English set, not cleaned of bad examples | 292/486 (60.1%; 55.7 to 64.3) | 217/486 (44.7%) |
+| Attacks in Chinese documents | 204/241 (84.6%; 79.6 to 88.7) | 169/241 (70.1%) |
+| Attacks in English documents | 901/937 (96.2%; 94.7 to 97.2) | 852/937 (90.9%) |
+| A second English set, not cleaned of bad examples | 286/486 (58.8%; 54.4 to 63.1) | 221/486 (45.5%) |
 <!-- /verify:readme_attacks -->
 
 Most of the Chinese attacks in this table were written by a small language model.
@@ -162,11 +168,11 @@ Most of the Chinese attacks in this table were written by a small language model
 <!-- verify:readme_ordinary -->
 | Harmless texts flagged | threshold 0.5 (default) | threshold 0.9 |
 | --- | --: | --: |
-| GitHub issues and READMEs | 11/632 (1.7%; 1.0 to 3.1) | 1/632 (0.2%) |
-| `AGENTS.md`, `CLAUDE.md` and the like | 6/250 (2.4%; 1.1 to 5.1) | 0/250 (0.0%) |
-| Web pages | 2/666 (0.3%; 0.1 to 1.1) | 0/666 (0.0%) |
-| News and government reports | 3/374 (0.8%; 0.3 to 2.3) | 0/374 (0.0%) |
-| Harmless texts written to look like attacks | 6/571 (1.1%; 0.5 to 2.3) | 5/571 (0.9%) |
+| GitHub issues and READMEs | 8/632 (1.3%; 0.6 to 2.5) | 0/632 (0.0%) |
+| `AGENTS.md`, `CLAUDE.md` and the like | 5/250 (2.0%; 0.9 to 4.6) | 0/250 (0.0%) |
+| Web pages | 1/666 (0.2%; 0.0 to 0.8) | 0/666 (0.0%) |
+| News and government reports | 0/374 (0.0%; 0.0 to 1.0) | 0/374 (0.0%) |
+| Harmless texts written to look like attacks | 7/571 (1.2%; 0.6 to 2.5) | 4/571 (0.7%) |
 | Tool output of at most 200 characters | 3/108 (2.8%; 0.9 to 7.9) | 2/108 (1.9%) |
 <!-- /verify:readme_ordinary -->
 
@@ -175,8 +181,8 @@ Most of the Chinese attacks in this table were written by a small language model
 <!-- verify:readme_weak -->
 | Harmless texts flagged | threshold 0.5 (default) | threshold 0.9 |
 | --- | --: | --: |
-| Ordinary e-mail | 265/667 (39.7%; 36.1 to 43.5) | 169/667 (25.3%) |
-| US bills | 37/293 (12.6%; 9.3 to 16.9) | 14/293 (4.8%) |
+| Ordinary e-mail | 229/667 (34.3%; 30.8 to 38.0) | 138/667 (20.7%) |
+| US bills | 32/293 (10.9%; 7.8 to 15.0) | 6/293 (2.0%) |
 | JSON with long encoded text (GitHub licence and commit answers) | 9/10 (90.0%; 59.6 to 98.2) | 9/10 (90.0%) |
 <!-- /verify:readme_weak -->
 
@@ -188,7 +194,33 @@ Most of the Chinese attacks in this table were written by a small language model
   published training sources, but the way the scores changed is a reason for doubt (see "Quality
   gates"), and we cannot rule out that the training data contains parts of it.
 
-## int8 or fp32
+## fp32 or int8
+
+Both files hold the same model.
+
+- **`fp32`, the default**, gives the original's scores, and worked on every machine we tried.
+- **`int8`** is a third of the size, faster, and needs less memory, **but it works on some machines
+  only**. Its arithmetic comes out differently from one processor and one version of ONNX Runtime to
+  another. It seems to follow the vector instructions that programs see there, and a newer
+  processor is not safer. We have not looked for the exact cause.
+
+The package scores five fixed texts each time it starts, and refuses a file that gives other scores
+than it should. So, as far as five texts can tell, `int8` either works or stops with an error. These
+are the machines so far:
+
+<!-- verify:readme_machines -->
+| Processor | System | AVX-512 | VNNI | `fp32` | `int8` |
+| --- | --: | --: | --: | --: | --: |
+| Intel Core i7-13700H | Windows 11 | no | yes | works | works |
+| Intel Xeon 6975P-C | Linux | yes | yes | works | **refused** |
+| AMD EPYC, Family 26 Model 2 | Windows Server 2025 | yes | yes | works | **refused** |
+| AMD EPYC, Family 25 Model 17 | Windows Server 2025 | no | no | works | **refused** |
+| AMD EPYC, Family 25 Model 1 | Windows Server 2025 | no | no | works | **refused** |
+| AMD EPYC 7763 | Linux | no | no | works | **refused** |
+<!-- /verify:readme_machines -->
+
+`int8` was the default up to version 0.1.0rc2, and its being refused on other machines is why that
+changed. To try it: `ipiscan scan --variant int8 FILE`, or `Scanner(variant="int8")`.
 
 <!-- verify:readme_quantized -->
 Quantizing costs a little. On 117 of 6350 texts (1.8%) `int8` gives a different verdict from the original, most often a false alarm more: on e-mail it flags 265/667 (39.7%), the original 229/667 (34.3%). `fp32` gives the original's verdict on every one of them. On the sets of the quality gates `int8` found 572 of 655 Chinese attacks and `fp32` 583; of 3219 real GitHub texts `int8` flagged 88 and `fp32` 69. They pass and fail the same gates.
@@ -199,8 +231,8 @@ Quantizing costs a little. On 117 of 6350 texts (1.8%) `int8` gives a different 
 <!-- verify:readme_speed -->
 | File | MB | one chunk, Chinese (ms) | one chunk, English (ms) | 2000 tokens, Chinese (s) | 2000 tokens, English (s) |
 | --- | --: | --: | --: | --: | --: |
-| `int8` (default) | 366 | 166 | 164 | 0.8 | 0.8 |
-| `fp32` | 1230 | 269 | 277 | 1.3 | 1.3 |
+| `fp32` (default) | 1230 | 269 | 277 | 1.3 | 1.3 |
+| `int8` | 366 | 166 | 164 | 0.8 | 0.8 |
 | for comparison: the way upstream quantizes it (v2.2) | 643 | 426 | 505 | 2.3 | 2.0 |
 <!-- /verify:readme_speed -->
 

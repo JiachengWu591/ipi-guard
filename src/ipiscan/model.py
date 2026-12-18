@@ -3,14 +3,15 @@
 The weights are Horizon Labs' `prompt-injection-guard-base` v2.3.1, converted to ONNX and not
 trained by this project (DECISIONS.md D-033 in the repository). Two files hold the same model:
 
-- `int8`: the default, a third of the size and faster;
-- `fp32`: not quantized, for a processor on which the int8 file fails its self-check.
+- `fp32`: the default. Not quantized, and gives the original's scores;
+- `int8`: a third of the size and faster, but it works on some machines only.
 
 Every file is checked against the SHA-256 below each time it is loaded, wherever it came from.
 A file that differs is refused. After loading, a few fixed texts are scored and compared with
-the scores recorded for this file. int8 arithmetic is not the same everywhere: ONNX Runtime
-before 1.30 gives other scores for the int8 file, and on processors without VNNI instructions it
-can overflow, both without any error. A model that fails is refused too.
+the scores recorded for this file. A model that fails is refused too. That is needed for int8:
+its arithmetic comes out differently from one processor and one version of ONNX Runtime to
+another, without any error. Whether the processor has VNNI instructions does not decide it
+(D-040, which made fp32 the default for this reason).
 """
 
 from __future__ import annotations
@@ -45,12 +46,12 @@ class ModelFile:
 TOKENIZER = ModelFile(
     "tokenizer.json", "3e95c94d4de293becc57d230b155669acad008c5adcda49f5c864058fb5f22f1")
 VARIANTS = {
-    "int8": ModelFile("int8/model.onnx",
-                      "f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf"),
     "fp32": ModelFile("fp32/model.onnx",
                       "1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69"),
+    "int8": ModelFile("int8/model.onnx",
+                      "f6bff6330f60348baff309e551076ae8a705c039ee1d2164482bad60215272cf"),
 }
-DEFAULT_VARIANT = "int8"
+DEFAULT_VARIANT = "fp32"
 
 # The versions of the tokenizers library whose tokens were compared with the original's. The same
 # range stands in pyproject.toml, but an installer can be told to ignore that (D-039).
@@ -199,7 +200,17 @@ def recorded_scores(variant: str) -> list[dict[str, Any]]:
     return found
 
 
-def self_check(model: Model, recorded: Sequence[dict[str, Any]],
+def advice(variant: str) -> str:
+    """What to do about a file that does not give its recorded scores on this machine."""
+    if variant == DEFAULT_VARIANT:
+        return (f"That is not expected of {variant}, the default file, on any machine. Please "
+                "report it with the processor and the version of onnxruntime")
+    return (f"The {variant} file works on some machines only: its arithmetic depends on the "
+            f"processor and on the version of onnxruntime. Use the default file, {DEFAULT_VARIANT}:"
+            f" leave out '--variant {variant}' (variant={variant!r})")
+
+
+def self_check(model: Model, recorded: Sequence[dict[str, Any]], variant: str = DEFAULT_VARIANT,
                tolerance: float = SELF_CHECK_TOLERANCE) -> None:
     """Refuse a model that does not give the recorded logits on this machine."""
     if not recorded:
@@ -214,14 +225,12 @@ def self_check(model: Model, recorded: Sequence[dict[str, Any]],
         if not all(gap <= tolerance for gap in gaps):  # "not a number" is never within it
             raise ModelError(
                 "on this machine the model does not give its recorded scores (off by "
-                f"{' and '.join(f'{gap:.3f}' for gap in gaps)}). This happens with the int8 "
-                "file on ONNX Runtime before 1.30 and can happen on older processors; update "
-                "onnxruntime or use the fp32 file (variant 'fp32')")
+                f"{' and '.join(f'{gap:.3f}' for gap in gaps)}). {advice(variant)}")
 
 
 def load(variant: str = DEFAULT_VARIANT, model_dir: str | Path | None = None, threads: int = 0,
          fetch: Fetch = from_hugging_face) -> OnnxModel:
     check_tokenizers_version()  # first, so that nobody downloads the model only to be told this
     model = OnnxModel(*find_files(variant, model_dir, fetch), threads=threads)
-    self_check(model, recorded_scores(variant))
+    self_check(model, recorded_scores(variant), variant)
     return model

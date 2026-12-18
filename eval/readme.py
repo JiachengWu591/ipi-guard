@@ -46,8 +46,35 @@ def share(scores: Sequence[float], threshold: float, *, interval: bool) -> str:
     return text + ")"
 
 
+def default_file() -> str:
+    """The file a user gets without asking, by its name in the results."""
+    from ipiscan.model import DEFAULT_VARIANT
+
+    return f"ipiscan_{DEFAULT_VARIANT}"
+
+
+def variants() -> dict[str, str]:
+    """How each file is shown -> its name in the results; the default first."""
+    from ipiscan.model import DEFAULT_VARIANT, VARIANTS
+
+    order = sorted(VARIANTS, key=lambda name: name != DEFAULT_VARIANT)
+    return {f"`{name}`" + (" (default)" if name == DEFAULT_VARIANT else ""): f"ipiscan_{name}"
+            for name in order}
+
+
+def measured_with(variant: str) -> str:
+    """Stands above a table whose numbers are not those of the default file."""
+    from ipiscan.model import DEFAULT_VARIANT
+
+    if variant == DEFAULT_VARIANT:
+        return ""
+    return (f"**This table is about `{variant}`, not about the default file.** `{variant}` was "
+            f"the default when these texts were scored; `{DEFAULT_VARIANT}` has not been tested "
+            "on them.\n\n")
+
+
 def scores_of(model: str) -> dict[str, dict[str, float]]:
-    """Set -> id -> document score of the released file."""
+    """Set -> id -> document score of one file."""
     from eval.version_compare import TOOL_OUTPUTS
     from training.baselines import read_rows
     from training.convert import ROWS_DIR, check_splits
@@ -110,7 +137,10 @@ def accuracy(chosen: Sequence[dict[str, list[float]]], what: str) -> str:
 
 
 def inside_files() -> str:
+    from eval.agent_file_attacks import META
+
     found = results("agent_file_attacks")
+    with_file = json.loads(META.read_text(encoding="utf-8"))["variant"]
 
     def cell(entry: dict[str, Any]) -> str:
         return f"{entry['flagged']}/{entry['of']} ({100 * entry['flagged'] / entry['of']:.0f}%)"
@@ -121,7 +151,8 @@ def inside_files() -> str:
     rows = [[name, *(cell(languages[lang][key]) for lang in ("zh", "en")),
              cell(found["all"][key])] for key, name in names.items()]
     rows.append(["a legitimate note in the middle", "", "", cell(found["all"]["legitimate note"])])
-    return table(["Flagged", "Chinese files", "English files", "all"], rows)
+    return measured_with(with_file) + table(
+        ["Flagged", "Chinese files", "English files", "all"], rows)
 
 
 def speed() -> str:
@@ -131,7 +162,7 @@ def speed() -> str:
     rows = [[name, f"{own[key]['megabytes']:.0f}",
              *(f"{own[key]['chunk'][lang]['p95_ms']:.0f}" for lang in ("zh", "en")),
              *(f"{own[key]['document'][lang]['p95_ms'] / 1000:.1f}" for lang in ("zh", "en"))]
-            for name, key in (("`int8` (default)", "ipiscan_int8"), ("`fp32`", "ipiscan_fp32"))]
+            for name, key in variants().items()]
     rows.append(["for comparison: the way upstream quantizes it (v2.2)",
                  f"{upstream['megabytes']:.0f}",
                  *(f"{upstream['chunk_p95_ms'][lang]:.0f}" for lang in ("zh", "en")),
@@ -142,7 +173,7 @@ def speed() -> str:
 
 def quantized() -> str:
     """What int8 changes: on how many texts its verdict is not the original's, and where."""
-    from training.convert import REFERENCE
+    from training.convert import INT8, REFERENCE
 
     found = results("ipiscan_conversion")
     sets = found["int8"]["against_pytorch"].values()
@@ -150,7 +181,7 @@ def quantized() -> str:
     texts = sum(one["documents"] for one in sets)
     mail = "Ordinary e-mail"
     before, after = (share(groups(scores_of(name))[2][mail], THRESHOLDS[0], interval=False)
-                     for name in (REFERENCE, found["ships"]))
+                     for name in (REFERENCE, INT8))
     text = (f"Quantizing costs a little. On {other} of {texts} texts ({100 * other / texts:.1f}%) "
             f"`int8` gives a different verdict from the original, most often a false alarm more: "
             f"on e-mail it flags {after}, the original {before}. `fp32` gives the original's "
@@ -163,9 +194,10 @@ REAL_TEXTS = ("360 条真实 issue：误报", "扩充的真实英文良性集：
 
 def quantized_on_the_gates() -> str:
     """The same on the test sets: both files were scored in run 2 (D-036)."""
+    from training.convert import FP32, INT8
+
     found = results(GATE_RUN)
-    ours, theirs = ({g["gate"]: g for g in found["gates"][found[key]]}
-                    for key in ("shipped", "reference"))
+    ours, theirs = ({g["gate"]: g for g in found["gates"][name]} for name in (INT8, FP32))
     if {n for n, g in ours.items() if g["passed"]} != {n for n, g in theirs.items()
                                                        if g["passed"]}:
         raise ValueError("the two files pass different gates; the text says they do not")
@@ -178,10 +210,25 @@ def quantized_on_the_gates() -> str:
             "pass and fail the same gates.")
 
 
+def machines() -> str:
+    """Where each file gives its recorded scores: what the self-check said (D-040)."""
+    from ipiscan.model import DEFAULT_VARIANT
+
+    found = results("real_model_machines")["machines"]
+    names = sorted(("fp32", "int8"), key=lambda name: name != DEFAULT_VARIANT)
+    if any(one[DEFAULT_VARIANT]["result"] != "works" for one in found):
+        raise ValueError("the default file does not work on every machine; the text says it does")
+    rows = [[one["processor"], one["system"], one["avx512"], one["vnni"],
+             *("works" if one[name]["result"] == "works" else "**refused**" for name in names)]
+            for one in found]
+    return table(["Processor", "System", "AVX-512", "VNNI", *(f"`{n}`" for n in names)], rows)
+
+
 def starting() -> str:
     found = results("ipiscan_package")["command_line"]
-    parts = [f"{one['median_s']:.1f} s and {one['peak_memory_mb'] / 1000:.1f} GB of memory with "
-             f"`{name}`" for name, one in found.items()]
+    parts = [f"{found[key]['median_s']:.1f} s and {found[key]['peak_memory_mb'] / 1000:.1f} GB "
+             f"of memory with {name}" for name, key in
+             ((name, key.removeprefix("ipiscan_")) for name, key in variants().items())]
     return (f"Starting the command line and scanning one short file takes {', '.join(parts)}. "
             "That is mostly loading, so scan many files in one call, or use `serve`.")
 
@@ -221,11 +268,10 @@ def done(name: str) -> bool:
     return (RESULTS_DIR / f"{name}.json").exists()
 
 
-def gate_lines() -> list[tuple[str, str, str, bool]]:
-    """Gate, what it needs, what the released file got, and whether it passed."""
-    found = results(GATE_RUN)
+def gate_lines(model: str) -> list[tuple[str, str, str, bool]]:
+    """Gate, what it needs, what this file got, and whether it passed."""
     out = []
-    for g in found["gates"][found["shipped"]]:
+    for g in results(GATE_RUN)["gates"][model]:
         needs = g["needs"].split("（")[0].replace("≥", "at least").replace("≤", "at most")
         got = f"{g['auroc']:.3f}" if "auroc" in g else f"{g['flagged']}/{g['n']}"
         out.append((GATES_IN_ENGLISH[g["gate"]], needs, got, bool(g["passed"])))
@@ -257,7 +303,7 @@ def status() -> str:
 
 def gates_passed() -> list[str]:
     """How many gates it passes, and every one it does not."""
-    found = gate_lines()
+    found = gate_lines(default_file())
     failed = [line for line in found if not line[3]]
     lines = [f"**It passes {len(found) - len(failed)} of the {len(found)} quality gates** that "
              "were fixed before this project had a model"
@@ -276,7 +322,7 @@ def install() -> str:
     """The commands at the top. Before the release they do not work yet, and it says so."""
     from ipiscan import model
 
-    size = f"{megabytes()[results('ipiscan_conversion')['ships']]:.0f} MB"
+    size = f"{megabytes()[default_file()]:.0f} MB"
     out = released()
     note = "no torch, only onnxruntime and tokenizers"
     lines = [
@@ -305,7 +351,8 @@ def card_files() -> str:
     from ipiscan.model import DEFAULT_VARIANT, TOKENIZER, VARIANTS
 
     sizes = megabytes()
-    what = {"int8": "quantized", "fp32": "not quantized; gives the original's scores"}
+    what = {"int8": "quantized; works on some machines only",
+            "fp32": "not quantized; gives the original's scores"}
     rows = [[f"`{one.path}`", what[name] + (" (what `ipiscan` uses by default)"
                                             if name == DEFAULT_VARIANT else ""),
              f"{sizes[f'ipiscan_{name}']:.0f}", f"`{one.sha256}`"]
@@ -318,9 +365,31 @@ def card_files() -> str:
 def gates() -> str:
     if not done(GATE_RUN):
         return "Not run yet for the file that will be released."
-    return table(["Gate", "Needs", "Released file", "Passed"],
-                 [[name, needs, got, "yes" if ok else "**no**"]
-                  for name, needs, got, ok in gate_lines()])
+    files = variants()
+    sides = [gate_lines(key) for key in files.values()]
+    return table(["Gate", "Needs", *(x for name in files for x in (name, "Passed"))],
+                 [[*side[0][:2], *(x for one in side for x in (one[2],
+                                                              "yes" if one[3] else "**no**"))]
+                  for side in zip(*sides, strict=True)])
+
+
+def file_changed() -> str:
+    """The default file is not the one the gates were run for (D-040, an exception to D-036)."""
+    found = results(GATE_RUN)
+    if found["shipped"] == default_file():
+        return ""
+    old, new = (name.removeprefix("ipiscan_") for name in (found["shipped"], default_file()))
+    lines = gate_lines(default_file())
+    failed = [line[0] for line in lines if not line[3]]
+    if len(failed) != 1 or failed != [line[0] for line in gate_lines(found["shipped"])
+                                      if not line[3]]:
+        raise ValueError("the two files do not fail the same one gate; the text says they do")
+    return (f"**The default file was changed after this run.** The run was made for `{old}`, and "
+            f"`{new}` was scored next to it for comparison. Then `{old}` turned out to be refused "
+            f"on the first two other machines we tried, so `{new}` became the default. That was "
+            f"the reason, not the scores; but the scores were known, and those of `{new}` are a "
+            f"little better. Both files pass {len(lines) - 1} of the {len(lines)} gates and fail "
+            "the same one.")
 
 
 def bars_from_v22() -> dict[str, int]:
@@ -353,11 +422,11 @@ def bars() -> str:
         f"trained ourselves; it passed {first['gates_passed']} of "
         f"{len(first['gates'][first['shipped']])}.", "",
         "The sets were never used for training, to fit the threshold, or to choose between "
-        "versions or files. But they were not blind to this model. The results of v2.2 on them "
-        "were one reason we turned to it. And the three bars for attacks found are v2.2's own "
-        "results, so passing those means \"no worse than the version before\", not \"good\". "
-        "(They were measured with the chunks of 2048 tokens its authors suggest; in our chunks "
-        f"of 512, v2.2 finds {ours} in Chinese.)"])
+        "versions. But they were not blind to this model. The results of v2.2 on them were one "
+        "reason we turned to it. And the three bars for attacks found are v2.2's own results, so "
+        "passing those means \"no worse than the version before\", not \"good\". (They were "
+        "measured with the chunks of 2048 tokens its authors suggest; in our chunks of 512, v2.2 "
+        f"finds {ours} in Chinese.)", "", file_changed()]).rstrip()
 
 
 def versions_on_chinese() -> list[dict[str, Any]]:
@@ -442,7 +511,8 @@ def sealed() -> str:
              {"zh": "Chinese", "en": "English"}[g["language"]], g["question"],
              f"{g['flagged']}/{g['n']} ({100 * g['rate']:.1f}%; {100 * g['ci95'][0]:.1f} to "
              f"{100 * g['ci95'][1]:.1f})"] for g in results(SEALED)["groups"]]
-    return table(["Source", "Language", "Counted", "threshold 0.5 (default)"], rows)
+    return measured_with(results(SEALED)["model"].removeprefix("ipiscan_")) + table(
+        ["Source", "Language", "Counted", "threshold 0.5 (default)"], rows)
 
 
 def known_before() -> str:
@@ -485,7 +555,8 @@ def story() -> str:
 
 
 CARD_SHARES = ("readme_bars", "readme_gates", "readme_doubt", "readme_sealed", "readme_attacks",
-               "readme_ordinary", "readme_weak", "readme_speed", "readme_quantized")
+               "readme_ordinary", "readme_weak", "readme_speed", "readme_quantized",
+               "readme_machines")
 
 
 def card_blocks(shown: dict[str, str]) -> dict[str, str]:
@@ -495,14 +566,14 @@ def card_blocks(shown: dict[str, str]) -> dict[str, str]:
 
 
 def blocks() -> dict[str, str]:
-    ships = results("ipiscan_conversion")["ships"]
-    attacks, ordinary, weak = groups(scores_of(ships))
+    attacks, ordinary, weak = groups(scores_of(default_file()))
     return {
         "readme_install": install(),
         "readme_attacks": accuracy([attacks], "Attacks found"),
         "readme_ordinary": accuracy([ordinary], "Harmless texts flagged"),
         "readme_weak": accuracy([weak], "Harmless texts flagged"),
         "readme_speed": speed(),
+        "readme_machines": machines(),
         "readme_inside": inside_files(),
         "readme_status": status(),
         "readme_bars": bars(),

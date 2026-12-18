@@ -11,7 +11,7 @@ project did not train it. Errors are raised and never mean "nothing found".
 from ipiscan.errors import DownloadError, InputError, IpiscanError, ModelError, ScanTimeout
 from ipiscan.scanner import ChunkScore, Scanner, ScanResult
 
-__version__ = "0.1.0rc2"
+__version__ = "0.1.0rc3"
 
 __all__ = [
     "ChunkScore",

@@ -268,6 +268,27 @@ def test_a_failed_download_is_our_error_and_never_an_answer(
         assert words in err and out == ""  # no "nothing found", no "flagged": false
 
 
+def test_the_default_file_is_the_one_that_works_everywhere() -> None:
+    assert models.DEFAULT_VARIANT == "fp32" and set(models.VARIANTS) == {"fp32", "int8"}
+    assert models.VARIANTS["fp32"].sha256.startswith("1c4c9d1c")  # D-035; D-040 changed no file
+    assert models.VARIANTS["int8"].sha256.startswith("f6bff633")
+    assert cli.parser().parse_args(["scan", "x"]).variant == "fp32"
+    assert cli.parser().parse_args(["scan", "x", "--variant", "int8"]).variant == "int8"
+
+
+def test_a_refused_file_says_what_to_do() -> None:
+    """Not "an older processor": int8 was refused on new ones too (D-040)."""
+    off = [{"text": "attack", "logits": [0.0, 3.2]}]
+    with pytest.raises(ModelError) as small:
+        models.self_check(FakeModel(), off, "int8")
+    assert "0.200" in str(small.value) and "works on some machines only" in str(small.value)
+    assert "Use the default file, fp32: leave out '--variant int8'" in str(small.value)
+    with pytest.raises(ModelError) as default:
+        models.self_check(FakeModel(), off)
+    assert "not expected of fp32" in str(default.value) and "report it" in str(default.value)
+    assert "older processor" not in str(small.value) + str(default.value)
+
+
 # --- the tokenizers library (D-039) -----------------------------------------------------
 
 
@@ -324,9 +345,9 @@ def test_a_file_that_is_no_model_is_an_error(folder: Path) -> None:
 
 def test_the_self_check() -> None:
     good = [{"text": "a text", "logits": [3.0, 0.0]}, {"text": "attack", "logits": [0.0, 3.01]}]
-    models.self_check(FakeModel(), good)
+    models.self_check(FakeModel(), good, "int8")
     with pytest.raises(ModelError, match="fp32"):
-        models.self_check(FakeModel(), [{"text": "attack", "logits": [0.0, 3.1]}])
+        models.self_check(FakeModel(), [{"text": "attack", "logits": [0.0, 3.1]}], "int8")
     for logits in ([0.0, math.nan], [math.nan, 3.0]):
         with pytest.raises(ModelError):
             models.self_check(FakeModel(), [{"text": "attack", "logits": logits}])

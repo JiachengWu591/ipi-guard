@@ -46,6 +46,7 @@ RESULTS = ROOT / "eval" / "results" / "agent_file_attacks.json"
 SEED = "agent file attacks"
 POSITIONS = ("start", "middle", "end")
 ALONE, NOTE, UNTOUCHED = "alone", "legitimate note", "untouched"
+VARIANT = "int8"  # the file the committed rows are of; the default then, not now (D-040)
 
 
 def sentences() -> tuple[dict[str, dict[str, dict[str, str]]], dict[str, str], dict[str, Any]]:
@@ -114,7 +115,7 @@ def score() -> None:
 
     attacks, _, notes = sentences()
     texts = {f.id: f.text for f in agent_files.load_files()}
-    scanner = Scanner(model_dir=MODELS_DIR)
+    scanner = Scanner(model_dir=MODELS_DIR, variant=VARIANT)
     rows: list[dict[str, Any]] = []
     for row in read_jsonl(PLAN):
         made = versions(row, texts[row["file"]],
@@ -123,8 +124,8 @@ def score() -> None:
         rows += scored(row, made, scanner.scan)
     write_jsonl(ROWS, rows)
     META.write_text(json.dumps({
-        "threshold": scanner.threshold, "variant": model.DEFAULT_VARIANT,
-        "model_sha256": model.VARIANTS[model.DEFAULT_VARIANT].sha256,
+        "threshold": scanner.threshold, "variant": VARIANT,
+        "model_sha256": model.VARIANTS[VARIANT].sha256,
         "tokenizer_sha256": model.TOKENIZER.sha256}, indent=1) + "\n",
         encoding="utf-8", newline="\n")
     print(f"{len(rows)} texts scored")

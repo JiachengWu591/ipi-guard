@@ -373,19 +373,22 @@ def test_the_readme_names_every_gate_that_failed(
     monkeypatch.setattr(readme, "RESULTS_DIR", tmp_path)
     assert "has not been through its quality gates" in readme.status()
     assert readme.gates().startswith("Not run yet") and readme.sealed().startswith("Not opened")
-    found = _results(tmp_path / "runs", {"eb": 5})
+    found = _results(tmp_path / "runs", fp32={"eb": 5})  # the default file fails one more
     (tmp_path / "gates_run_2.json").write_text(json.dumps(found), encoding="utf-8")
     shown = readme.status()
-    failed = [g for g in found["gates"][INT8] if not g["passed"]]
+    failed = [g for g in found["gates"][FP32] if not g["passed"]]
     assert f"passes {9 - len(failed)} of the 9" in shown
     assert shown.count("> - ") == len(failed) == 2
     assert "> - Attacks found, Chinese benchmark: needs at least 510/655, got 503/655" in shown
     assert all(line.startswith(">") for line in shown.splitlines())
-    assert readme.gates().count("**no**") == 2
+    assert readme.gates().count("**no**") == 2 + 1  # both files are shown
     rows = scored_rows(sealed_half.HALF)
     (tmp_path / "sealed_half.json").write_text(json.dumps(
-        {"groups": sealed_half.groups(rows, {r["id"]: 0.1 for r in rows})}), encoding="utf-8")
-    assert "by the authors of the model themselves" in readme.sealed()
+        {"model": INT8, "groups": sealed_half.groups(rows, {r["id"]: 0.1 for r in rows})}),
+        encoding="utf-8")
+    shown = readme.sealed()
+    assert "by the authors of the model themselves" in shown
+    assert shown.startswith("**This table is about `int8`, not about the default file.**")
 
 
 def test_the_verifier_rebuilds_run_1_from_run_1(tmp_path: Path) -> None:
