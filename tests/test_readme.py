@@ -30,7 +30,7 @@ def test_the_tables_are_about_the_default_file_or_say_which() -> None:
     assert readme.measured_with("fp32") == ""
     assert "| Attacks found, Chinese benchmark | at least 510/655 | 583/655 | yes | 572/655 |" in (
         shown["readme_gates"])
-    assert "229/667" in shown["readme_weak"] and "(1230 MB)" not in shown["readme_install"]
+    assert "229/667" in shown["readme_weak"]
     assert "was made for `int8`" in shown["readme_bars"]
     assert "the scores were known" in shown["readme_bars"]
 

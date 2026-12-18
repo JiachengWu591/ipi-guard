@@ -50,6 +50,21 @@
    }
   },
   {
+   "processor": "AMD EPYC 9V45",
+   "system": "Linux",
+   "avx512": "yes",
+   "vnni": "yes",
+   "run": "GitHub run 50127102790, 2026-12-17",
+   "fp32": {
+    "result": "works",
+    "largest_gap": 6e-06
+   },
+   "int8": {
+    "result": "refused",
+    "largest_gap": 0.197055
+   }
+  },
+  {
    "processor": "AMD EPYC, Family 25 Model 17",
    "system": "Windows Server 2025",
    "avx512": "no",

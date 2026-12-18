@@ -4,8 +4,6 @@
 retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves your machine.*
 
 <!-- verify:readme_status -->
-> **Status: not released.** The package works from a checkout, with the model files in a folder.
->
 > **It passes 8 of the 9 quality gates** that were fixed before this project had a model. It does not pass:
 >
 > - Synthetic harmless issues flagged: needs at most 8/165, got 9/165
@@ -28,14 +26,14 @@ retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves y
 
 <!-- verify:readme_install -->
 ```bash
-pip install ipiscan              # after the release; no torch, only onnxruntime and tokenizers
-ipiscan scan page.html
+pip install ipiscan              # no torch, only onnxruntime and tokenizers
+ipiscan scan page.html           # the first time, it fetches the model (1230 MB)
 ipiscan serve                    # http://127.0.0.1:8377, this machine only
 ```
 
 `scan` exits with 0 if nothing was flagged, 1 if something was, and 2 if something was not scanned.
 
-Until the release, from a checkout with the model files in a folder: `IPISCAN_MODEL_DIR=<folder> uv run ipiscan scan FILE`.
+The model comes from [Hugging Face](https://huggingface.co/JiachengWu591/prompt-injection-guard-base-onnx), one fixed version, and every file is checked against a SHA-256 that is part of the package. After that nothing goes over the network. A machine without access can use a copy of the files: `--model-dir <folder>`, or the variable `IPISCAN_MODEL_DIR`.
 <!-- /verify:readme_install -->
 
 In a script:
@@ -261,13 +259,14 @@ are the machines so far:
 | Intel Core i7-13700H | Windows 11 | no | yes | works | works |
 | Intel Xeon 6975P-C | Linux | yes | yes | works | **refused** |
 | AMD EPYC, Family 26 Model 2 | Windows Server 2025 | yes | yes | works | **refused** |
+| AMD EPYC 9V45 | Linux | yes | yes | works | **refused** |
 | AMD EPYC, Family 25 Model 17 | Windows Server 2025 | no | no | works | **refused** |
 | AMD EPYC, Family 25 Model 1 | Windows Server 2025 | no | no | works | **refused** |
 | AMD EPYC 7763 | Linux | no | no | works | **refused** |
 <!-- /verify:readme_machines -->
 
-`int8` was the default up to version 0.1.0rc2, and its being refused on other machines is why that
-changed. To try it: `ipiscan scan --variant int8 FILE`, or `Scanner(variant="int8")`.
+`int8` was first meant to be the default; its being refused on other machines is why that changed.
+To try it: `ipiscan scan --variant int8 FILE`, or `Scanner(variant="int8")`.
 
 <!-- verify:readme_quantized -->
 Quantizing costs a little. On 117 of 6350 texts (1.8%) `int8` gives a different verdict from the original, most often a false alarm more: on e-mail it flags 265/667 (39.7%), the original 229/667 (34.3%). `fp32` gives the original's verdict on every one of them. On the sets of the quality gates `int8` found 572 of 655 Chinese attacks and `fp32` 583; of 3219 real GitHub texts `int8` flagged 88 and `fp32` 69. They pass and fail the same gates.
