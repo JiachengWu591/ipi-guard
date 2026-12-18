@@ -1,7 +1,8 @@
 # 发布清单：ipiscan 0.1.0
 
 写给项目所有者，照顺序做。**每一次上传都由你自己做，或者由你点批准。** 会话不碰你的账号、密码和令牌。
-写于 2026-12-15，最近改于 2026-12-17。网站的按钮名字可能会改，找不到就停下来问，不要猜。
+写于 2026-12-15，最近改于 2026-12-18。网站的按钮名字可能会改，找不到就停下来问，不要猜。
+**`0.1.0` 已经发布，这份清单上的步骤都做完了**（记录在 D-041）。步骤留着，以后发新版本照着做，先看"下一次发新版本"一节。
 顺序、私有仓库和仓库名已由项目所有者批准（D-038）。**上传模型、转公开、发到 TestPyPI 和 PyPI，每一件仍然要当场批准。**
 
 标着**你**的步骤要你动手，标着**会话**的由会话做完再告诉你。
@@ -18,8 +19,24 @@
   - 私有转公开时，文件和提交号都不变，代码不用再改。
   - 私有时发现问题，删掉重来没有人看见。
   - 代价：试装的电脑要先登录 Hugging Face；GitHub 的机器拿不到私有模型，所以第 5 步要等公开以后做。
-- **现在做到哪里（2026-12-17）**：第 0 到第 5b 步都做完了。还剩三件，按这个顺序：**合并 0.1.0 的 PR（第 6 步）→ 重传模型卡（5c）→ 运行 Publish 到 `pypi`（第 7 步）**，最后收尾（第 8 步）。
-- **剩下的最好同一天做完。** 模型卡已经公开写着 `pip install ipiscan`，而包名在第一次正式上传之前不归你，谁都可以先占。
+- **现在做到哪里（2026-12-18）**：第 0 到第 8 步全部做完，只有第 8.4 步（告诉上游）没有做，由你以后决定。
+
+## 下一次发新版本（比如 `0.1.1`）
+
+**不用重做的**：
+- 第 0 步的账号和 GitHub 邮箱设置。
+- 第 3a 步的两个 GitHub 环境。只要运行一次那两条核对命令，看它们还会不会等你批准。
+- 第 3b 步和第 7.2 步的可信发布者。TestPyPI 和 PyPI 都已经记住了，只要 `publish.yml` 的文件名、仓库名和环境名不变。
+- 第 5a 步转公开。
+- 第 1 步上传模型、第 2 步写死提交号：**模型文件没有变就不用做**。变了就要重新上传，把新的提交号和哈希写进代码，而且要先问你：新文件要过质量门，总共 3 次，已经用了 2 次。
+
+**要重做的**，按这个顺序（第 2、3 条看情况）：
+1. **会话**开 PR：改版本号（`pyproject.toml`、`src/ipiscan/__init__.py`、`uv.lock`），CHANGELOG 加一节并写上发布当天的日期，README 的数字用 `eval.verify` 重新生成。你同意才合并，用"合并 PR 一律这样做"那条命令。
+2. **试发到 TestPyPI**（第 3c 和第 4 步）：改了依赖、打包或者下载的代码，就应该先试发一个 `rc` 版本。`0.1.0rc1` 装不上就是这样发现的。只改文字可以跳过，由你定。
+3. **重传模型卡**（5c）：只有 `release/model/README.md` 变了才要。这一步要重新登录 Hugging Face，做完照第 8.2 步退出登录、删令牌。
+4. **发到 PyPI**（第 7 步）：版本号换成新的。停下来等你的时候，先让会话核对构建的产物，再批准。
+5. **从 PyPI 装一次**（第 7.4 步）：换一个新的文件夹名，不要用旧环境。
+6. **GitHub Release**（第 8.1 步）：标签用新的版本号。
 
 ## 第 0 步：准备（你，约 15 分钟）
 
@@ -227,7 +244,9 @@ python -m venv $env:TEMP\ipiscan-rc2
 
 全部机器和差多少，在 `docs/reports/route-c-release.md` 第 4 节。
 
-**5c. 重传模型卡**（**你**，约 2 分钟，**等 0.1.0 的 PR 合并以后、运行 Publish 之前做**）。网上的模型卡现在还写着默认是 int8，要换成新的。PR #26 已经合并，但 0.1.0 的 PR 里模型卡又加了一台机器，等它合并以后再传，只要传一次。
+**5c. 重传模型卡**（**你**，约 2 分钟，等新版本的 PR 合并以后、运行 Publish 之前做）。
+（**已做，2026-12-18。** 模型仓库的新提交是 `b8b2f0d35868`。不登录核对过：只有模型卡变了，和 `release/model/README.md` 逐字节相同，其余文件没有变，写死的 `0c9df8fd…` 仍能公开访问，提交记录里没有邮箱。）
+
 在项目文件夹 `E:\ipi-guard\ipi-guard` 打开一个新的 PowerShell：
 
 ```powershell
@@ -237,24 +256,28 @@ git switch main
 git pull --ff-only
 ```
 ```powershell
-.\.venv\Scripts\hf.exe upload JiachengWu591/prompt-injection-guard-base-onnx release/model/README.md README.md --commit-message "Model card: fp32 is the default file"
+.\.venv\Scripts\hf.exe upload JiachengWu591/prompt-injection-guard-base-onnx release/model/README.md README.md --commit-message "Model card: 写一句改了什么"
 ```
 
 - **不影响已经写死的提交号。** 包只从 `0c9df8fd…` 那次提交下载，重传只在它后面多一次提交，模型文件不动。
-- **怎么核对**：打开 <https://huggingface.co/JiachengWu591/prompt-injection-guard-base-onnx>，标题是 `… as ONNX: fp32 and int8`，Files 表里写着 `ipiscan` 默认用 fp32，机器表有七行；Files 页面里两个 `model.onnx` 的时间没有变。
+- **怎么核对**：打开 <https://huggingface.co/JiachengWu591/prompt-injection-guard-base-onnx>，内容和 `release/model/README.md` 相同；Files 页面里两个 `model.onnx` 的时间没有变。
 - **能撤回吗**：能，再传一次旧的就行，提交记录会留着。
 
 ## 第 6 步：正式版本（会话，你批准合并）
+
+（**已做，2026-12-18。** PR #27，合并提交 `cd0f86a`。）
 
 会话开 PR：版本号改成 `0.1.0`，CHANGELOG 填日期。README 的"还没发布"自动消失。CI 通过，你看过第一屏，再合并。
 你对 README 有意见的话，在这个 PR 合并之前说最好。合并以后做 5c，再做第 7 步。
 
 ## 第 7 步：发到 PyPI（你，约 10 分钟）
 
+（**已做，2026-12-18。** Publish 运行 50289851333，停下来等你批准以后才上传。PyPI 上的两个文件和从 `cd0f86a` 重新打的一致，有来源证明；说明页和 README 相同。从正式 PyPI 装了两次都成功，你那次真的下载了 fp32。哈希和细节在 D-041。）
+
 **做之前确认**：0.1.0 的 PR 已合并（第 6 步），模型卡已重传（5c）。**这一步做完就收不回来了**：正式 PyPI 上的版本不能覆盖；删掉以后，`0.1.0` 这个号也永远不能再用。
 
 1. **先核对环境**：<https://github.com/JiachengWu591/ipi-guard/settings/environments> 里 `testpypi` 和 `pypi` 都有 Required reviewers，再运行一次 3a 的两条核对命令。没有设好就不要做下一步，理由同第 3 步。
-2. 打开 <https://pypi.org/manage/account/publishing/>，用 boundkeep 的那个账号，在 **Add a new pending publisher** 选 GitHub，填：
+2. （**已做，下一次不用**，上传成功说明填得对。）打开 <https://pypi.org/manage/account/publishing/>，用 boundkeep 的那个账号，在 **Add a new pending publisher** 选 GitHub，填：
 
    | 栏 | 填什么 |
    |---|---|
@@ -281,16 +304,25 @@ python -m venv $env:TEMP\ipiscan-final
 & $env:TEMP\ipiscan-final\Scripts\ipiscan scan $env:TEMP\try.txt
 ```
 
-   应该看到下载进度条，然后 `FLAGGED`。你以前下载的是 int8，默认文件现在是 fp32，所以**第一次要下载 1230 MB**（按 100 Mbps 算约 2 分钟，按 20 Mbps 算约 8 分钟）。
+   应该看到 `FLAGGED`。没有下载过模型的电脑会先下载 1230 MB，有进度条（按 100 Mbps 算约 2 分钟，按 20 Mbps 算约 8 分钟）。
 
 - **能撤回吗**：**基本不能。** 可以 yank（别人默认装不到，已经写死这个版本的还能装）或者删除，但 `0.1.0` 不能重新上传。有错就发 `0.1.1`。
 
 ## 第 8 步：收尾（你，约 10 分钟）
 
+（**已做，2026-12-18**，第 4 条除外。第 1 条和第 3 条你让会话做的，第 2 条你自己做的。）
+
 1. **GitHub Release**：<https://github.com/JiachengWu591/ipi-guard/releases/new> → 新标签 `v0.1.0`，目标 `main` → 标题 `ipiscan 0.1.0` → 正文贴 CHANGELOG 的 0.1.0 一节 → Publish。能删能改。
-2. **删掉令牌**：<https://huggingface.co/settings/tokens> → 删除 `ipiscan-upload`；再运行 `.\.venv\Scripts\hf.exe auth logout`。
-3. **仓库首页的说明**：现在写着 "In development"，标签里还有 `lora`。会话给你一句新的，你来改。
-4. 要不要在上游的模型页面发一条讨论告诉他们，由你定。会话可以起草。
+2. **先退出登录，再删令牌，顺序不能反。** 反过来的话，这台电脑会一直拿着失效的令牌去下载。
+   - 先在项目文件夹里运行：
+
+     ```powershell
+     .\.venv\Scripts\hf.exe auth logout
+     ```
+
+   - 再打开 <https://huggingface.co/settings/tokens> 删掉上传用的令牌。**它不一定叫 `ipiscan-upload`**，上次就没有找到这个名字。认不出来就看 "Last used"（最后使用）的日期，是上传那天的就是它。如果当时是用浏览器登录的，这个页面里没有记录，退出登录就够了。
+3. **仓库首页的说明**：0.1.0 时去掉了 "In development"，网址指向 PyPI，标签去掉了 `lora`。以后说明没有过时就不用动。
+4. 要不要在上游的模型页面发一条讨论告诉他们，由你定。会话可以起草。（**没有做。**）
 
 ## 哪一步错了怎么办
 
