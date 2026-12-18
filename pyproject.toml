@@ -1,6 +1,6 @@
 [project]
 name = "ipiscan"
-version = "0.1.0rc3"
+version = "0.1.0"
 description = "Find instructions aimed at an AI in text it is about to read. Local, on the CPU, Chinese and English."
 readme = "README.md"
 license = "MIT"

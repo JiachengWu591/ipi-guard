@@ -189,6 +189,15 @@ def test_the_text_before_and_after_the_release(monkeypatch: pytest.MonkeyPatch) 
     assert "release" not in text and "https://huggingface.co/someone/something" in text
 
 
+def test_the_pages_of_a_release_speak_of_no_rehearsal() -> None:
+    if not readme.released():
+        pytest.skip("not a release")
+    for path in (readme.README, readme.CARD):
+        text = path.read_text(encoding="utf-8").lower()
+        for words in ("not released", "until the release", "after the release", "0.1.0rc"):
+            assert words not in text, (path.name, words)
+
+
 def test_links_work_outside_the_repository() -> None:
     """The README is the page on PyPI, the card the page on Hugging Face."""
     for path, beside in ((readme.README, set()), (readme.CARD, {"LICENSE", "NOTICE"})):
