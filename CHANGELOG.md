@@ -4,7 +4,7 @@ All notable changes to the `ipiscan` package. Versions follow [semantic versioni
 before 1.0 a minor version may change behaviour. A new model file or default threshold is always a
 change of behaviour and is listed as one.
 
-## 0.1.0 (2026-12-17)
+## 0.1.0 (2026-12-18)
 
 The first version.
 
