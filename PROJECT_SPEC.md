@@ -1,11 +1,14 @@
 # ipi-guard 项目书（v4，产品版）
 
-> 仓库名 `ipi-guard`，包名 `ipiscan`（D-030）。PyPI 和 GitHub 上都没查到有人用这个包名（2026-12-14 查），发布前再查一次。
-> 状态：v4，项目所有者 2026-12-15 批准（D-032）。相对 v3 的改动：不再训练，改成转换、打包和评测现成的 guard-base。
+> 仓库名 `ipi-guard`，包名 `ipiscan`（D-030），0.1.0 已经在 2026-12-18 发布到 PyPI（D-041）。
+> 状态：v4，项目所有者 2026-12-15 批准（D-032）；2026-12-18 经批准更新了过时的事实，规则和门槛没有动（D-041）。相对 v3 的改动：不再训练，改成转换、打包和评测现成的 guard-base。
 > 改了什么、为什么，见 `docs/archive/PROJECT_SPEC.v4-revision.md`；v3 原文见 `docs/archive/PROJECT_SPEC.v3.md`。
 
-**一句话**：一个**在本机运行**的提示注入检测器。把 Horizon Labs 的 guard-base 转成更快、更小的文件，打包成 pip 包，
+**一句话**：一个**在本机运行**的提示注入检测器。把 Horizon Labs 的 guard-base 转成不需要 PyTorch 的文件，打包成 pip 包，
 提供 Python 接口、命令行和本地 HTTP 服务三种用法，CPU 就能跑，中英文都支持。**模型不是我们训练的。**
+默认的文件 fp32 和原版一样大（1230 MB），稍快一些：每 512 token 一块，p95 是 269 / 277 ms（中 / 英），原版用 PyTorch 是 314 / 325 ms
+（同一台笔记本，不是同一次量的，原版量的是 v2.2；`eval/results/ipiscan_timing.json`、`eval/results/p1e_guard_base_latency.json`）。
+小得多、也更快的是可选的 int8（366 MB，166 / 164 ms），但它只在一部分机器上能用（D-040）。
 第一个真实用户是 boundkeep：用它判断 agent 读进来的内容里有没有注入，从而精确标记会话
 是否被污染，而且判断过程不出本机。
 
@@ -44,11 +47,12 @@ boundkeep 的 README 自己写了两个局限，本项目正好补上：
 ## 2. 模型
 
 `Horizon-Labs/prompt-injection-guard-base`，版本 **v2.3.1**（提交 `ada120c4…`，权重 SHA-256 `b791d593…`），Apache-2.0；它的底座 mmBERT-base 是 MIT。
-**不改权重**，只做三件事：导出成 ONNX，量化，让分词器把文本里的特殊符号字面量当普通字符。
+**不改权重**，只做三件事：导出成 ONNX（默认文件 fp32，没有量化），再量化出一个可选的 int8，让分词器把文本里的特殊符号字面量当普通字符。
 
 选 v2.3.1 而不是 v2.2.2，是照打分之前写定的规则比出来的（D-031，`docs/reports/route-c-versions.md`）：外部攻击的检出没有下降，
 正常文本的误报合计 1.0% 对 0.8%，短的工具输出误报从 14/108 降到 3/108。代价有两个：美国法案和邮件的误报更高；
-它上传得比 zh-ipi-bench 公开晚，**不能用日期排除混入测试集**（查过它公布的训练来源和脚本，没查到）。
+它上传得比 zh-ipi-bench 公开晚，**不能用日期排除混入测试集**。查过它公布的训练来源和脚本，没查到；但从 v2.2 到 v2.3.1，中文的进步几乎只出现在 zh-ipi-bench 上，
+这是一个疑点，不是证明（D-037，§10）。
 
 原来的选型过程（Qwen3-0.6B 和 mDeBERTa）见 v3 第 2 节和 D-001，换模型的过程见 D-022 到 D-031。
 
@@ -179,8 +183,10 @@ v0.1.0 不训练。微调阶段用过的数据规则在 v3 第 3.1–3.4 节，�
 
 **已经做完的**：P0 可行性、P1 数据、P2 基线与冻结、P3 训练、P4 导出与第 1 次质量门（9 道过 4 道），以及 P1e、P1f 的改进尝试。
 P1–P3 的数据和模型**没有用在发布里**。每一阶段当时的内容见 v3 第 8 节，结果见 `docs/reports/`。
+路线 C 的第 0 到第 6 步也做完了，0.1.0 已经发布。
 
-**接下来**（路线 C 的瘦身版，D-030）。从 2026-12-15 起 5 天封顶：没到第 5 步就停下来重新谈。费用 ¥0。时间是估的。
+**路线 C 的计划**（瘦身版，D-030）。从 2026-12-15 起 5 天封顶：没到第 5 步就停下来重新谈。费用 ¥0。时间是估的。
+**实际**：第 6 步在 2026-12-18 做完，是第 4 天，没有超过封顶，费用 ¥0。还没开始的只有第 7、8 步。
 
 | 步 | 做什么 | 会话用时 | 你的时间 | 过了才往下走 | 停在哪里 |
 |---|---|---|---|---|---|
@@ -193,6 +199,18 @@ P1–P3 的数据和模型**没有用在发布里**。每一阶段当时的内�
 | 6 | 正式发布 v0.1.0 | 1 小时 | 1 小时：上传权重、PyPI、Release，每一步都由你做或当场批准 | — | — |
 | 7 | 接入 boundkeep，见 §6（在它的仓库里，按它的验收流程） | 1–2 天 | 1–2 小时 | 先补"读过不可信内容之后的正常操作"这类样本，接入前后都量 | 正常操作多问的次数明显变多，或者等待时间受不了：只记录，不标污染 |
 | 8 | 用户反馈，见 §7 | 持续进行 | — | — | — |
+
+第 0 到第 6 步的实际结果（2026-12-18 补记。上面的表是当时定的计划和规则，原文没有改）：
+
+| 步 | 实际结果 | 记录 |
+|---|---|---|
+| 0 | 做完，2026-12-15。照打分之前写定的规则选了 v2.3.1，v4 批准 | D-031、D-032，`docs/reports/route-c-versions.md` |
+| 1 | 做完，2026-12-15。fp32 和 int8 都合格，当时定的是默认发 int8 | D-033、D-035，`docs/reports/route-c-build.md` |
+| 2 | 做完，2026-12-15。包里的分数和评估脚本逐块相同 | `docs/reports/route-c-build.md` 第 2 节 |
+| 3 | 做完，2026-12-15，用当时的默认文件 int8 测的：攻击句单独看认出 97%，插进文件以后 86%–90%，中文 78%–84% | D-034，`docs/reports/route-c-build.md` 第 3 节 |
+| 4 | 2026-12-15 跑完，9 道门过 8 道，没过的是合成良性 issue 误报 9/165（门槛 8/165）。**它同时是停止条件，照上面的规则应该停下、不发布。** 查清不是转换出错以后，项目所有者破例批准继续：带着局限发布，并打开只看一次的一半 | D-036、D-037，`docs/reports/route-c-gates.md` |
+| 5 | 做完，2026-12-17。TestPyPI 试发两次：第一次装得上，但一扫描就报错，修好以后第二次成功。发布之前默认文件从 int8 改成了 fp32，是批准的例外 | D-038、D-039、D-040，`docs/reports/route-c-release.md` |
+| 6 | 做完，2026-12-18。PyPI、GitHub Release 和公开的模型仓库，每一步都由项目所有者做或当场批准 | D-041 |
 
 ## 9. 不做什么
 
@@ -225,17 +243,23 @@ P1–P3 的数据和模型**没有用在发布里**。每一阶段当时的内�
 - v1 只有 53 条良性样本，误报率的区间很宽。
 - 误报率 1% 时的检出率，良性和攻击来自不同的来源，只能当作参考。
 
-## 11. 仓库结构（草案）
+## 11. 仓库结构
+
+2026-12-18 的实际情况，只列主要的。
 
 ```
 ipi-guard/
-  PROJECT_SPEC.md  CLAUDE.md  IMPLEMENTATION_PROMPTS.md  README.md  CHANGELOG.md
-  docs/项目书.md  docs/DECISIONS.md  docs/DATA_CARD.md  docs/reports/
-  data/seed/            intents.jsonl  paraphrases.jsonl  hosts.jsonl  hard_negatives.jsonl
-  data/real/            （不入库）dev/  test_en/  test_zh/
-  src/ipiscan/          scanner.py  chunking.py  cli.py  server.py  download.py
-  training/             （历史：微调阶段的代码，发布不依赖它）build_data.py  contamination.py  baselines.py  train.py  export_onnx.py
-  eval/                 run_gates.py  verify.py  rows/
+  PROJECT_SPEC.md  CLAUDE.md  IMPLEMENTATION_PROMPTS.md  README.md  CHANGELOG.md  LICENSE  pyproject.toml  uv.lock
+  docs/项目书.md  docs/DECISIONS.md  docs/DATA_CARD.md  docs/release-checklist.md  docs/reports/  docs/archive/
+  src/ipiscan/          scanner.py  model.py  chunking.py  cli.py  server.py  errors.py  selfcheck.json
+                        （下载和核对模型文件在 model.py；启动自检用的文本和记录的分数在 selfcheck.json）
+  release/model/        模型仓库的 README.md（模型卡）、LICENSE、NOTICE
+  data/seed/            intents.jsonl  paraphrases.jsonl  hosts.jsonl  hard_negatives.jsonl 等
+  data/build/  data/real_ids/  data/external_ids/     构建好的训练数据；真实文本和外部数据只有编号
+  data/real/  data/external/  models/  dist/          （不入库）原文、模型文件、打好的包
+  training/             多数是微调阶段的历史代码，发布不依赖它；convert.py 是转换模型的代码
+  eval/                 run_gates.py  gate_run_2.py  sealed_half.py  verify.py  readme.py  release.py  installed_check.py  real_model_check.py 等
+  eval/rows/  eval/results/                           逐条分数和汇总结果
   tests/
+  .github/workflows/    ci.yml  publish.yml  real-model.yml      .github/scripts/try-wheel.sh
 ```
-
