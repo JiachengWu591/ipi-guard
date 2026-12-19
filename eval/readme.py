@@ -158,8 +158,9 @@ def source_code(attacks: dict[str, list[float]]) -> str:
               [[name, *(shown(entry, t) for t in THRESHOLDS)] for name, entry in rows.items()]), "",
         f"These are the first {LINES} lines of files from well-known public code: the Python "
         "standard library, installed Python packages with their C and C++ files, npm, and the JDK. "
-        f"Your own code may differ. Long files are the problem: {LONG} chunks are about "
-        f"{round(tokens, -2)} tokens, and every chunk is another chance to be wrong.", ""]
+        "Your own code may differ. Tests, generated files and tables of data were left out "
+        f"beforehand and have not been measured. Long files are the problem: {LONG} chunks are "
+        f"about {round(tokens, -2)} tokens, and every chunk is another chance to be wrong.", ""]
     counts = [(name.removeprefix("Attacks in ").removesuffix(" documents"), len(scores),
                *(sum(s > t for s in scores) for t in THRESHOLDS))
               for name, scores in attacks.items() if name.startswith("Attacks in ")]

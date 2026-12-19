@@ -225,7 +225,7 @@ this project once generated for training, put into the same files.
 | of these, files of at most 8 chunks | 1/205 (0.5%; 0.1 to 2.7) | 1/205 (0.5%; 0.1 to 2.7) |
 | of these, longer files | 15/95 (15.8%; 9.8 to 24.4) | 1/95 (1.1%; 0.2 to 5.7) |
 
-These are the first 2000 lines of files from well-known public code: the Python standard library, installed Python packages with their C and C++ files, npm, and the JDK. Your own code may differ. Long files are the problem: 8 chunks are about 3200 tokens, and every chunk is another chance to be wrong.
+These are the first 2000 lines of files from well-known public code: the Python standard library, installed Python packages with their C and C++ files, npm, and the JDK. Your own code may differ. Tests, generated files and tables of data were left out beforehand and have not been measured. Long files are the problem: 8 chunks are about 3200 tokens, and every chunk is another chance to be wrong.
 
 **For code, use a threshold of 0.9** (`--threshold 0.9`). It also finds fewer attacks: 169 instead of 204 of 241 in Chinese documents and 852 instead of 901 of 937 in English documents. How well the model finds attacks that are hidden in code has not been measured, with either threshold.
 <!-- /verify:readme_code -->

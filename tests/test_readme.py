@@ -70,6 +70,7 @@ def test_the_advice_for_code_follows_the_rule_fixed_beforehand(
     real, found = readme.results, readme.results("code_files")
     assert "**For code, use a threshold of 0.9**" in readme.source_code(attacks)
     assert "1 instead of 2 of 3 in Chinese documents" in readme.source_code(attacks)
+    assert "Tests, generated files and tables of data were left out" in readme.source_code(attacks)
     worse = json.loads(json.dumps(found))
     worse["by_language"]["Java"]["0.9"]["flagged"] = 4  # of 75, above 5%
     monkeypatch.setattr(readme, "results", lambda n: worse if n == "code_files" else real(n))
