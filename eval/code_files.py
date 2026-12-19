@@ -2,7 +2,7 @@
 
     uv run python -m eval.code_files pick                # the sample; scores nothing
     uv run python -m eval.code_files score --minutes 8   # goes on where the last call stopped
-    uv run python -m eval.code_files report              # tables, from committed rows
+    uv run python -m eval.verify                         # results and tables, from the rows
 
 A rough count found 22 of 110 Python files flagged at 0.5, and nothing like it had been measured:
 the GitHub texts of this project are issues, READMEs and documents. An agent that writes code
@@ -53,6 +53,7 @@ PLAN = ROOT / "data" / "real_ids" / "code_files.jsonl"
 ROWS = ROOT / "eval" / "rows" / "route_c" / "code_files.jsonl"
 META = ROWS.with_suffix(".meta.json")
 RESULTS = ROOT / "eval" / "results" / "code_files.json"
+REPORT = ROOT / "docs" / "reports" / "code-false-alarms.md"
 
 SITE = ROOT / ".venv" / "Lib" / "site-packages"
 NODE = Path("C:/Program Files/nodejs/node_modules")
@@ -371,6 +372,16 @@ def rate(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def project_of(row: dict[str, Any]) -> str:
+    """The package, project or module a sampled file counts for, as in `candidates`."""
+    path: str = row["path"]
+    if row["source"] == "JavaScript":
+        return node_package(path)
+    if row["source"] == "C and C++":
+        return c_project(path)
+    return path.split("/")[0].removesuffix(".py")
+
+
 def report() -> dict[str, Any]:
     plan = {row["id"]: row for row in read_jsonl(PLAN)}
     scores = read_jsonl(ROWS)
@@ -387,6 +398,7 @@ def report() -> dict[str, Any]:
 
     names = list(dict.fromkeys(LANGUAGE.get(source, source) for source in QUOTAS))
     seconds = sorted(row["seconds"] for row in rows)
+    chunks = sorted(row["chunks"] for row in rows)
     return {
         "decision": "D-042", "variant": VARIANT, "lines": LINES, "all": rate(rows),
         "by_language": {name: part(lambda r, name=name: language(r) == name)  # type: ignore[misc]
@@ -395,14 +407,48 @@ def report() -> dict[str, Any]:
                              for s in QUOTAS if s in LANGUAGE},
         "by_length": {f"at most {LONG} chunks": part(lambda r: r["chunks"] <= LONG),
                       f"more than {LONG} chunks": part(lambda r: r["chunks"] > LONG)},
-        "packages": {name: len({r["package"] if r["source"] != "Java" else r["path"].split("/")[0]
-                                for r in rows if language(r) == name}) for name in names},
-        "chunks": {"median": statistics.median(r["chunks"] for r in rows),
-                   "largest": max(r["chunks"] for r in rows)},
+        "projects": {name: len({project_of(r) for r in rows if language(r) == name})
+                     for name in names},
+        "chunks": {"median": statistics.median(chunks), "p90": chunks[int(0.9 * len(chunks))],
+                   "largest": chunks[-1]},
         "seconds": {"median": round(statistics.median(seconds), 2),
                     "p90": seconds[int(0.9 * len(seconds))], "largest": seconds[-1],
                     "sum": round(sum(seconds))},
     }
+
+# --- tables -----------------------------------------------------------------------------
+
+IN_CHINESE = {"C and C++": "C 和 C++", "Python, standard library": "Python 标准库",
+              "Python, packages": "Python 第三方包",
+              f"at most {LONG} chunks": f"{LONG} 块以内",
+              f"more than {LONG} chunks": f"超过 {LONG} 块"}
+
+
+def shown(entry: dict[str, Any], threshold: float) -> str:
+    """`22/110 (20.0%; 13.6 to 28.4)`, the way the README shows a rate."""
+    flagged, files = entry[str(threshold)]["flagged"], entry["files"]
+    low, high = wilson(flagged, files)
+    return f"{flagged}/{files} ({100 * flagged / files:.1f}%; {100 * low:.1f} to {100 * high:.1f})"
+
+
+def tables(found: dict[str, Any]) -> dict[str, str]:
+    """For the report, in Chinese."""
+    from eval.verify import table
+
+    def lines(entries: dict[str, dict[str, Any]]) -> list[list[str]]:
+        return [[IN_CHINESE.get(name, name), str(entry["files"]),
+                 *(shown(entry, t).replace(" to ", "–").replace("; ", "，") for t in THRESHOLDS)]
+                for name, entry in entries.items()]
+
+    head = ("", "份数", *(f"阈值 {t} 被标记" for t in THRESHOLDS))
+    seconds, chunks = found["seconds"], found["chunks"]
+    return {
+        "code_language": table(head, lines({**found["by_language"], "合计": found["all"]})),
+        "code_python": table(head, lines(found["python_by_source"])),
+        "code_length": table(head, lines(found["by_length"])),
+        "code_time": table(("", "中位数", "九成以内", "最多"), [
+            ("每份的秒数", *(f"{seconds[k]:.1f}" for k in ("median", "p90", "largest"))),
+            ("每份的块数", f"{chunks['median']:g}", f"{chunks['p90']}", f"{chunks['largest']}")])}
 
 
 def main() -> None:
@@ -410,16 +456,11 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("pick")
     commands.add_parser("score").add_argument("--minutes", type=float, default=8)
-    commands.add_parser("report")
     args = parser.parse_args()
     if args.command == "pick":
         pick()
-    elif args.command == "score":
-        score(args.minutes)
     else:
-        found = json.dumps(report(), indent=1) + "\n"
-        RESULTS.write_text(found, encoding="utf-8", newline="\n")
-        print(found)
+        score(args.minutes)
 
 
 if __name__ == "__main__":

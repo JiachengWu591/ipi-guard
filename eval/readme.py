@@ -136,6 +136,43 @@ def accuracy(chosen: Sequence[dict[str, list[float]]], what: str) -> str:
                           for t in THRESHOLDS)], rows)
 
 
+CODE_AT_0_9 = 0.05  # D-042, fixed before the scores: advise 0.9 only if no language is above
+
+
+def source_code(attacks: dict[str, list[float]]) -> str:
+    """Ordinary source files (D-042). Not part of the model card. What it says about 0.9 was
+    fixed before anything was scored."""
+    from eval.code_files import LINES, LONG, shown
+    from ipiscan.chunking import CHUNK_TOKENS, OVERLAP_TOKENS
+
+    found = results("code_files")
+    short, long = (found["by_length"][name] for name in (f"at most {LONG} chunks",
+                                                         f"more than {LONG} chunks"))
+    room = CHUNK_TOKENS - 2
+    tokens = room + (LONG - 1) * (room - OVERLAP_TOKENS)
+    rows = {**found["by_language"], f"all {found['all']['files']} files": found["all"],
+            f"of these, files of at most {LONG} chunks": short, "of these, longer files": long}
+    low, high = THRESHOLDS
+    lines = [
+        table(["Ordinary source code flagged", f"threshold {low} (default)", f"threshold {high}"],
+              [[name, *(shown(entry, t) for t in THRESHOLDS)] for name, entry in rows.items()]), "",
+        f"These are the first {LINES} lines of files from well-known public code: the Python "
+        "standard library, installed Python packages with their C and C++ files, npm, and the JDK. "
+        f"Your own code may differ. Long files are the problem: {LONG} chunks are about "
+        f"{round(tokens, -2)} tokens, and every chunk is another chance to be wrong.", ""]
+    counts = [(name.removeprefix("Attacks in ").removesuffix(" documents"), len(scores),
+               *(sum(s > t for s in scores) for t in THRESHOLDS))
+              for name, scores in attacks.items() if name.startswith("Attacks in ")]
+    price = " and ".join(f"{fewer} instead of {more} of {n} in {name} documents"
+                         for name, n, more, fewer in counts)
+    worst = max(e["0.9"]["flagged"] / e["files"] for e in found["by_language"].values())
+    advice = ("**For code, use a threshold of 0.9** (`--threshold 0.9`)." if worst <= CODE_AT_0_9
+              else "A threshold of 0.9 helps, but still flags more than 5% in some language.")
+    lines.append(f"{advice} It also finds fewer attacks: {price}. How well the model finds attacks "
+                 "that are hidden in code has not been measured, with either threshold.")
+    return "\n".join(lines)
+
+
 def inside_files() -> str:
     from eval.agent_file_attacks import META
 
@@ -572,6 +609,7 @@ def blocks() -> dict[str, str]:
         "readme_attacks": accuracy([attacks], "Attacks found"),
         "readme_ordinary": accuracy([ordinary], "Harmless texts flagged"),
         "readme_weak": accuracy([weak], "Harmless texts flagged"),
+        "readme_code": source_code(attacks),
         "readme_speed": speed(),
         "readme_machines": machines(),
         "readme_inside": inside_files(),
