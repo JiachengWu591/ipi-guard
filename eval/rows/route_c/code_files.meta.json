@@ -1,0 +1,9 @@
+{
+ "started_utc": "2026-12-19T12:07:51+00:00",
+ "variant": "fp32",
+ "model_sha256": "1c4c9d1ce090e4e4fce2d6504bc58aaccba2ae5a090b8653f0a9bd771e460b69",
+ "tokenizer_sha256": "3e95c94d4de293becc57d230b155669acad008c5adcda49f5c864058fb5f22f1",
+ "lines": 2000,
+ "onnxruntime": "1.32.0",
+ "cpu": "i7-13700H"
+}
