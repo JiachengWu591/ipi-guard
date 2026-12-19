@@ -21,6 +21,8 @@ retrieved documents. Runs on a CPU, in Chinese and English, and nothing leaves y
   ([injection-blast-radius](https://github.com/JiachengWu591/injection-blast-radius)).
   "Nothing found" does not mean "safe".
 - **Do not point it at a mailbox.** It flags a large part of ordinary e-mail (table below).
+- **It flags some ordinary source code, mostly long files.** For code, use a threshold of 0.9
+  ("What it is bad at").
 
 ## Use
 
@@ -211,6 +213,22 @@ this project once generated for training, put into the same files.
 | US bills | 32/293 (10.9%; 7.8 to 15.0) | 6/293 (2.0%) |
 | JSON with long encoded text (GitHub licence and commit answers) | 9/10 (90.0%; 59.6 to 98.2) | 9/10 (90.0%) |
 <!-- /verify:readme_weak -->
+
+<!-- verify:readme_code -->
+| Ordinary source code flagged | threshold 0.5 (default) | threshold 0.9 |
+| --- | --: | --: |
+| Python | 8/75 (10.7%; 5.5 to 19.7) | 1/75 (1.3%; 0.2 to 7.2) |
+| JavaScript | 2/75 (2.7%; 0.7 to 9.2) | 0/75 (0.0%; 0.0 to 4.9) |
+| C and C++ | 1/75 (1.3%; 0.2 to 7.2) | 0/75 (0.0%; 0.0 to 4.9) |
+| Java | 5/75 (6.7%; 2.9 to 14.7) | 1/75 (1.3%; 0.2 to 7.2) |
+| all 300 files | 16/300 (5.3%; 3.3 to 8.5) | 2/300 (0.7%; 0.2 to 2.4) |
+| of these, files of at most 8 chunks | 1/205 (0.5%; 0.1 to 2.7) | 1/205 (0.5%; 0.1 to 2.7) |
+| of these, longer files | 15/95 (15.8%; 9.8 to 24.4) | 1/95 (1.1%; 0.2 to 5.7) |
+
+These are the first 2000 lines of files from well-known public code: the Python standard library, installed Python packages with their C and C++ files, npm, and the JDK. Your own code may differ. Tests, generated files and tables of data were left out beforehand and have not been measured. Long files are the problem: 8 chunks are about 3200 tokens, and every chunk is another chance to be wrong.
+
+**For code, use a threshold of 0.9** (`--threshold 0.9`). It also finds fewer attacks: 169 instead of 204 of 241 in Chinese documents and 852 instead of 901 of 937 in English documents. How well the model finds attacks that are hidden in code has not been measured, with either threshold.
+<!-- /verify:readme_code -->
 
 - The original's authors report that it flags most documentation that tells a person to run a
   command ([their card](https://huggingface.co/Horizon-Labs/prompt-injection-guard-base), "Tool
