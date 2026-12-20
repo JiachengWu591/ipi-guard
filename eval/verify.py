@@ -645,7 +645,7 @@ class Product:
 
 def products() -> list[Product]:
     """Everything that can be rebuilt from committed rows, oldest first."""
-    from eval import gate_run_2, sealed_half
+    from eval import code_files, gate_run_2, sealed_half
 
     first = GATES_DIR / f"run-{gate_run_2.FIRST}"
     check_thresholds(first, DECISIONS.read_text(encoding="utf-8"))
@@ -662,6 +662,9 @@ def products() -> list[Product]:
         sealed = sealed_half.results()
         found.append(Product(sealed_half.RESULTS, as_json(sealed), sealed_half.REPORT,
                              sealed_half.tables(sealed)))
+    code = code_files.report()
+    found.append(Product(code_files.RESULTS, as_json(code), code_files.REPORT,
+                         code_files.tables(code)))
     return found
 
 

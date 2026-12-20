@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+
+import pytest
+
 from eval import readme, verify
 
 
@@ -50,3 +54,34 @@ def test_the_bars_for_attacks_found_are_the_results_of_the_version_before() -> N
     assert readme.bars_from_v22() == readme.AT_LEAST
     text = readme.bars()
     assert "results of run 2" in text and "it passed 4 of 9" in text and "503/655" in text
+
+
+def test_source_code_is_in_the_readme_and_not_in_the_model_card() -> None:
+    """D-042: the card stays as it was uploaded."""
+    shown = readme.blocks()
+    assert "readme_code" in shown and "readme_code" not in readme.card_blocks(shown)
+    assert "source code flagged" not in readme.CARD.read_text(encoding="utf-8")
+
+
+def test_the_advice_for_code_follows_the_rule_fixed_beforehand(
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
+    attacks = {"Attacks in Chinese documents": [0.95, 0.7, 0.1]}
+    real, found = readme.results, readme.results("code_files")
+    assert "**For code, use a threshold of 0.9**" in readme.source_code(attacks)
+    assert "1 instead of 2 of 3 in Chinese documents" in readme.source_code(attacks)
+    assert "Tests, generated files and tables of data were left out" in readme.source_code(attacks)
+    worse = json.loads(json.dumps(found))
+    worse["by_language"]["Java"]["0.9"]["flagged"] = 4  # of 75, above 5%
+    monkeypatch.setattr(readme, "results", lambda n: worse if n == "code_files" else real(n))
+    text = readme.source_code(attacks)
+    assert "use a threshold of 0.9" not in text and "still flags more than 5%" in text
+
+
+def test_the_first_screen_says_what_the_code_table_shows() -> None:
+    found = readme.results("code_files")
+    short, long = found["by_length"].values()
+    assert long["0.5"]["flagged"] > short["0.5"]["flagged"]  # "mostly long files"
+    assert "use a threshold of 0.9" in readme.blocks()["readme_code"]
+    text = readme.README.read_text(encoding="utf-8")
+    assert "**It flags some ordinary source code, mostly long files.** For code, use a" in text
