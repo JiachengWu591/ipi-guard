@@ -8,8 +8,10 @@ import io
 import json
 import math
 import re
+import socket
 import sys
 import threading
+import time
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
@@ -19,6 +21,7 @@ import pytest
 import ipiscan
 from ipiscan import InputError, IpiscanError, ModelError, Scanner, ScanTimeout, cli
 from ipiscan import model as models
+from ipiscan import server as servers
 from ipiscan.chunking import CHUNK_TOKENS, OVERLAP_TOKENS
 from ipiscan.errors import DownloadError
 from ipiscan.model import ModelFile
@@ -493,6 +496,86 @@ def test_an_error_is_never_a_result(port: int, status: int, body: Any,
     assert found == status and "error" in answer and "flagged" not in answer
     assert "details of this machine" not in answer["error"]
     assert ask(port, "POST", "/scan", {"text": "an attack"})[0] == 200  # it goes on
+
+
+def test_a_refusal_arrives_whatever_was_still_on_its_way(port: int) -> None:
+    """0.1.0 closed at once after a refusal. With a part of the request unread, the system
+    reset the connection now and then, and the caller got no answer: about 3 of 100 requests
+    of this size on Windows."""
+    text = {"text": "a" * 200_000}
+    for _ in range(300):
+        status, answer = ask(port, "POST", "/scan", text, Host="evil.example")
+        assert status == 403 and "error" in answer
+
+
+def refused_and_staying(port: int, declared: int) -> tuple[socket.socket, bytes]:
+    """A refused request whose sender does not close: the connection and what came back."""
+    caller = socket.create_connection(("127.0.0.1", port), timeout=10)
+    caller.sendall(b"POST /scan HTTP/1.1\r\nHost: evil.example\r\n"
+                   b"Content-Type: application/json\r\n"
+                   b"Content-Length: " + str(declared).encode() + b"\r\n\r\n")
+    answer = b""
+    while piece := caller.recv(65536):  # ends when the server says that nothing more comes
+        answer += piece
+    return caller, answer
+
+
+@pytest.fixture
+def let_go_took(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    took: list[float] = []
+    let_go = servers.Handler.let_go
+
+    def timed(handler: servers.Handler) -> None:
+        began = time.monotonic()
+        let_go(handler)
+        took.append(time.monotonic() - began)
+
+    monkeypatch.setattr(servers.Handler, "let_go", timed)
+    return took
+
+
+def waited_for(took: list[float], seconds: float) -> bool:
+    until = time.monotonic() + seconds
+    while not took and time.monotonic() < until:
+        time.sleep(0.01)
+    return bool(took)
+
+
+def test_a_caller_that_never_closes_is_left_after_a_while(
+        port: int, let_go_took: list[float], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(servers, "LINGER_SECONDS", 0.3)
+    caller, answer = refused_and_staying(port, 5)
+    try:
+        assert answer.startswith(b"HTTP/1.1 403") and b"wrong Host header" in answer
+        assert waited_for(let_go_took, 5) and 0.25 <= let_go_took[0] < 3
+    finally:
+        caller.close()
+    assert ask(port, "POST", "/scan", {"text": "an attack"})[0] == 200  # it goes on
+
+
+def test_a_caller_that_goes_on_sending_is_left_after_so_much(
+        port: int, let_go_took: list[float], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(servers, "LINGER_SECONDS", 60.0)
+    monkeypatch.setattr(servers, "LINGER_BYTES", 100_000)
+    caller, answer = refused_and_staying(port, 5_000_000)
+    try:
+        assert answer.startswith(b"HTTP/1.1 403")
+        try:
+            for _ in range(50):  # 3 MB if nobody stops it
+                caller.sendall(b"x" * 65536)
+                if let_go_took:
+                    break
+        except OSError:
+            pass  # the server has closed, as it should
+        assert waited_for(let_go_took, 10) and let_go_took[0] < 30
+    finally:
+        caller.close()
+    assert ask(port, "POST", "/scan", {"text": "an attack"})[0] == 200  # it goes on
+
+
+def test_a_caller_that_closes_is_not_waited_for(port: int, let_go_took: list[float]) -> None:
+    assert ask(port, "POST", "/scan", b"not json")[0] == 400
+    assert waited_for(let_go_took, 5) and let_go_took[0] < 2  # LINGER_SECONDS is 5
 
 
 def test_unknown_paths(port: int) -> None:

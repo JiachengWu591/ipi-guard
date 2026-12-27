@@ -10,12 +10,19 @@ It binds to 127.0.0.1 and offers no way to bind to anything else. Other programs
 machine can use it; web pages cannot: requests with another `Host` (DNS rebinding), with a
 foreign `Origin`, or with a body that is not declared as JSON are refused. Texts are neither
 logged nor stored. One text is scanned at a time, the others wait.
+
+A refusal is sent before the request has been read to its end. The server then says that it
+sends nothing more and reads what the caller is still sending, for `LINGER_SECONDS` and
+`LINGER_BYTES` at most, before it closes. Closing at once made the system reset the connection
+now and then, and the caller lost the answer with the reason (0.1.0).
 """
 
 from __future__ import annotations
 
 import json
+import socket
 import threading
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -26,6 +33,9 @@ from ipiscan.scanner import Scanner
 
 ADDRESS = "127.0.0.1"
 MAX_BODY_BYTES = 10_000_000
+# After an error: how long and how much of what the caller still sends is read and thrown away.
+LINGER_SECONDS = 5.0
+LINGER_BYTES = 4 * MAX_BODY_BYTES
 FIELDS = {"text", "threshold"}
 
 
@@ -70,6 +80,30 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
         self.end_headers()
         self.wfile.write(data)
+        if status >= HTTPStatus.BAD_REQUEST:
+            self.let_go()
+
+    def let_go(self) -> None:
+        """After an error, before the connection is closed: tell the caller that nothing more
+        comes, and read what it still sends until it closes, the time is up or it was too much.
+        Closing while a part of the request is unread resets the connection, and the answer that
+        was just sent can be lost on the way. The limits keep a caller that goes on sending, or
+        never closes, from holding this thread."""
+        deadline = time.monotonic() + LINGER_SECONDS
+        left = LINGER_BYTES
+        try:
+            self.connection.shutdown(socket.SHUT_WR)
+            while left > 0:
+                wait = deadline - time.monotonic()
+                if wait <= 0:
+                    break
+                self.connection.settimeout(wait)
+                data = self.connection.recv(min(65536, left))
+                if not data:
+                    break
+                left -= len(data)
+        except OSError:  # a timeout, a reset, a caller that has gone: there is nobody to tell
+            pass
 
     def check_caller(self) -> None:
         if self.headers.get("Host", "").lower() not in self.server.own_names:
