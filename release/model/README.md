@@ -34,7 +34,9 @@ that cuts long texts into chunks, checks the files and refuses to guess when som
 
 **It is a filter, not a wall.** It misses attacks, and someone who wants to get past it can.
 "Nothing found" does not mean "safe". Do not point it at a mailbox: it flags a large part of
-ordinary e-mail.
+ordinary e-mail. It also flags some ordinary source code, mostly long files: for code, use a
+threshold of 0.9 (the numbers are in the
+[README of ipiscan](https://github.com/JiachengWu591/ipi-guard#what-it-is-bad-at)).
 
 ## Files
 
