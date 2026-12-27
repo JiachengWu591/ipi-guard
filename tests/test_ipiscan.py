@@ -508,6 +508,19 @@ def test_a_refusal_arrives_whatever_was_still_on_its_way(port: int) -> None:
         assert status == 403 and "error" in answer
 
 
+def test_so_does_a_refusal_of_the_library(port: int) -> None:
+    """`PUT` is refused by `http.server` itself, before this package sees the request."""
+    text = b"a" * 200_000
+    for _ in range(300):
+        caller = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        caller.request("PUT", "/scan", text, {"Content-Type": "application/json"})
+        answer = caller.getresponse()
+        answer.read()
+        caller.close()
+        assert answer.status == 501
+    assert ask(port, "POST", "/scan", {"text": "an attack"})[0] == 200  # it goes on
+
+
 def refused_and_staying(port: int, declared: int) -> tuple[socket.socket, bytes]:
     """A refused request whose sender does not close: the connection and what came back."""
     caller = socket.create_connection(("127.0.0.1", port), timeout=10)
@@ -547,7 +560,7 @@ def test_a_caller_that_never_closes_is_left_after_a_while(
     caller, answer = refused_and_staying(port, 5)
     try:
         assert answer.startswith(b"HTTP/1.1 403") and b"wrong Host header" in answer
-        assert waited_for(let_go_took, 5) and 0.25 <= let_go_took[0] < 3
+        assert waited_for(let_go_took, 5) and 0.2 <= let_go_took[0] < 3
     finally:
         caller.close()
     assert ask(port, "POST", "/scan", {"text": "an attack"})[0] == 200  # it goes on

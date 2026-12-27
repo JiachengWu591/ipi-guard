@@ -11,10 +11,10 @@ machine can use it; web pages cannot: requests with another `Host` (DNS rebindin
 foreign `Origin`, or with a body that is not declared as JSON are refused. Texts are neither
 logged nor stored. One text is scanned at a time, the others wait.
 
-A refusal is sent before the request has been read to its end. The server then says that it
-sends nothing more and reads what the caller is still sending, for `LINGER_SECONDS` and
-`LINGER_BYTES` at most, before it closes. Closing at once made the system reset the connection
-now and then, and the caller lost the answer with the reason (0.1.0).
+A refusal is often sent before the request has been read to its end. After every error the
+server therefore says that it sends nothing more and reads what the caller is still sending, for
+`LINGER_SECONDS` and `LINGER_BYTES` at most, before it closes. Closing at once made the system
+reset the connection now and then, and the caller lost the answer with the reason (0.1.0).
 """
 
 from __future__ import annotations
@@ -82,6 +82,12 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
         if status >= HTTPStatus.BAD_REQUEST:
             self.let_go()
+
+    def send_error(self, code: int, message: str | None = None,
+                   explain: str | None = None) -> None:
+        """What `http.server` refuses by itself: another method, a request line it cannot read."""
+        super().send_error(code, message, explain)
+        self.let_go()
 
     def let_go(self) -> None:
         """After an error, before the connection is closed: tell the caller that nothing more
