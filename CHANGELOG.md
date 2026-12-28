@@ -4,6 +4,23 @@ All notable changes to the `ipiscan` package. Versions follow [semantic versioni
 before 1.0 a minor version may change behaviour. A new model file or default threshold is always a
 change of behaviour and is listed as one.
 
+## 0.1.1 (2026-12-27)
+
+A fix for `ipiscan serve`. The model files, the default threshold and every score are those of
+0.1.0.
+
+- `ipiscan serve`: a refused request always gets its answer. 0.1.0 closed the connection right
+  after a refusal, before it had read the request to its end. Now and then the system then reset
+  the connection, and the caller got a broken connection in place of the reason: on Windows, in
+  two measurements, 0.1% and 0.7% of small requests and 3% and 15% of requests of 200 KB. The
+  server now says that it sends nothing
+  more and reads what the caller is still sending, for 5 seconds and 40 MB at most, before it
+  closes. Nothing that was refused was ever reported as "nothing found", and the command line and
+  the Python interface were not affected.
+- The description on PyPI is the README of today. Since 0.1.0 it says that the model flags some
+  ordinary source code, mostly long files, and that 0.9 is the threshold to use for code. The
+  model card says so too, in one sentence.
+
 ## 0.1.0 (2026-12-18)
 
 The first version.
